@@ -1,0 +1,1013 @@
+/* PageBolt AI - Admin Styles */
+
+/* Reset & Base */
+.pagebolt-wrap {
+    max-width: 1200px;
+    margin: 20px auto;
+    padding: 0 20px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
+}
+
+.pagebolt-wrap * {
+    box-sizing: border-box;
+}
+
+/* Header */
+.pagebolt-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+}
+
+.pagebolt-header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 0;
+    padding: 0;
+}
+
+.pagebolt-subtitle {
+    font-size: 16px;
+    color: #64748b;
+    margin: 0;
+    padding: 4px 12px;
+    background: #f1f5f9;
+    border-radius: 6px;
+}
+
+/* Buttons */
+.pagebolt-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    text-decoration: none;
+    transition: all 0.15s ease;
+    line-height: 1.4;
+}
+
+.pagebolt-btn-primary {
+    background: #2563eb;
+    color: #fff;
+}
+
+.pagebolt-btn-primary:hover {
+    background: #1d4ed8;
+    color: #fff;
+}
+
+.pagebolt-btn-secondary {
+    background: #f1f5f9;
+    color: #334155;
+    border: 1px solid #e2e8f0;
+}
+
+.pagebolt-btn-secondary:hover {
+    background: #e2e8f0;
+    color: #1e293b;
+}
+
+.pagebolt-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Stats Grid */
+.pagebolt-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+    margin-bottom: 30px;
+}
+
+.pagebolt-stat-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+}
+
+.pagebolt-stat-number {
+    display: block;
+    font-size: 32px;
+    font-weight: 700;
+    color: #1e293b;
+    line-height: 1.2;
+}
+
+.pagebolt-stat-label {
+    display: block;
+    font-size: 13px;
+    color: #64748b;
+    margin-top: 4px;
+}
+
+/* Quick Actions */
+.pagebolt-quick-actions h2 {
+    font-size: 18px;
+    font-weight: 600;
+    color: #1e293b;
+    margin-bottom: 16px;
+}
+
+.pagebolt-actions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+}
+
+.pagebolt-action-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 24px;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    text-decoration: none;
+    transition: all 0.15s ease;
+}
+
+.pagebolt-action-card:hover {
+    border-color: #2563eb;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.1);
+}
+
+.pagebolt-action-icon {
+    font-size: 28px;
+    color: #2563eb;
+}
+
+.pagebolt-action-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #334155;
+}
+
+/* Card */
+.pagebolt-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+}
+
+.pagebolt-card h2 {
+    font-size: 18px;
+    font-weight: 600;
+    color: #1e293b;
+    margin: 0 0 4px;
+}
+
+.pagebolt-card > p {
+    color: #64748b;
+    font-size: 14px;
+    margin: 0 0 20px;
+}
+
+/* Steps Bar */
+.pagebolt-steps-bar {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 30px;
+    background: #f1f5f9;
+    border-radius: 12px;
+    padding: 6px;
+}
+
+.pagebolt-step {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    cursor: default;
+    transition: all 0.15s ease;
+}
+
+.pagebolt-step.active {
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.pagebolt-step.completed {
+    opacity: 0.7;
+}
+
+.pagebolt-step-number {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    background: #e2e8f0;
+    color: #64748b;
+    flex-shrink: 0;
+}
+
+.pagebolt-step.active .pagebolt-step-number {
+    background: #2563eb;
+    color: #fff;
+}
+
+.pagebolt-step.completed .pagebolt-step-number {
+    background: #16a34a;
+    color: #fff;
+}
+
+.pagebolt-step-label {
+    font-size: 14px;
+    font-weight: 500;
+    color: #64748b;
+}
+
+.pagebolt-step.active .pagebolt-step-label {
+    color: #1e293b;
+    font-weight: 600;
+}
+
+/* Step Content */
+.pagebolt-step-content {
+    display: none;
+}
+
+.pagebolt-step-content.active {
+    display: block;
+}
+
+.pagebolt-step-content h2 {
+    font-size: 22px;
+    font-weight: 600;
+    color: #1e293b;
+    margin: 0 0 4px;
+}
+
+.pagebolt-step-content > p {
+    color: #64748b;
+    font-size: 14px;
+    margin: 0 0 24px;
+}
+
+/* Templates Grid */
+.pagebolt-templates-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 20px;
+}
+
+.pagebolt-template-card {
+    background: #fff;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    transition: all 0.15s ease;
+    cursor: pointer;
+}
+
+.pagebolt-template-card:hover,
+.pagebolt-template-card.selected {
+    border-color: #2563eb;
+    box-shadow: 0 2px 12px rgba(37, 99, 235, 0.12);
+}
+
+.pagebolt-template-card.selected {
+    background: #eff6ff;
+}
+
+.pagebolt-template-preview {
+    height: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f8fafc;
+    border-radius: 8px;
+    margin-bottom: 16px;
+}
+
+.pagebolt-template-icon {
+    font-size: 40px;
+}
+
+.pagebolt-template-card h3 {
+    font-size: 16px;
+    font-weight: 600;
+    color: #1e293b;
+    margin: 0 0 8px;
+}
+
+.pagebolt-template-card p {
+    font-size: 13px;
+    color: #64748b;
+    margin: 0 0 16px;
+    line-height: 1.5;
+}
+
+/* Form */
+.pagebolt-form-highlight {
+    background: #eff6ff;
+    border: 2px solid #bfdbfe;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 24px;
+}
+
+.pagebolt-form-highlight label {
+    display: block;
+    font-size: 16px;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 8px;
+}
+
+.pagebolt-form-highlight input {
+    width: 100%;
+    padding: 12px 16px;
+    font-size: 15px;
+    border: 2px solid #93c5fd;
+    border-radius: 8px;
+    outline: none;
+    transition: border-color 0.15s ease;
+}
+
+.pagebolt-form-highlight input:focus {
+    border-color: #2563eb;
+}
+
+.pagebolt-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.pagebolt-form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.pagebolt-form-group-full {
+    grid-column: 1 / -1;
+}
+
+.pagebolt-form-group label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 6px;
+}
+
+.pagebolt-optional {
+    font-weight: 400;
+    color: #94a3b8;
+}
+
+.pagebolt-form-group input[type="text"],
+.pagebolt-form-group input[type="url"],
+.pagebolt-form-group select,
+.pagebolt-form-group textarea {
+    padding: 10px 12px;
+    font-size: 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    outline: none;
+    transition: border-color 0.15s ease;
+    background: #fff;
+    width: 100%;
+}
+
+.pagebolt-form-group input:focus,
+.pagebolt-form-group select:focus,
+.pagebolt-form-group textarea:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.pagebolt-form-group textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.pagebolt-form-group input[type="color"] {
+    width: 50px;
+    height: 40px;
+    padding: 2px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.pagebolt-upload-field {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.pagebolt-upload-preview img {
+    max-height: 40px;
+    border-radius: 4px;
+}
+
+.pagebolt-form-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+    justify-content: flex-end;
+}
+
+/* Slug Field */
+.pagebolt-slug-field {
+    display: flex;
+    align-items: center;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.pagebolt-slug-prefix {
+    padding: 10px 12px;
+    background: #f1f5f9;
+    color: #64748b;
+    font-size: 13px;
+    white-space: nowrap;
+    border-right: 1px solid #d1d5db;
+}
+
+.pagebolt-slug-field input {
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+/* Checklist */
+.pagebolt-checklist {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 20px;
+    margin-top: 20px;
+}
+
+.pagebolt-checklist h3 {
+    font-size: 16px;
+    font-weight: 600;
+    color: #1e293b;
+    margin: 0 0 12px;
+}
+
+.pagebolt-checklist ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.pagebolt-checklist li {
+    padding: 8px 0;
+    font-size: 14px;
+    color: #334155;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.pagebolt-check-icon {
+    font-size: 16px;
+}
+
+/* Table */
+.pagebolt-table-wrap {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.pagebolt-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.pagebolt-table thead th {
+    background: #f8fafc;
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.pagebolt-table tbody td {
+    padding: 14px 16px;
+    font-size: 14px;
+    color: #334155;
+    border-bottom: 1px solid #f1f5f9;
+    vertical-align: middle;
+}
+
+.pagebolt-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.pagebolt-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+.pagebolt-table td strong {
+    color: #1e293b;
+}
+
+.pagebolt-table td small {
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+/* Status Badge */
+.pagebolt-status {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.pagebolt-status-publish {
+    background: #dcfce7;
+    color: #16a34a;
+}
+
+.pagebolt-status-draft {
+    background: #fef3c7;
+    color: #d97706;
+}
+
+/* Actions */
+.pagebolt-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.pagebolt-action-link {
+    background: none;
+    border: none;
+    padding: 4px 8px;
+    font-size: 13px;
+    color: #2563eb;
+    cursor: pointer;
+    border-radius: 4px;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.pagebolt-action-link:hover {
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+.pagebolt-delete-btn {
+    color: #dc2626 !important;
+}
+
+.pagebolt-delete-btn:hover {
+    background: #fef2f2 !important;
+    color: #b91c1c !important;
+}
+
+/* Empty State */
+.pagebolt-empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+.pagebolt-empty-state p {
+    font-size: 16px;
+    color: #64748b;
+    margin-bottom: 20px;
+}
+
+/* Content Fields (Step 3) */
+.pagebolt-content-section {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+}
+
+.pagebolt-content-section h3 {
+    font-size: 15px;
+    font-weight: 600;
+    color: #1e293b;
+    margin: 0 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.pagebolt-content-section .pagebolt-ai-badge {
+    font-size: 11px;
+    font-weight: 600;
+    background: #f1f5f9;
+    color: #94a3b8;
+    padding: 2px 8px;
+    border-radius: 4px;
+    cursor: not-allowed;
+}
+
+.pagebolt-benefits-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.pagebolt-benefit-item {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.pagebolt-benefit-item input {
+    flex: 1;
+}
+
+.pagebolt-benefit-remove {
+    background: none;
+    border: none;
+    color: #dc2626;
+    cursor: pointer;
+    font-size: 18px;
+    padding: 4px;
+}
+
+.pagebolt-add-benefit {
+    margin-top: 8px;
+    font-size: 13px;
+}
+
+/* Collapsible Field Groups (Step 3 - Robust) */
+.pagebolt-field-group {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    overflow: hidden;
+}
+
+.pagebolt-group-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 600;
+    color: #1e293b;
+    user-select: none;
+    transition: background 0.15s ease;
+}
+
+.pagebolt-group-header:hover {
+    background: #f1f5f9;
+}
+
+.pagebolt-group-header .pagebolt-ai-badge {
+    font-size: 11px;
+    font-weight: 600;
+    background: #e2e8f0;
+    color: #94a3b8;
+    padding: 2px 8px;
+    border-radius: 4px;
+    cursor: not-allowed;
+}
+
+.pagebolt-group-toggle {
+    font-size: 12px;
+    color: #94a3b8;
+    transition: transform 0.2s ease;
+}
+
+.pagebolt-field-group.collapsed .pagebolt-group-toggle {
+    transform: rotate(-90deg);
+}
+
+/* Section visibility toggle switch */
+.pagebolt-section-toggle {
+    position: relative;
+    display: inline-block;
+    width: 36px;
+    height: 20px;
+    margin-right: 4px;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+.pagebolt-section-toggle input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+.pagebolt-toggle-slider {
+    position: absolute;
+    inset: 0;
+    background: #cbd5e1;
+    border-radius: 20px;
+    transition: background 0.2s;
+}
+.pagebolt-toggle-slider::before {
+    content: '';
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    left: 3px;
+    bottom: 3px;
+    background: #fff;
+    border-radius: 50%;
+    transition: transform 0.2s;
+}
+.pagebolt-section-toggle input:checked + .pagebolt-toggle-slider {
+    background: #22c55e;
+}
+.pagebolt-section-toggle input:checked + .pagebolt-toggle-slider::before {
+    transform: translateX(16px);
+}
+.pagebolt-field-group.section-disabled {
+    opacity: 0.5;
+}
+.pagebolt-field-group.section-disabled .pagebolt-group-header {
+    background: #f1f5f9;
+}
+
+.pagebolt-group-body {
+    padding: 16px 20px;
+    transition: max-height 0.3s ease;
+}
+
+.pagebolt-field-group.collapsed .pagebolt-group-body {
+    display: none;
+}
+
+.pagebolt-field-group .pagebolt-form-group {
+    margin-bottom: 14px;
+}
+
+.pagebolt-field-group .pagebolt-form-group:last-child {
+    margin-bottom: 0;
+}
+
+.pagebolt-field-group .pagebolt-form-group label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+    margin-bottom: 4px;
+    display: block;
+}
+
+.pagebolt-field-group input[type="text"],
+.pagebolt-field-group input[type="url"],
+.pagebolt-field-group input[type="number"],
+.pagebolt-field-group select,
+.pagebolt-field-group textarea {
+    padding: 9px 12px;
+    font-size: 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    outline: none;
+    transition: border-color 0.15s ease;
+    background: #fff;
+    width: 100%;
+    font-family: inherit;
+}
+
+.pagebolt-field-group input:focus,
+.pagebolt-field-group select:focus,
+.pagebolt-field-group textarea:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.pagebolt-field-group textarea {
+    min-height: 60px;
+    resize: vertical;
+}
+
+/* Repeatable Items */
+.pagebolt-repeat-wrapper {
+    margin-bottom: 12px;
+}
+
+.pagebolt-repeat-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.pagebolt-repeat-item {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 14px;
+}
+
+.pagebolt-repeat-item-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.pagebolt-repeat-item-header strong {
+    font-size: 13px;
+    color: #475569;
+}
+
+.pagebolt-repeat-remove {
+    background: none;
+    border: none;
+    color: #dc2626;
+    cursor: pointer;
+    font-size: 20px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    line-height: 1;
+}
+
+.pagebolt-repeat-remove:hover {
+    background: #fef2f2;
+}
+
+.pagebolt-repeat-item input,
+.pagebolt-repeat-item textarea,
+.pagebolt-repeat-item select {
+    margin-bottom: 8px;
+}
+
+.pagebolt-repeat-item input:last-child,
+.pagebolt-repeat-item textarea:last-child,
+.pagebolt-repeat-item select:last-child {
+    margin-bottom: 0;
+}
+
+.pagebolt-repeat-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.pagebolt-repeat-row:last-child {
+    margin-bottom: 0;
+}
+
+.pagebolt-repeat-row input,
+.pagebolt-repeat-row select {
+    flex: 1;
+    margin-bottom: 0 !important;
+}
+
+.pagebolt-repeat-add {
+    font-size: 13px;
+}
+
+/* Inline form row */
+.pagebolt-form-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.pagebolt-form-row label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #64748b;
+    margin: 0;
+    white-space: nowrap;
+}
+
+.pagebolt-form-row input {
+    flex: 0 1 auto;
+}
+
+/* Content Image Upload */
+.pagebolt-image-upload {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 6px;
+}
+
+.pagebolt-image-thumb {
+    width: 64px;
+    height: 64px;
+    border: 2px dashed #cbd5e1;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+    background: #f8fafc;
+}
+
+.pagebolt-image-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+.pagebolt-upload-img-btn {
+    font-size: 13px !important;
+    padding: 6px 14px !important;
+}
+
+.pagebolt-remove-img-btn {
+    background: none;
+    border: none;
+    color: #ef4444;
+    cursor: pointer;
+    font-size: 13px;
+    padding: 4px 8px;
+    border-radius: 4px;
+}
+
+.pagebolt-remove-img-btn:hover {
+    background: #fef2f2;
+    color: #dc2626;
+}
+
+/* Notification Toast */
+.pagebolt-toast {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: #1e293b;
+    color: #fff;
+    padding: 14px 24px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    z-index: 99999;
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.3s ease;
+    max-width: 400px;
+}
+
+.pagebolt-toast.show {
+    transform: translateY(0);
+    opacity: 1;
+}
+
+.pagebolt-toast.success {
+    background: #16a34a;
+}
+
+.pagebolt-toast.error {
+    background: #dc2626;
+}
+
+/* Responsive */
+@media (max-width: 782px) {
+    .pagebolt-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .pagebolt-steps-bar {
+        flex-direction: column;
+    }
+
+    .pagebolt-templates-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .pagebolt-stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .pagebolt-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}

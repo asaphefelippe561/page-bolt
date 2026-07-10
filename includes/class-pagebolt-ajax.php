@@ -1,0 +1,235 @@
+<?php
+
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
+class PageBolt_Ajax {
+
+    public static function init() {
+        add_action( 'wp_ajax_pagebolt_save_presell', array( __CLASS__, 'save_presell' ) );
+        add_action( 'wp_ajax_pagebolt_delete_presell', array( __CLASS__, 'delete_presell' ) );
+        add_action( 'wp_ajax_pagebolt_duplicate_presell', array( __CLASS__, 'duplicate_presell' ) );
+        add_action( 'wp_ajax_pagebolt_update_link', array( __CLASS__, 'update_link' ) );
+        add_action( 'wp_ajax_pagebolt_toggle_status', array( __CLASS__, 'toggle_status' ) );
+        add_action( 'wp_ajax_pagebolt_get_presell', array( __CLASS__, 'get_presell' ) );
+    }
+
+    private static function verify_request() {
+        if ( ! check_ajax_referer( 'pagebolt_nonce', 'nonce', false ) ) {
+            wp_send_json_error( array( 'message' => 'Invalid security token.' ), 403 );
+        }
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_send_json_error( array( 'message' => 'Permission denied.' ), 403 );
+        }
+    }
+
+    public static function save_presell() {
+        self::verify_request();
+
+        $post_id = isset( $_POST['post_id'] ) ? absint( $_POST['post_id'] ) : 0;
+        $status  = isset( $_POST['status'] ) ? sanitize_text_field( $_POST['status'] ) : 'draft';
+
+        if ( ! in_array( $status, array( 'draft', 'publish' ), true ) ) {
+            $status = 'draft';
+        }
+
+        $post_data = array(
+            'post_type'   => 'pagebolt_presell',
+            'post_status' => $status,
+            'post_title'  => sanitize_text_field( $_POST['product_name'] ?? 'Untitled Presell' ),
+            'post_name'   => sanitize_title( $_POST['slug'] ?? '' ),
+        );
+
+        if ( $post_id > 0 ) {
+            $post_data['ID'] = $post_id;
+            $result = wp_update_post( $post_data, true );
+        } else {
+            $result = wp_insert_post( $post_data, true );
+        }
+
+        if ( is_wp_error( $result ) ) {
+            wp_send_json_error( array( 'message' => $result->get_error_message() ) );
+        }
+
+        $post_id = $result;
+
+        $meta_fields = array(
+            'template'        => sanitize_text_field( $_POST['template'] ?? 'simple' ),
+            'affiliate_link'  => esc_url_raw( $_POST['affiliate_link'] ?? '' ),
+            'product_name'    => sanitize_text_field( $_POST['product_name'] ?? '' ),
+            'product_url'     => esc_url_raw( $_POST['product_url'] ?? '' ),
+            'country'         => sanitize_text_field( $_POST['country'] ?? '' ),
+            'language'        => sanitize_text_field( $_POST['language'] ?? 'en' ),
+            'brand_name'      => sanitize_text_field( $_POST['brand_name'] ?? '' ),
+            'brand_logo'      => esc_url_raw( $_POST['brand_logo'] ?? '' ),
+            'color_primary'   => sanitize_hex_color( $_POST['color_primary'] ?? '#2563eb' ),
+            'color_button'    => sanitize_hex_color( $_POST['color_button'] ?? '#16a34a' ),
+            'cta_text'        => sanitize_text_field( $_POST['cta_text'] ?? '' ),
+            'main_image'      => esc_url_raw( $_POST['main_image'] ?? '' ),
+            'utm_passthrough' => sanitize_text_field( $_POST['utm_passthrough'] ?? 'on' ),
+        );
+
+        foreach ( $meta_fields as $key => $value ) {
+            update_post_meta( $post_id, '_pagebolt_' . $key, $value );
+        }
+
+        if ( isset( $_POST['content'] ) ) {
+            $content = $_POST['content'];
+            if ( is_string( $content ) ) {
+                $content = json_decode( stripslashes( $content ), true );
+            }
+            if ( is_array( $content ) ) {
+                update_post_meta( $post_id, '_pagebolt_content', wp_slash( wp_json_encode( $content ) ) );
+            }
+        }
+
+        if ( isset( $_POST['tracking'] ) ) {
+            $tracking = $_POST['tracking'];
+            if ( is_string( $tracking ) ) {
+                $tracking = json_decode( stripslashes( $tracking ), true );
+            }
+            if ( is_array( $tracking ) ) {
+                update_post_meta( $post_id, '_pagebolt_tracking', wp_slash( wp_json_encode( $tracking ) ) );
+            }
+        }
+
+        wp_send_json_success( array(
+            'post_id'   => $post_id,
+            'permalink' => get_permalink( $post_id ),
+            'message'   => $status === 'publish' ? 'Page published!' : 'Draft saved!',
+        ) );
+    }
+
+    public static function delete_presell() {
+        self::verify_request();
+
+        $post_id = absint( $_POST['post_id'] ?? 0 );
+        if ( ! $post_id || get_post_type( $post_id ) !== 'pagebolt_presell' ) {
+            wp_send_json_error( array( 'message' => 'Invalid presell.' ) );
+        }
+
+        wp_trash_post( $post_id );
+        wp_send_json_success( array( 'message' => 'Page deleted.' ) );
+    }
+
+    public static function duplicate_presell() {
+        self::verify_request();
+
+        $post_id = absint( $_POST['post_id'] ?? 0 );
+        if ( ! $post_id || get_post_type( $post_id ) !== 'pagebolt_presell' ) {
+            wp_send_json_error( array( 'message' => 'Invalid presell.' ) );
+        }
+
+        $original = get_post( $post_id );
+        $meta = PageBolt_CPT::get_presell_meta( $post_id );
+
+        $new_post = array(
+            'post_type'   => 'pagebolt_presell',
+            'post_status' => 'draft',
+            'post_title'  => sanitize_text_field( $_POST['product_name'] ?? $original->post_title . ' (Copy)' ),
+            'post_name'   => sanitize_title( $_POST['slug'] ?? '' ),
+        );
+
+        $new_id = wp_insert_post( $new_post, true );
+        if ( is_wp_error( $new_id ) ) {
+            wp_send_json_error( array( 'message' => $new_id->get_error_message() ) );
+        }
+
+        foreach ( PageBolt_CPT::get_meta_fields() as $field ) {
+            $value = get_post_meta( $post_id, $field, true );
+            if ( $value !== '' ) {
+                $save_value = in_array( $field, array( '_pagebolt_content', '_pagebolt_tracking' ), true )
+                    ? wp_slash( $value )
+                    : $value;
+                update_post_meta( $new_id, $field, $save_value );
+            }
+        }
+
+        if ( ! empty( $_POST['affiliate_link'] ) ) {
+            update_post_meta( $new_id, '_pagebolt_affiliate_link', esc_url_raw( $_POST['affiliate_link'] ) );
+        }
+        if ( ! empty( $_POST['product_name'] ) ) {
+            update_post_meta( $new_id, '_pagebolt_product_name', sanitize_text_field( $_POST['product_name'] ) );
+        }
+        if ( ! empty( $_POST['language'] ) ) {
+            update_post_meta( $new_id, '_pagebolt_language', sanitize_text_field( $_POST['language'] ) );
+        }
+        if ( ! empty( $_POST['country'] ) ) {
+            update_post_meta( $new_id, '_pagebolt_country', sanitize_text_field( $_POST['country'] ) );
+        }
+
+        wp_send_json_success( array(
+            'post_id' => $new_id,
+            'message' => 'Page duplicated!',
+        ) );
+    }
+
+    public static function update_link() {
+        self::verify_request();
+
+        $post_id = absint( $_POST['post_id'] ?? 0 );
+        $new_link = esc_url_raw( $_POST['affiliate_link'] ?? '' );
+
+        if ( ! $post_id || get_post_type( $post_id ) !== 'pagebolt_presell' ) {
+            wp_send_json_error( array( 'message' => 'Invalid presell.' ) );
+        }
+
+        update_post_meta( $post_id, '_pagebolt_affiliate_link', $new_link );
+        wp_send_json_success( array( 'message' => 'Affiliate link updated!' ) );
+    }
+
+    public static function toggle_status() {
+        self::verify_request();
+
+        $post_id = absint( $_POST['post_id'] ?? 0 );
+        if ( ! $post_id || get_post_type( $post_id ) !== 'pagebolt_presell' ) {
+            wp_send_json_error( array( 'message' => 'Invalid presell.' ) );
+        }
+
+        $current = get_post_status( $post_id );
+        $new_status = $current === 'publish' ? 'draft' : 'publish';
+
+        wp_update_post( array(
+            'ID'          => $post_id,
+            'post_status' => $new_status,
+        ) );
+
+        wp_send_json_success( array(
+            'status'  => $new_status,
+            'message' => $new_status === 'publish' ? 'Page published!' : 'Page unpublished.',
+        ) );
+    }
+
+    public static function get_presell() {
+        self::verify_request();
+
+        $post_id = absint( $_GET['post_id'] ?? $_POST['post_id'] ?? 0 );
+        if ( ! $post_id || get_post_type( $post_id ) !== 'pagebolt_presell' ) {
+            wp_send_json_error( array( 'message' => 'Invalid presell.' ) );
+        }
+
+        $post = get_post( $post_id );
+        $meta = PageBolt_CPT::get_presell_meta( $post_id );
+
+        wp_send_json_success( array(
+            'post_id'        => $post_id,
+            'status'         => $post->post_status,
+            'slug'           => $post->post_name,
+            'template'       => $meta['template'] ?: 'simple',
+            'affiliate_link' => $meta['affiliate_link'],
+            'product_name'   => $meta['product_name'],
+            'product_url'    => $meta['product_url'],
+            'country'        => $meta['country'],
+            'language'       => $meta['language'],
+            'brand_name'     => $meta['brand_name'],
+            'brand_logo'     => $meta['brand_logo'],
+            'color_primary'  => $meta['color_primary'],
+            'color_button'   => $meta['color_button'],
+            'cta_text'       => $meta['cta_text'],
+            'main_image'     => $meta['main_image'],
+            'utm_passthrough' => $meta['utm_passthrough'],
+            'content'        => $meta['content'],
+        ) );
+    }
+}
