@@ -3,113 +3,70 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 
 $post_id        = get_the_ID();
 $meta           = PageBolt_CPT::get_presell_meta( $post_id );
-$product_name   = $meta['product_name'] ?: 'Product';
+$product_name   = $meta['product_name'] ?: pagebolt_ui_string( 'product', $meta['language'] ?? '' );
 $affiliate_link = $meta['affiliate_link'] ?: '#';
 $brand_name     = $meta['brand_name'] ?: $product_name;
 $brand_logo     = $meta['brand_logo'] ?: '';
-$color_primary  = $meta['color_primary'] ?: '#007953';
 $color_button   = $meta['color_button'] ?: '#16a34a';
-$cta_text       = $meta['cta_text'] ?: 'Order Now';
+$cta_text       = $meta['cta_text'] ?: pagebolt_ui_string( 'buy_now', $meta['language'] ?? '' );
 $language       = $meta['language'] ?: 'en';
 $content        = is_array( $meta['content'] ) ? $meta['content'] : array();
 
-if ( ! function_exists( 'pagebolt_color_mix' ) ) {
-    function pagebolt_color_mix( $hex, $amount ) {
-        $hex = ltrim( $hex, '#' );
-        if ( strlen( $hex ) === 3 ) {
-            $hex = $hex[0].$hex[0].$hex[1].$hex[1].$hex[2].$hex[2];
-        }
-        $r = hexdec( substr( $hex, 0, 2 ) );
-        $g = hexdec( substr( $hex, 2, 2 ) );
-        $b = hexdec( substr( $hex, 4, 2 ) );
-        if ( $amount > 0 ) {
-            $r += ( 255 - $r ) * $amount / 100;
-            $g += ( 255 - $g ) * $amount / 100;
-            $b += ( 255 - $b ) * $amount / 100;
-        } else {
-            $f = ( 100 + $amount ) / 100;
-            $r *= $f; $g *= $f; $b *= $f;
-        }
-        return sprintf( '#%02x%02x%02x', max(0,min(255,(int)$r)), max(0,min(255,(int)$g)), max(0,min(255,(int)$b)) );
-    }
-}
+// Theme palette (see template-robust).
+$palette = pagebolt_theme_palette( $meta, '#272727' );
 
-if ( ! function_exists( 'pagebolt_text_contrast' ) ) {
-    function pagebolt_text_contrast( $hex ) {
-        $hex = ltrim( $hex, '#' );
-        $r = hexdec( substr( $hex, 0, 2 ) );
-        $g = hexdec( substr( $hex, 2, 2 ) );
-        $b = hexdec( substr( $hex, 4, 2 ) );
-        $lum = ( 0.299 * $r + 0.587 * $g + 0.114 * $b ) / 255;
-        return $lum > 0.6 ? '#1a1a1a' : '#ffffff';
-    }
-}
+// The button colour is the page's single brand colour (see pagebolt_accent_set).
+$accent   = pagebolt_accent_set( $meta, $palette, '#16a34a' );
+$btn_text = $accent['on_accent'];
 
-$c_dark    = pagebolt_color_mix( $color_button, -20 );
-$c_light   = pagebolt_color_mix( $color_button, 15 );
-$c_lighter = pagebolt_color_mix( $color_primary, 85 );
-$btn_text  = pagebolt_text_contrast( $color_button );
-
-$defaults = PageBolt_CPT::get_template_defaults( 'age' );
-
-if ( ! function_exists( 'pagebolt_deep_merge' ) ) {
-    function pagebolt_deep_merge( $defaults, $overrides ) {
-        $merged = $defaults;
-        foreach ( $overrides as $key => $value ) {
-            if ( is_array( $value ) && isset( $defaults[ $key ] ) && is_array( $defaults[ $key ] ) && ! isset( $value[0] ) ) {
-                $merged[ $key ] = pagebolt_deep_merge( $defaults[ $key ], $value );
-            } elseif ( $value !== '' && $value !== null ) {
-                $merged[ $key ] = $value;
-            }
-        }
-        return $merged;
-    }
-}
-
-$content = pagebolt_deep_merge( $defaults, $content );
+$content = pagebolt_merge_content( $meta, 'age' );
 
 $badge_text       = $content['badge_text'] ?? '18+';
 $title            = $content['title'] ?? '';
 $description      = $content['description'] ?? '';
-$confirm_text     = $content['confirm_text'] ?? 'Yes, I am 18+';
-$decline_text     = $content['decline_text'] ?? 'No';
+$confirm_text     = $content['confirm_text'] ?? pagebolt_ui_string( 'age_confirm', $language );
+$decline_text     = $content['decline_text'] ?? pagebolt_ui_string( 'age_decline', $language );
 $underage_message = $content['underage_message'] ?? '';
 $terms_text       = $content['terms_text'] ?? '';
 $footer_data      = $content['footer'] ?? array();
 $disclosure_txt   = $content['disclosure'] ?? '';
 
 $se = isset( $content['sections_enabled'] ) && is_array( $content['sections_enabled'] ) ? $content['sections_enabled'] : array();
-if ( ! function_exists( 'pagebolt_section_on' ) ) {
-    function pagebolt_section_on( $se, $key ) {
-        return ! isset( $se[ $key ] ) || (bool) $se[ $key ];
-    }
-}
 ?>
 <!DOCTYPE html>
-<html lang="<?php echo esc_attr( $language ); ?>">
+<html lang="<?php echo esc_attr( $language ); ?>" dir="<?php echo esc_attr( pagebolt_text_direction( $language ) ); ?>">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?php echo esc_html( $product_name ); ?></title>
 <meta name="robots" content="noindex, nofollow">
+<?php pagebolt_favicon_tag( $meta ); ?>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
-    --color-primary: <?php echo esc_attr( $color_primary ); ?>;
-    --color-primary-lighter: <?php echo esc_attr( $c_lighter ); ?>;
-    --color-button: <?php echo esc_attr( $color_button ); ?>;
-    --color-button-dark: <?php echo esc_attr( $c_dark ); ?>;
-    --color-button-light: <?php echo esc_attr( $c_light ); ?>;
+    --color-accent: <?php echo esc_attr( $accent['accent'] ); ?>;
+    --color-accent-soft: <?php echo esc_attr( $accent['soft'] ); ?>;
+    --color-accent-ink: <?php echo esc_attr( $accent['ink_strong'] ); ?>;
+    --color-on-accent: <?php echo esc_attr( $accent['on_accent'] ); ?>;
+    --color-button: <?php echo esc_attr( $accent['accent'] ); ?>;
+    --color-button-dark: <?php echo esc_attr( $accent['dark'] ); ?>;
+    --color-button-light: <?php echo esc_attr( $accent['light'] ); ?>;
+    --color-band: <?php echo esc_attr( $palette['surface_alt'] ); ?>;
+    --color-border: <?php echo esc_attr( $palette['border'] ); ?>;
     --font-family-main: 'Quicksand', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --color-bg: <?php echo esc_attr( $palette['bg'] ); ?>;
+    --color-text: <?php echo esc_attr( $palette['text'] ); ?>;
+    --color-muted: <?php echo esc_attr( $palette['muted'] ); ?>;
+    --color-surface: <?php echo esc_attr( $palette['surface'] ); ?>;
 }
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 body {
     font-family: var(--font-family-main);
     font-size: 1.125rem;
-    color: #272727;
-    background: #f4f6f5;
+    color: var(--color-text);
+    background: var(--color-bg);
     -webkit-font-smoothing: antialiased;
 }
 
@@ -125,13 +82,13 @@ body {
     height: 44px;
     width: 200px;
     border-radius: 10px;
-    background: #e3e8e6;
+    background: var(--color-band);
     margin-bottom: 40px;
 }
 .pb-age-bg-hero {
     height: 320px;
     border-radius: 20px;
-    background: #e3e8e6;
+    background: var(--color-band);
     margin-bottom: 32px;
 }
 .pb-age-bg-grid {
@@ -142,7 +99,7 @@ body {
 .pb-age-bg-card {
     height: 180px;
     border-radius: 16px;
-    background: #e3e8e6;
+    background: var(--color-band);
 }
 
 .pb-age-overlay {
@@ -162,7 +119,7 @@ body {
     position: relative;
     width: 100%;
     max-width: 460px;
-    background: #ffffff;
+    background: var(--color-surface);
     border-radius: 22px;
     box-shadow: 0 30px 80px rgba(0,0,0,0.4);
     overflow: hidden;
@@ -173,7 +130,7 @@ body {
 .pb-age-accent {
     height: 5px;
     width: 100%;
-    background: linear-gradient(90deg, var(--color-button-light) 0%, var(--color-primary) 100%);
+    background: linear-gradient(90deg, var(--color-button-light) 0%, var(--color-accent) 100%);
 }
 
 .pb-age-body {
@@ -184,27 +141,27 @@ body {
     width: 72px;
     height: 72px;
     border-radius: 50%;
-    background: var(--color-primary-lighter);
+    background: var(--color-accent-soft);
     display: flex;
     align-items: center;
     justify-content: center;
     margin: 0 auto 22px;
     font-size: 2rem;
-    font-weight: 800;
-    color: var(--color-primary);
+    font-weight: 700;
+    color: var(--color-accent-ink);
 }
 
 .pb-age-title {
     font-size: 1.6rem;
     font-weight: 700;
-    color: #1c2b22;
+    color: var(--color-text);
     margin: 0 0 14px;
 }
 
 .pb-age-desc {
     font-size: 1rem;
     line-height: 1.6;
-    color: #6a756f;
+    color: var(--color-muted);
     margin: 0 0 30px;
 }
 
@@ -232,7 +189,7 @@ body {
     font-family: var(--font-family-main);
     font-size: 1.02rem;
     font-weight: 700;
-    color: <?php echo esc_attr( $btn_text ); ?>;
+    color: var(--color-on-accent);
     padding: 15px 36px;
     border-radius: 12px;
     background: linear-gradient(180deg, var(--color-button-light) 0%, var(--color-button) 100%);
@@ -252,29 +209,29 @@ body {
     font-family: var(--font-family-main);
     font-size: 1.02rem;
     font-weight: 700;
-    color: #4a5560;
+    color: var(--color-text);
     padding: 15px 36px;
     border-radius: 12px;
-    background: #eef1f0;
-    border: 1px solid #e0e4e2;
+    background: var(--color-band);
+    border: 1px solid var(--color-border);
     transition: background 0.15s ease;
     text-decoration: none;
     display: inline-block;
     line-height: 1.4;
 }
 .pb-age-btn-decline:hover {
-    background: #e4e8e6;
+    background: var(--color-border);
 }
 
 .pb-age-footer-modal {
-    border-top: 1px solid #eef1f0;
+    border-top: 1px solid var(--color-border);
     padding: 16px 40px 20px;
     text-align: center;
 }
 .pb-age-footer-modal p {
     margin: 0;
     font-size: 0.82rem;
-    color: #9aa39e;
+    color: var(--color-muted);
 }
 
 .pb-age-disclosure {
@@ -282,19 +239,19 @@ body {
     margin: 0 auto;
     padding: 16px 24px 0;
     font-size: 0.8rem;
-    color: #999;
+    color: var(--color-muted);
     text-align: center;
 }
 
 .pb-age-page-footer {
-    background: #111111;
+    background: var(--color-band);
     padding: 20px 24px;
     text-align: center;
 }
 .pb-age-page-footer p {
     margin: 0;
     font-size: 0.85rem;
-    color: #ffffff;
+    color: var(--color-text);
     font-weight: 600;
 }
 
@@ -319,6 +276,7 @@ body {
     .pb-age-bg-hero { height: 180px; }
 }
 </style>
+    <?php pagebolt_custom_script( $post_id, 'head' ); ?>
 </head>
 <body>
 
@@ -362,10 +320,20 @@ body {
                     <p class="pb-age-underage" id="pb-age-underage"><?php echo esc_html( $underage_message ); ?></p>
                 <?php endif; ?>
 
-                <?php if ( pagebolt_section_on( $se, 'buttons' ) ) : ?>
+                <?php
+                // The gate is useless without its confirm button, so an empty
+                // generated label falls back to the wizard's CTA text. Decline
+                // is optional and simply disappears when it has no label.
+                $confirm_label = $confirm_text ?: $cta_text;
+                ?>
+                <?php if ( pagebolt_section_on( $se, 'buttons' ) && ( $confirm_label || $decline_text ) ) : ?>
                 <div class="pb-age-actions">
-                    <a href="<?php echo esc_url( $affiliate_link ); ?>" class="pb-age-btn-confirm" id="pb-age-confirm"><?php echo esc_html( $confirm_text ); ?></a>
-                    <button type="button" class="pb-age-btn-decline" id="pb-age-decline"><?php echo esc_html( $decline_text ); ?></button>
+                    <?php if ( $confirm_label ) : ?>
+                        <a href="<?php echo esc_url( $affiliate_link ); ?>" class="pb-age-btn-confirm" id="pb-age-confirm"><?php echo esc_html( $confirm_label ); ?></a>
+                    <?php endif; ?>
+                    <?php if ( $decline_text ) : ?>
+                        <button type="button" class="pb-age-btn-decline" id="pb-age-decline"><?php echo esc_html( $decline_text ); ?></button>
+                    <?php endif; ?>
                 </div>
                 <?php endif; ?>
             </div>
@@ -385,7 +353,7 @@ body {
 
     <?php if ( pagebolt_section_on( $se, 'footer' ) ) : ?>
     <footer class="pb-age-page-footer">
-        <p>&copy; <?php echo date( 'Y' ); ?> <?php echo esc_html( $brand_name ); ?> | <?php echo esc_html( $footer_data['copyright'] ?? 'All Rights Reserved' ); ?></p>
+        <p>&copy; <?php echo date( 'Y' ); ?> <?php echo esc_html( $brand_name ); ?> | <?php echo esc_html( ( $footer_data['copyright'] ?? '' ) ?: pagebolt_ui_string( 'rights_reserved', $language ) ); ?></p>
     </footer>
     <?php endif; ?>
 
@@ -407,5 +375,6 @@ body {
 })();
 </script>
 
+    <?php pagebolt_custom_script( $post_id, 'body' ); ?>
 </body>
 </html>

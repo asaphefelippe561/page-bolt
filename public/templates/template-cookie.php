@@ -3,109 +3,72 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 
 $post_id        = get_the_ID();
 $meta           = PageBolt_CPT::get_presell_meta( $post_id );
-$product_name   = $meta['product_name'] ?: 'Product';
+$product_name   = $meta['product_name'] ?: pagebolt_ui_string( 'product', $meta['language'] ?? '' );
 $affiliate_link = $meta['affiliate_link'] ?: '#';
 $brand_name     = $meta['brand_name'] ?: $product_name;
 $brand_logo     = $meta['brand_logo'] ?: '';
-$color_primary  = $meta['color_primary'] ?: '#007953';
 $color_button   = $meta['color_button'] ?: '#16a34a';
-$cta_text       = $meta['cta_text'] ?: 'Order Now';
+$cta_text       = $meta['cta_text'] ?: pagebolt_ui_string( 'buy_now', $meta['language'] ?? '' );
 $language       = $meta['language'] ?: 'en';
 $content        = is_array( $meta['content'] ) ? $meta['content'] : array();
 
-if ( ! function_exists( 'pagebolt_color_mix' ) ) {
-    function pagebolt_color_mix( $hex, $amount ) {
-        $hex = ltrim( $hex, '#' );
-        if ( strlen( $hex ) === 3 ) {
-            $hex = $hex[0].$hex[0].$hex[1].$hex[1].$hex[2].$hex[2];
-        }
-        $r = hexdec( substr( $hex, 0, 2 ) );
-        $g = hexdec( substr( $hex, 2, 2 ) );
-        $b = hexdec( substr( $hex, 4, 2 ) );
-        if ( $amount > 0 ) {
-            $r += ( 255 - $r ) * $amount / 100;
-            $g += ( 255 - $g ) * $amount / 100;
-            $b += ( 255 - $b ) * $amount / 100;
-        } else {
-            $f = ( 100 + $amount ) / 100;
-            $r *= $f; $g *= $f; $b *= $f;
-        }
-        return sprintf( '#%02x%02x%02x', max(0,min(255,(int)$r)), max(0,min(255,(int)$g)), max(0,min(255,(int)$b)) );
-    }
-}
+// Theme palette (see template-robust).
+$palette = pagebolt_theme_palette( $meta, '#272727' );
 
-if ( ! function_exists( 'pagebolt_text_contrast' ) ) {
-    function pagebolt_text_contrast( $hex ) {
-        $hex = ltrim( $hex, '#' );
-        $r = hexdec( substr( $hex, 0, 2 ) );
-        $g = hexdec( substr( $hex, 2, 2 ) );
-        $b = hexdec( substr( $hex, 4, 2 ) );
-        $lum = ( 0.299 * $r + 0.587 * $g + 0.114 * $b ) / 255;
-        return $lum > 0.6 ? '#1a1a1a' : '#ffffff';
-    }
-}
+// The button colour is the page's single brand colour (see pagebolt_accent_set).
+$accent   = pagebolt_accent_set( $meta, $palette, '#16a34a' );
+$btn_text = $accent['on_accent'];
 
-$c_dark    = pagebolt_color_mix( $color_button, -20 );
-$c_light   = pagebolt_color_mix( $color_button, 15 );
-$btn_text  = pagebolt_text_contrast( $color_button );
-
-$defaults = PageBolt_CPT::get_template_defaults( 'cookie' );
-
-if ( ! function_exists( 'pagebolt_deep_merge' ) ) {
-    function pagebolt_deep_merge( $defaults, $overrides ) {
-        $merged = $defaults;
-        foreach ( $overrides as $key => $value ) {
-            if ( is_array( $value ) && isset( $defaults[ $key ] ) && is_array( $defaults[ $key ] ) && ! isset( $value[0] ) ) {
-                $merged[ $key ] = pagebolt_deep_merge( $defaults[ $key ], $value );
-            } elseif ( $value !== '' && $value !== null ) {
-                $merged[ $key ] = $value;
-            }
-        }
-        return $merged;
-    }
-}
-
-$content = pagebolt_deep_merge( $defaults, $content );
+$content = pagebolt_merge_content( $meta, 'cookie' );
 
 $consent_text      = $content['consent_text'] ?? '';
-$accept_text       = $content['accept_text'] ?? 'Accept All Cookies';
-$decline_text      = $content['decline_text'] ?? 'Decline';
-$manage_text       = $content['manage_text'] ?? 'Manage Preferences';
+$accept_text       = $content['accept_text'] ?? pagebolt_ui_string( 'accept_cookies', $language );
+$decline_text      = $content['decline_text'] ?? pagebolt_ui_string( 'decline', $language );
+$manage_text       = $content['manage_text'] ?? pagebolt_ui_string( 'manage_preferences', $language );
 $cookie_policy_url = $content['cookie_policy_url'] ?? '';
 $footer_data       = $content['footer'] ?? array();
 $disclosure_txt    = $content['disclosure'] ?? '';
 
 $se = isset( $content['sections_enabled'] ) && is_array( $content['sections_enabled'] ) ? $content['sections_enabled'] : array();
-if ( ! function_exists( 'pagebolt_section_on' ) ) {
-    function pagebolt_section_on( $se, $key ) {
-        return ! isset( $se[ $key ] ) || (bool) $se[ $key ];
-    }
-}
+
+// The consent modal only reads as genuine when it sits on top of the site it
+// claims to belong to, so the destination page is embedded behind it. Blocked
+// by X-Frame-Options / CSP, it falls back to the placeholder skeleton.
+$frame_url = pagebolt_frameable_url( $affiliate_link );
 ?>
 <!DOCTYPE html>
-<html lang="<?php echo esc_attr( $language ); ?>">
+<html lang="<?php echo esc_attr( $language ); ?>" dir="<?php echo esc_attr( pagebolt_text_direction( $language ) ); ?>">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?php echo esc_html( $product_name ); ?></title>
 <meta name="robots" content="noindex, nofollow">
+<?php pagebolt_favicon_tag( $meta ); ?>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
-    --color-primary: <?php echo esc_attr( $color_primary ); ?>;
-    --color-button: <?php echo esc_attr( $color_button ); ?>;
-    --color-button-dark: <?php echo esc_attr( $c_dark ); ?>;
-    --color-button-light: <?php echo esc_attr( $c_light ); ?>;
+    --color-accent: <?php echo esc_attr( $accent['accent'] ); ?>;
+    --color-accent-ink: <?php echo esc_attr( $accent['ink_strong'] ); ?>;
+    --color-on-accent: <?php echo esc_attr( $accent['on_accent'] ); ?>;
+    --color-button: <?php echo esc_attr( $accent['accent'] ); ?>;
+    --color-button-dark: <?php echo esc_attr( $accent['dark'] ); ?>;
+    --color-button-light: <?php echo esc_attr( $accent['light'] ); ?>;
+    --color-band: <?php echo esc_attr( $palette['surface_alt'] ); ?>;
+    --color-border: <?php echo esc_attr( $palette['border'] ); ?>;
     --font-family-main: 'Quicksand', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --color-bg: <?php echo esc_attr( $palette['bg'] ); ?>;
+    --color-text: <?php echo esc_attr( $palette['text'] ); ?>;
+    --color-muted: <?php echo esc_attr( $palette['muted'] ); ?>;
+    --color-surface: <?php echo esc_attr( $palette['surface'] ); ?>;
 }
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 body {
     font-family: var(--font-family-main);
     font-size: 1.125rem;
-    color: #272727;
-    background: #f4f6f5;
+    color: var(--color-text);
+    background: var(--color-bg);
     -webkit-font-smoothing: antialiased;
 }
 
@@ -121,13 +84,13 @@ body {
     height: 44px;
     width: 200px;
     border-radius: 10px;
-    background: #e3e8e6;
+    background: var(--color-band);
     margin-bottom: 40px;
 }
 .pb-cookie-bg-hero {
     height: 320px;
     border-radius: 20px;
-    background: #e3e8e6;
+    background: var(--color-band);
     margin-bottom: 32px;
 }
 .pb-cookie-bg-grid {
@@ -138,7 +101,28 @@ body {
 .pb-cookie-bg-card {
     height: 180px;
     border-radius: 16px;
-    background: #e3e8e6;
+    background: var(--color-band);
+}
+
+.pb-cookie-frame-wrap {
+    flex: 1 1 auto;
+    position: relative;
+    min-height: 100vh;
+    overflow: hidden;
+}
+.pb-cookie-frame {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 100vh;
+    border: 0;
+}
+/* The overlay already swallows every click, but this keeps the embedded page
+   inert even while the modal is dismissed mid-animation. */
+.pb-cookie-frame-wrap::after {
+    content: '';
+    position: absolute;
+    inset: 0;
 }
 
 .pb-cookie-overlay {
@@ -158,7 +142,7 @@ body {
     position: relative;
     width: 100%;
     max-width: 620px;
-    background: #ffffff;
+    background: var(--color-surface);
     border-radius: 22px;
     box-shadow: 0 30px 80px rgba(0,0,0,0.35);
     overflow: hidden;
@@ -179,18 +163,18 @@ body {
 .pb-cookie-title {
     font-size: 1.9rem;
     font-weight: 700;
-    color: #1c2b22;
+    color: var(--color-text);
     margin: 0 0 18px;
 }
 
 .pb-cookie-text {
     font-size: 1.02rem;
     line-height: 1.6;
-    color: #6a756f;
+    color: var(--color-muted);
     margin: 0 0 30px;
 }
 .pb-cookie-text a {
-    color: var(--color-primary);
+    color: var(--color-accent-ink);
     text-decoration: underline;
 }
 
@@ -207,7 +191,7 @@ body {
     font-family: var(--font-family-main);
     font-size: 1.05rem;
     font-weight: 700;
-    color: <?php echo esc_attr( $btn_text ); ?>;
+    color: var(--color-on-accent);
     padding: 15px 40px;
     border-radius: 12px;
     background: linear-gradient(180deg, var(--color-button-light) 0%, var(--color-button) 100%);
@@ -227,26 +211,27 @@ body {
     font-family: var(--font-family-main);
     font-size: 1.05rem;
     font-weight: 700;
-    color: #4a5560;
+    color: var(--color-text);
     padding: 15px 40px;
     border-radius: 12px;
-    background: #eef1f0;
-    border: 1px solid #e0e4e2;
+    background: var(--color-band);
+    border: 1px solid var(--color-border);
     transition: background 0.15s ease;
     text-decoration: none;
     display: inline-block;
     line-height: 1.4;
 }
 .pb-cookie-btn-decline:hover {
-    background: #e4e8e6;
+    background: var(--color-border);
 }
 
 .pb-cookie-manage {
     display: block;
+    text-align: center;
     margin: 18px auto 0;
     font-size: 0.92rem;
     font-weight: 600;
-    color: #7a8580;
+    color: var(--color-muted);
     background: none;
     border: none;
     cursor: pointer;
@@ -255,11 +240,11 @@ body {
     transition: color 0.15s ease;
 }
 .pb-cookie-manage:hover {
-    color: #4a5560;
+    color: var(--color-text);
 }
 
 .pb-cookie-footer-modal {
-    border-top: 1px solid #eef1f0;
+    border-top: 1px solid var(--color-border);
     padding: 18px 48px 22px;
     text-align: center;
 }
@@ -267,7 +252,7 @@ body {
     margin: 0;
     font-size: 0.9rem;
     font-style: italic;
-    color: #9aa39e;
+    color: var(--color-muted);
 }
 
 .pb-cookie-disclosure {
@@ -275,19 +260,19 @@ body {
     margin: 0 auto;
     padding: 16px 24px 0;
     font-size: 0.8rem;
-    color: #999;
+    color: var(--color-muted);
     text-align: center;
 }
 
 .pb-cookie-page-footer {
-    background: #111111;
+    background: var(--color-band);
     padding: 20px 24px;
     text-align: center;
 }
 .pb-cookie-page-footer p {
     margin: 0;
     font-size: 0.85rem;
-    color: #ffffff;
+    color: var(--color-text);
     font-weight: 600;
 }
 
@@ -312,11 +297,26 @@ body {
     .pb-cookie-bg-hero { height: 180px; }
 }
 </style>
+    <?php pagebolt_custom_script( $post_id, 'head' ); ?>
 </head>
 <body>
 
 <div class="pb-cookie-wrapper" style="position: relative; min-height: 100vh; display: flex; flex-direction: column;">
 
+    <?php if ( $frame_url ) : ?>
+    <div class="pb-cookie-frame-wrap">
+        <iframe
+            class="pb-cookie-frame"
+            src="<?php echo esc_url( $frame_url ); ?>"
+            title="<?php echo esc_attr( $product_name ); ?>"
+            loading="eager"
+            referrerpolicy="no-referrer-when-downgrade"
+            sandbox="allow-same-origin allow-scripts allow-forms allow-popups"
+            scrolling="no"
+            tabindex="-1"
+            aria-hidden="true"></iframe>
+    </div>
+    <?php else : ?>
     <div class="pb-cookie-bg">
         <div class="pb-cookie-bg-bar"></div>
         <div class="pb-cookie-bg-hero"></div>
@@ -326,6 +326,7 @@ body {
             <div class="pb-cookie-bg-card"></div>
         </div>
     </div>
+    <?php endif; ?>
 
     <div class="pb-cookie-overlay" id="pb-cookie-overlay">
         <div class="pb-cookie-modal" onclick="event.stopPropagation()">
@@ -343,25 +344,40 @@ body {
                 <p class="pb-cookie-text">
                     <?php echo esc_html( $consent_text ); ?>
                     <?php if ( pagebolt_section_on( $se, 'cookie_policy' ) && ! empty( $cookie_policy_url ) ) : ?>
-                        <br><a href="<?php echo esc_url( $cookie_policy_url ); ?>" target="_blank" rel="noopener"><?php echo $language === 'pt' ? 'Política de Cookies' : 'Cookie Policy'; ?></a>
+                        <br><a href="<?php echo esc_url( $cookie_policy_url ); ?>" target="_blank" rel="noopener"><?php echo esc_html( pagebolt_ui_string( 'cookie_policy', $language ) ); ?></a>
                     <?php endif; ?>
                 </p>
                 <?php endif; ?>
 
-                <?php if ( pagebolt_section_on( $se, 'buttons' ) ) : ?>
+                <?php
+                // Accept carries the click, so it falls back to the wizard's
+                // CTA text. Decline and manage are optional and hide when
+                // unlabelled.
+                //
+                // Every control here is a link to the offer: the banner is the
+                // page, so a visitor who clicks "Decline" has still chosen to
+                // get past it, and dismissing the modal would leave them on a
+                // presell with nothing on it.
+                $accept_label = $accept_text ?: $cta_text;
+                ?>
+                <?php if ( pagebolt_section_on( $se, 'buttons' ) && ( $accept_label || $decline_text ) ) : ?>
                 <div class="pb-cookie-actions">
-                    <a href="<?php echo esc_url( $affiliate_link ); ?>" class="pb-cookie-btn-accept"><?php echo esc_html( $accept_text ); ?></a>
-                    <button type="button" class="pb-cookie-btn-decline" onclick="document.getElementById('pb-cookie-overlay').style.display='none'"><?php echo esc_html( $decline_text ); ?></button>
+                    <?php if ( $accept_label ) : ?>
+                        <a href="<?php echo esc_url( $affiliate_link ); ?>" class="pb-cookie-btn-accept"><?php echo esc_html( $accept_label ); ?></a>
+                    <?php endif; ?>
+                    <?php if ( $decline_text ) : ?>
+                        <a href="<?php echo esc_url( $affiliate_link ); ?>" class="pb-cookie-btn-decline"><?php echo esc_html( $decline_text ); ?></a>
+                    <?php endif; ?>
                 </div>
 
                 <?php if ( ! empty( $manage_text ) ) : ?>
-                    <button type="button" class="pb-cookie-manage" onclick="document.getElementById('pb-cookie-overlay').style.display='none'"><?php echo esc_html( $manage_text ); ?></button>
+                    <a href="<?php echo esc_url( $affiliate_link ); ?>" class="pb-cookie-manage"><?php echo esc_html( $manage_text ); ?></a>
                 <?php endif; ?>
                 <?php endif; ?>
             </div>
 
             <div class="pb-cookie-footer-modal">
-                <p><?php echo $language === 'pt' ? 'Sua privacidade é importante para nós' : 'Your privacy is important to us'; ?></p>
+                <p><?php echo esc_html( pagebolt_ui_string( 'privacy_note', $language ) ); ?></p>
             </div>
 
         </div>
@@ -373,11 +389,12 @@ body {
 
     <?php if ( pagebolt_section_on( $se, 'footer' ) ) : ?>
     <footer class="pb-cookie-page-footer">
-        <p>&copy; <?php echo date( 'Y' ); ?> <?php echo esc_html( $brand_name ); ?> | <?php echo esc_html( $footer_data['copyright'] ?? 'All Rights Reserved' ); ?></p>
+        <p>&copy; <?php echo date( 'Y' ); ?> <?php echo esc_html( $brand_name ); ?> | <?php echo esc_html( ( $footer_data['copyright'] ?? '' ) ?: pagebolt_ui_string( 'rights_reserved', $language ) ); ?></p>
     </footer>
     <?php endif; ?>
 
 </div>
 
+    <?php pagebolt_custom_script( $post_id, 'body' ); ?>
 </body>
 </html>

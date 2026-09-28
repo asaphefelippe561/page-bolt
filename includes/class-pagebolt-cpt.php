@@ -14,14 +14,14 @@ class PageBolt_CPT {
         $labels = array(
             'name'               => 'Presells',
             'singular_name'      => 'Presell',
-            'add_new'            => 'Add New',
-            'add_new_item'       => 'Add New Presell',
-            'edit_item'          => 'Edit Presell',
-            'new_item'           => 'New Presell',
-            'view_item'          => 'View Presell',
-            'search_items'       => 'Search Presells',
-            'not_found'          => 'No presells found',
-            'not_found_in_trash' => 'No presells found in trash',
+            'add_new'            => 'Adicionar Nova',
+            'add_new_item'       => 'Adicionar Nova Presell',
+            'edit_item'          => 'Editar Presell',
+            'new_item'           => 'Nova Presell',
+            'view_item'          => 'Ver Presell',
+            'search_items'       => 'Pesquisar Presells',
+            'not_found'          => 'Nenhuma presell encontrada',
+            'not_found_in_trash' => 'Nenhuma presell encontrada na lixeira',
         );
 
         $args = array(
@@ -52,14 +52,20 @@ class PageBolt_CPT {
             '_pagebolt_language',
             '_pagebolt_brand_name',
             '_pagebolt_brand_logo',
-            '_pagebolt_color_primary',
+            '_pagebolt_favicon',
             '_pagebolt_color_button',
+            '_pagebolt_color_background',
+            '_pagebolt_color_text',
+            '_pagebolt_color_button_text',
             '_pagebolt_cta_text',
             '_pagebolt_main_image',
             '_pagebolt_content',
+            '_pagebolt_content_source',
             '_pagebolt_tracking',
             '_pagebolt_utm_passthrough',
             '_pagebolt_checklist',
+            '_pagebolt_custom_script_head',
+            '_pagebolt_custom_script_body',
         );
     }
 
@@ -81,108 +87,108 @@ class PageBolt_CPT {
             return array(
                 'hero' => array(
                     'title'    => 'ProDentim',
-                    'subtitle' => 'Advanced Oral Probiotics for Healthy Teeth & Gums',
+                    'subtitle' => 'Probióticos Orais Avançados para Dentes e Gengivas Saudáveis',
                     'rating'   => 5,
                 ),
                 'product_image' => '',
                 'cta' => array(
-                    'text'  => 'Click here now to access',
+                    'text'  => 'Clique aqui para acessar',
                     'link'  => '',
                 ),
                 'badges' => array(
-                    array( 'line1' => 'GOOD MANUFACTURING', 'line2' => 'GMP CERTIFIED', 'line3' => 'PRACTICE' ),
-                    array( 'line1' => 'MADE IN A', 'line2' => 'FDA', 'line3' => 'REGISTERED FACILITY' ),
-                    array( 'line1' => '', 'line2' => '100% NATURAL', 'line3' => 'INGREDIENTS' ),
-                    array( 'line1' => 'MADE IN USA', 'line2' => "\xe2\x98\x85 \xe2\x98\x85 \xe2\x98\x85", 'line3' => 'MADE IN USA' ),
-                    array( 'line1' => '', 'line2' => 'GMO FREE', 'line3' => '' ),
+                    array( 'line1' => 'BOAS PRÁTICAS DE', 'line2' => 'GMP CERTIFICADO', 'line3' => 'FABRICAÇÃO' ),
+                    array( 'line1' => 'FEITO EM', 'line2' => 'FDA', 'line3' => 'FÁBRICA REGISTRADA' ),
+                    array( 'line1' => '', 'line2' => '100% NATURAL', 'line3' => 'INGREDIENTES' ),
+                    array( 'line1' => 'FEITO NOS EUA', 'line2' => "\xe2\x98\x85 \xe2\x98\x85 \xe2\x98\x85", 'line3' => 'FEITO NOS EUA' ),
+                    array( 'line1' => '', 'line2' => 'SEM OGM', 'line3' => '' ),
                 ),
                 'footer' => array(
-                    'copyright' => 'All Rights Reserved',
+                    'copyright' => 'Todos os Direitos Reservados',
                 ),
-                'disclosure' => 'This page contains affiliate links. If you click on a link and make a purchase, we may receive a commission at no additional cost to you.',
+                'disclosure' => 'Esta página contém links de afiliados. Se você clicar em um link e fizer uma compra, podemos receber uma comissão sem custo adicional para você.',
             );
         }
 
         if ( $template_type === 'robust' ) {
             return array(
                 'hero' => array(
-                    'badge'       => 'Brand New Probiotics',
-                    'headline'    => 'Specially Designed For The Health Of Your Teeth And Gums',
-                    'subheadline' => 'Try ProDentim: a unique blend of 3.5 billion probiotic strains and nutrients backed by clinical research.',
+                    'badge'       => 'Probióticos Totalmente Novos',
+                    'headline'    => 'Especialmente Desenvolvido Para a Saúde dos Seus Dentes e Gengivas',
+                    'subheadline' => 'Experimente o ProDentim: uma combinação única de 3,5 bilhões de cepas probióticas e nutrientes respaldados por pesquisas clínicas.',
                 ),
                 'problem' => array(
-                    'label'         => 'May 2022 — New Scientific Discovery',
-                    'text'          => 'A recent study put out in the Springer Nature publication found that people who have good teeth have a high population of good bacteria in the mouth.',
-                    'hint'          => '(Hint — No Toothpaste or Mouthwash Involved)',
-                    'detail'        => 'As it turns out, many common dental products (such as toothpaste and mouthwash) contain toxic ingredients that can destroy the microbiome in the mouth. This explains why teeth can thrive for hundreds of years outside the mouth (in fossils), while in our mouth they get ruined by something so simple as chocolate.',
-                    'ref_link_text' => 'Reference Link',
+                    'label'         => 'Maio de 2022 — Nova Descoberta Científica',
+                    'text'          => 'Um estudo recente publicado na revista Springer Nature descobriu que pessoas com dentes saudáveis possuem uma grande população de bactérias benéficas na boca.',
+                    'hint'          => '(Dica — Sem Pasta de Dente ou Enxaguante Bucal)',
+                    'detail'        => 'Como se descobriu, muitos produtos dentários comuns (como pasta de dente e enxaguante bucal) contêm ingredientes tóxicos que podem destruir o microbioma da boca. Isso explica por que os dentes podem sobreviver por centenas de anos fora da boca (em fósseis), enquanto na nossa boca são arruinados por algo tão simples como chocolate.',
+                    'ref_link_text' => 'Link de Referência',
                 ),
                 'solution' => array(
-                    'banner'   => "That's why we created",
-                    'headline' => "ProDentim is unlike anything you've ever tried or experienced in your life before.",
-                    'text'     => "It's the only product in the world with a unique blend of 3.5 billion probiotics and nutrients, specially designed to repopulate your mouth with good bacteria.",
-                    'extra'    => 'Every ProDentim you chew will support the good health of your gums and teeth.',
+                    'banner'   => "É por isso que criamos",
+                    'headline' => "O ProDentim é diferente de tudo que você já experimentou na vida.",
+                    'text'     => "É o único produto no mundo com uma combinação exclusiva de 3,5 bilhões de probióticos e nutrientes, especialmente desenvolvido para repovoar sua boca com bactérias benéficas.",
+                    'extra'    => 'Cada ProDentim que você mastiga ajuda a manter a saúde das suas gengivas e dentes.',
                 ),
                 'trust' => array(
-                    'text'  => 'Recommended by dental professionals who trust the science behind a healthier oral microbiome.',
+                    'text'  => 'Recomendado por profissionais de odontologia que confiam na ciência por trás de um microbioma oral mais saudável.',
                     'image' => '',
                 ),
                 'ingredients' => array(
-                    'headline'    => "Inside every ProDentim you'll find:",
-                    'description' => '3.5 billion probiotics, along with 3 unique ingredients that are clinically proven to support the health of your teeth and gums.',
+                    'headline'    => "Dentro de cada ProDentim você encontra:",
+                    'description' => '3,5 bilhões de probióticos, junto com 3 ingredientes únicos clinicamente comprovados para apoiar a saúde dos seus dentes e gengivas.',
                     'items'       => array(
-                        array( 'name' => 'Lactobacillus Paracasei', 'benefits' => array( 'Supports the health of your gums', 'Helps your sinuses stay free and open' ) ),
-                        array( 'name' => 'B.lactis BL-04®', 'benefits' => array( 'Supports the balance of mouth bacteria', 'Supports respiratory tract', 'Maintains a healthy immune system' ) ),
-                        array( 'name' => 'Lactobacillus Reuteri', 'benefits' => array( 'Helps with inflammation', 'Supports a healthy mouth environment' ) ),
-                        array( 'name' => 'Proprietary Blend of 4 Plants and Minerals', 'benefits' => array( 'Inulin supports the good bacteria', 'Malic acid in strawberries helps maintain tooth whiteness', 'Tricalcium Phosphate supports tooth health', 'Peppermint is a natural anti-inflammatory' ) ),
+                        array( 'name' => 'Lactobacillus Paracasei', 'benefits' => array( 'Apoia a saúde das suas gengivas', 'Ajuda a manter seus seios nasais livres e abertos' ) ),
+                        array( 'name' => 'B.lactis BL-04®', 'benefits' => array( 'Apoia o equilíbrio das bactérias bucais', 'Apoia o trato respiratório', 'Mantém um sistema imunológico saudável' ) ),
+                        array( 'name' => 'Lactobacillus Reuteri', 'benefits' => array( 'Ajuda com a inflamação', 'Apoia um ambiente bucal saudável' ) ),
+                        array( 'name' => 'Blend Proprietário de 4 Plantas e Minerais', 'benefits' => array( 'A inulina apoia as bactérias benéficas', 'O ácido málico dos morangos ajuda a manter a brancura dos dentes', 'O fosfato tricálcico apoia a saúde dos dentes', 'A hortelã-pimenta é um anti-inflamatório natural' ) ),
                     ),
                 ),
-                'checklist' => array( 'Natural Formula', 'Easy To Use', 'Non-GMO', 'No Stimulants', 'Non-Habit Forming', 'Gluten Free' ),
+                'checklist' => array( 'Fórmula Natural', 'Fácil de Usar', 'Sem OGM', 'Sem Estimulantes', 'Não Causa Dependência', 'Sem Glúten' ),
                 'bonuses' => array(
-                    'headline'  => 'Order 6 Bottles and Get 3 FREE Bonuses!',
-                    'rrp_label' => 'RRP',
-                    'free_label' => 'FREE',
+                    'headline'  => 'Peça 6 Frascos e Ganhe 3 Bônus GRÁTIS!',
+                    'rrp_label' => 'PVP',
+                    'free_label' => 'GRÁTIS',
                     'items'    => array(
-                        array( 'title' => 'Bad Breath Gone. One Day Detox', 'description' => 'Kickstart your ProDentim journey and enjoy fresh breath naturally with 7 unexpected spice and herb mixes from your kitchen that can do wonders.', 'original_price' => 55 ),
-                        array( 'title' => 'Hollywood White Teeth at Home', 'description' => "Find out everything about the simple 10 second \"Bright Teeth\" method you can do right now. You'll also discover one little-known brushing trick that's very popular among celebrities and more!", 'original_price' => 54 ),
-                        array( 'title' => 'At-Home Oral Reset', 'description' => 'Discover the 10-second mouth swish and fruit peel trick that instantly brightens teeth and erases plaque. Plus, get a powerful 3-ingredient rinse and tongue exercise that strengthens your smile.', 'original_price' => 54 ),
+                        array( 'title' => 'Mau Hálito Eliminado. Detox de Um Dia', 'description' => 'Comece sua jornada com o ProDentim e desfrute de um hálito fresco naturalmente com 7 misturas surpreendentes de especiarias e ervas da sua cozinha que fazem maravilhas.', 'original_price' => 55 ),
+                        array( 'title' => 'Dentes Brancos de Hollywood em Casa', 'description' => "Descubra tudo sobre o método simples de 10 segundos \"Dentes Brilhantes\" que você pode fazer agora mesmo. Você também vai descobrir um truque de escovação pouco conhecido que é muito popular entre celebridades e muito mais!", 'original_price' => 54 ),
+                        array( 'title' => 'Reset Oral em Casa', 'description' => 'Descubra o truque de bochecho de 10 segundos e casca de fruta que clareia os dentes instantaneamente e remove a placa. Além disso, receba um poderoso enxágue de 3 ingredientes e exercício de língua que fortalece seu sorriso.', 'original_price' => 54 ),
                     ),
-                    'footer' => '<strong>Every 6 Bottles Order Gets FREE Shipping Too!</strong><br>*97% Of Customers Order 6 Bottles (Our Recommended Option)',
+                    'footer' => '<strong>Todo Pedido de 6 Frascos Tem Frete GRÁTIS!</strong><br>*97% dos Clientes Pedem 6 Frascos (Nossa Opção Recomendada)',
                 ),
                 'testimonials' => array(
-                    'banner' => 'Real ProDentim Users. Real Life-Changing Results.',
+                    'banner' => 'Usuários Reais do ProDentim. Resultados Reais que Mudam Vidas.',
                     'items'  => array(
-                        array( 'name' => 'Sam Perkin', 'location' => 'Dallas, USA', 'headline' => 'Sam Perkin is enjoying better oral health…', 'quote' => "I've always taken such good care of my teeth but it always felt like I wasn't doing enough. Now, for the first time in decades, my teeth feel amazing.", 'rating' => 5 ),
-                        array( 'name' => 'Portia Thompson', 'location' => 'Florida, USA', 'headline' => 'Portia Thompson loves her fresh breath…', 'quote' => "It's just unbelievable how much I like ProDentim. I'm so glad my dentist recommended it to me!", 'rating' => 5 ),
-                        array( 'name' => 'Theo Franklin', 'location' => 'Chicago, USA', 'headline' => "Theo Franklin doesn't spend fortunes on dentists…", 'quote' => "My gums have never looked better. It feels so good to not have to worry about my teeth. I simply love it!", 'rating' => 5 ),
+                        array( 'name' => 'Sam Perkin', 'location' => 'Dallas, EUA', 'headline' => 'Sam Perkin está aproveitando uma saúde bucal melhor...', 'quote' => "Eu sempre cuidei muito bem dos meus dentes, mas sempre senti que não era o suficiente. Agora, pela primeira vez em décadas, meus dentes estão incríveis.", 'rating' => 5 ),
+                        array( 'name' => 'Portia Thompson', 'location' => 'Flórida, EUA', 'headline' => 'Portia Thompson adora seu hálito fresco...', 'quote' => "É simplesmente inacreditável o quanto eu gosto do ProDentim. Estou tão feliz que meu dentista me recomendou!", 'rating' => 5 ),
+                        array( 'name' => 'Theo Franklin', 'location' => 'Chicago, EUA', 'headline' => "Theo Franklin não gasta fortunas com dentistas...", 'quote' => "Minhas gengivas nunca estiveram tão bem. É tão bom não ter que se preocupar com os dentes. Eu simplesmente amo!", 'rating' => 5 ),
                     ),
                 ),
                 'pricing' => array(
-                    'headline'       => 'Claim Your Discounted ProDentim Below While Stocks Last!',
+                    'headline'       => 'Garanta Seu ProDentim com Desconto Abaixo Enquanto Durar o Estoque!',
                     'currency'       => '$',
-                    'per_unit_label'  => '/bottle',
-                    'supply_label'   => 'Day Supply',
+                    'per_unit_label'  => '/frasco',
+                    'supply_label'   => 'Dias de Uso',
                     'total_label'    => 'Total:',
-                    'best_value_badge' => 'Best Value',
-                    'popular_badge'  => 'Most Popular',
+                    'best_value_badge' => 'Melhor Valor',
+                    'popular_badge'  => 'Mais Popular',
                     'options'  => array(
-                        array( 'variant' => 'basic', 'label' => '2 BOTTLES', 'supply_days' => 60, 'price_per_unit' => 79, 'total_price' => 158, 'original_price' => 358, 'shipping' => '+ $9.99', 'image' => '', 'link' => '' ),
-                        array( 'variant' => 'best-value', 'label' => '3 + 3 BOTTLES', 'supply_days' => 180, 'price_per_unit' => 49, 'total_price' => 294, 'original_price' => 1074, 'shipping' => 'FREE', 'image' => '', 'link' => '' ),
-                        array( 'variant' => 'popular', 'label' => '2 + 1 BOTTLES', 'supply_days' => 90, 'price_per_unit' => 69, 'total_price' => 207, 'original_price' => 537, 'shipping' => 'FREE', 'image' => '', 'link' => '' ),
+                        array( 'variant' => 'basic', 'label' => '2 FRASCOS', 'supply_days' => 60, 'price_per_unit' => 79, 'total_price' => 158, 'original_price' => 358, 'shipping' => '+ $9,99', 'image' => '', 'link' => '' ),
+                        array( 'variant' => 'best-value', 'label' => '3 + 3 FRASCOS', 'supply_days' => 180, 'price_per_unit' => 49, 'total_price' => 294, 'original_price' => 1074, 'shipping' => 'GRÁTIS', 'image' => '', 'link' => '' ),
+                        array( 'variant' => 'popular', 'label' => '2 + 1 FRASCOS', 'supply_days' => 90, 'price_per_unit' => 69, 'total_price' => 207, 'original_price' => 537, 'shipping' => 'GRÁTIS', 'image' => '', 'link' => '' ),
                     ),
-                    'reviews_text' => 'Our customers say ★★★★★ based on 95,000 reviews!',
+                    'reviews_text' => 'Nossos clientes dizem ★★★★★ com base em 95.000 avaliações!',
                 ),
                 'guarantee' => array(
-                    'title'       => '100% Satisfaction 60-Day Money Back Guarantee',
-                    'description' => "Your order today is covered by our iron-clad 60-day 100% money-back guarantee. If you are not impressed by the transformation of your gums and teeth or you don't admire your Hollywood-star smile, then at any time in the next 60 days write to us and we'll refund every single cent.",
+                    'title'       => 'Garantia de 100% de Satisfação — Reembolso em 60 Dias',
+                    'description' => "Seu pedido de hoje é coberto pela nossa garantia blindada de 60 dias com 100% do dinheiro de volta. Se você não ficar impressionado com a transformação das suas gengivas e dentes ou não admirar seu sorriso de estrela de Hollywood, a qualquer momento nos próximos 60 dias escreva para nós e reembolsaremos cada centavo.",
                     'image'       => '',
                 ),
                 'faq' => array(
-                    array( 'question' => 'How and why does ProDentim work?', 'answer' => 'ProDentim uses a unique blend of 3.5 billion probiotics and nutrients that work together to repopulate the mouth with good bacteria, supporting healthy teeth and gums from within.' ),
-                    array( 'question' => 'Are there any side effects?', 'answer' => 'ProDentim is made with natural ingredients and is generally well tolerated. As with any supplement, consult your physician if you have a medical condition or are pregnant or nursing.' ),
-                    array( 'question' => 'When and how should I take ProDentim?', 'answer' => 'Chew one ProDentim tablet every morning to help support the health of your teeth and gums throughout the day.' ),
-                    array( 'question' => 'Can you tell me about the guarantee again?', 'answer' => 'Every order is backed by a 60-day 100% money-back guarantee. If you are not satisfied, contact us within 60 days for a full refund.' ),
-                    array( 'question' => 'How can I get started?', 'answer' => 'Simply choose a package below and place your order — your ProDentim supply will be on its way shortly.' ),
+                    array( 'question' => 'Como e por que o ProDentim funciona?', 'answer' => 'O ProDentim usa uma combinação única de 3,5 bilhões de probióticos e nutrientes que trabalham juntos para repovoar a boca com bactérias benéficas, apoiando dentes e gengivas saudáveis de dentro para fora.' ),
+                    array( 'question' => 'Existem efeitos colaterais?', 'answer' => 'O ProDentim é feito com ingredientes naturais e geralmente é bem tolerado. Como qualquer suplemento, consulte seu médico se tiver alguma condição médica ou estiver grávida ou amamentando.' ),
+                    array( 'question' => 'Quando e como devo tomar o ProDentim?', 'answer' => 'Mastigue um comprimido de ProDentim todas as manhãs para ajudar a apoiar a saúde dos seus dentes e gengivas ao longo do dia.' ),
+                    array( 'question' => 'Pode me falar sobre a garantia novamente?', 'answer' => 'Todo pedido é respaldado por uma garantia de 60 dias com 100% do dinheiro de volta. Se você não estiver satisfeito, entre em contato conosco em até 60 dias para um reembolso total.' ),
+                    array( 'question' => 'Como posso começar?', 'answer' => 'Simplesmente escolha um pacote abaixo e faça seu pedido — seu suprimento de ProDentim estará a caminho em breve.' ),
                 ),
                 'references' => array(
                     'Booth S. Bacteria in your mouth can affect your brain. Healthline. 2019, May 5',
@@ -195,46 +201,226 @@ class PageBolt_CPT {
                     'Mu Q, Tavella VJ, Luo XM. Role of lactobacillus reuteri in human health and diseases. Frontiers in Microbiology. 2018;9',
                     'Campbell K. Oral microbiome findings challenge dentistry dogma. Nature. 2021.',
                 ),
-                'faq_headline'    => 'Frequently Asked Questions',
-                'references_title' => 'Scientific References',
+                'faq_headline'    => 'Perguntas Frequentes',
+                'references_title' => 'Referências Científicas',
                 'footer' => array(
-                    'disclaimer' => 'Statements on this website have not been evaluated by the Food and Drug Administration. Products are not intended to diagnose, treat, cure or prevent any disease. If you are pregnant, nursing, taking medication, or have a medical condition, consult your physician before using our products. *For international shipping (outside of the United States), shipping fees will apply.',
-                    'copyright'  => 'All Rights Reserved',
+                    'disclaimer' => 'As declarações neste site não foram avaliadas pela Food and Drug Administration. Os produtos não se destinam a diagnosticar, tratar, curar ou prevenir qualquer doença. Se você está grávida, amamentando, tomando medicamentos ou tem uma condição médica, consulte seu médico antes de usar nossos produtos. *Para envios internacionais (fora dos Estados Unidos), taxas de frete serão aplicadas.',
+                    'copyright'  => 'Todos os Direitos Reservados',
                 ),
-                'disclosure' => 'This page contains affiliate links. If you click on a link and make a purchase, we may receive a commission at no additional cost to you.',
+                'disclosure' => 'Esta página contém links de afiliados. Se você clicar em um link e fizer uma compra, podemos receber uma comissão sem custo adicional para você.',
             );
         }
         if ( $template_type === 'cookie' ) {
             return array(
-                'consent_text'      => 'This website uses cookies to personalize content and ads, provide social media features, and analyze our traffic. By clicking "Accept", you agree to the use of cookies. For more information, visit our Cookie Policy.',
-                'accept_text'       => 'Accept All Cookies',
-                'decline_text'      => 'Decline',
-                'manage_text'       => 'Manage Preferences',
+                'consent_text'      => 'Este site usa cookies para personalizar conteúdo e anúncios, fornecer recursos de mídia social e analisar nosso tráfego. Ao clicar em "Aceitar", você concorda com o uso de cookies. Para mais informações, visite nossa Política de Cookies.',
+                'accept_text'       => 'Aceitar Todos os Cookies',
+                'decline_text'      => 'Recusar',
+                'manage_text'       => 'Gerenciar Preferências',
                 'cookie_policy_url' => '',
                 'footer' => array(
-                    'copyright' => 'All Rights Reserved',
+                    'copyright' => 'Todos os Direitos Reservados',
                 ),
-                'disclosure' => 'This page contains affiliate links. If you click on a link and make a purchase, we may receive a commission at no additional cost to you.',
+                'disclosure' => 'Esta página contém links de afiliados. Se você clicar em um link e fizer uma compra, podemos receber uma comissão sem custo adicional para você.',
             );
         }
 
         if ( $template_type === 'age' ) {
             return array(
                 'badge_text'        => '18+',
-                'title'             => 'Age Confirmation',
-                'description'       => 'This content is intended for people 18 years or older. Please confirm your age to continue browsing.',
-                'confirm_text'      => 'Yes, I am 18+',
-                'decline_text'      => 'No',
-                'underage_message'  => 'Sorry, you must be 18 years or older to access this site.',
-                'terms_text'        => 'By confirming, you agree to our Terms of Use and Privacy Policy.',
+                'title'             => 'Confirmação de Idade',
+                'description'       => 'Este conteúdo é destinado a pessoas com 18 anos ou mais. Por favor, confirme sua idade para continuar navegando.',
+                'confirm_text'      => 'Sim, tenho 18+',
+                'decline_text'      => 'Não',
+                'underage_message'  => 'Desculpe, você deve ter 18 anos ou mais para acessar este site.',
+                'terms_text'        => 'Ao confirmar, você concorda com nossos Termos de Uso e Política de Privacidade.',
                 'footer' => array(
-                    'copyright' => 'All Rights Reserved',
+                    'copyright' => 'Todos os Direitos Reservados',
                 ),
-                'disclosure' => 'This page contains affiliate links. If you click on a link and make a purchase, we may receive a commission at no additional cost to you.',
+                'disclosure' => 'Esta página contém links de afiliados. Se você clicar em um link e fizer uma compra, podemos receber uma comissão sem custo adicional para você.',
             );
         }
 
         return array();
+    }
+
+    /**
+     * Paths in the defaults that are UI furniture, not copy.
+     *
+     * Everything else in get_template_defaults() is ProDentim sample text. On
+     * an AI-generated page the sample text must never surface, but these have
+     * to survive or the layout loses its scaffolding — a price with no "Total:"
+     * label reads as a bare number.
+     *
+     * The list is a whitelist on purpose: a content field added to the defaults
+     * later is treated as copy (blanked) until someone deliberately says
+     * otherwise, which is the safe direction to fail in.
+     */
+    private static function ui_label_paths( $template ) {
+        $paths = array(
+            'robust' => array(
+                'footer.copyright',
+                'pricing.currency',
+                'pricing.per_unit_label',
+                'pricing.supply_label',
+                'pricing.total_label',
+                'pricing.best_value_badge',
+                'pricing.popular_badge',
+                'bonuses.rrp_label',
+                'bonuses.free_label',
+                'problem.ref_link_text',
+                'faq_headline',
+                'references_title',
+            ),
+            'simple' => array(
+                'footer.copyright',
+            ),
+            // The consent banner IS the page: its buttons are chrome, not copy,
+            // and blanking them left a cookie modal with nothing to click.
+            'cookie' => array(
+                'footer.copyright',
+                'accept_text',
+                'decline_text',
+                'manage_text',
+            ),
+            'age'    => array(
+                'footer.copyright',
+                'confirm_text',
+                'decline_text',
+            ),
+        );
+
+        return isset( $paths[ $template ] ) ? $paths[ $template ] : array();
+    }
+
+    /**
+     * Which UI string a label path translates to.
+     *
+     * Most paths map by their last segment, so this only lists the ones that
+     * cannot: 'decline_text' is "Decline" on a cookie banner and "No" on an age
+     * gate, which is the same path meaning two different words.
+     *
+     * @param string $template Template id.
+     * @return array<string, string> path => i18n key.
+     */
+    private static function ui_label_i18n_keys( $template ) {
+        $map = array(
+            'cookie' => array(
+                'footer.copyright' => 'rights_reserved',
+                'accept_text'      => 'accept_cookies',
+                'decline_text'     => 'decline',
+                'manage_text'      => 'manage_preferences',
+            ),
+            'age'    => array(
+                'footer.copyright' => 'rights_reserved',
+                'confirm_text'     => 'age_confirm',
+                'decline_text'     => 'age_decline',
+            ),
+            'robust' => array(
+                'footer.copyright' => 'rights_reserved',
+            ),
+            'simple' => array(
+                'footer.copyright' => 'rights_reserved',
+            ),
+        );
+
+        return isset( $map[ $template ] ) ? $map[ $template ] : array();
+    }
+
+    /**
+     * The defaults with every piece of sample copy emptied out.
+     *
+     * This is the merge base for a page whose content came from the AI. The
+     * wizard already renders such a page's fields blank, but that only governs
+     * what the operator sees: a key with no field in the wizard is never
+     * submitted, so without this the default would quietly win at render time.
+     * That is exactly how a bonuses footer about "6 frascos" reached a live
+     * page that had nothing to do with ProDentim.
+     */
+    public static function get_template_skeleton( $template, $language = '' ) {
+        $paths = self::ui_label_paths( $template );
+
+        $skeleton = self::blank_copy(
+            self::get_template_defaults( $template ),
+            '',
+            $paths
+        );
+
+        return self::localize_labels( $skeleton, $paths, self::ui_label_i18n_keys( $template ), $language );
+    }
+
+    /**
+     * Translates the labels the skeleton kept into the page's language.
+     *
+     * The defaults are written in Portuguese, but an imported page speaks
+     * whatever the offer page spoke. Without this, English copy rendered under
+     * a "Perguntas Frequentes" heading.
+     *
+     * The i18n key defaults to the last segment of the path, so a label added
+     * to the whitelist is translated automatically once the string exists;
+     * ui_label_i18n_keys() overrides that where the name collides. A path with
+     * no translation (pricing.currency, which is a symbol, not a word) keeps
+     * the default.
+     *
+     * @param array  $content  Skeleton content.
+     * @param array  $paths    Whitelisted label paths.
+     * @param array  $keys     path => i18n key overrides.
+     * @param string $language Language tag from the presell meta.
+     * @return array
+     */
+    private static function localize_labels( $content, $paths, $keys, $language ) {
+        foreach ( $paths as $path ) {
+            $segments = explode( '.', $path );
+            $key      = isset( $keys[ $path ] ) ? $keys[ $path ] : end( $segments );
+
+            $translated = pagebolt_ui_string( $key, $language );
+            if ( '' === $translated ) {
+                continue;
+            }
+
+            // Walk to the parent of the leaf, bailing out if the shape changed.
+            $target = &$content;
+            $leaf   = array_pop( $segments );
+            $found  = true;
+
+            foreach ( $segments as $segment ) {
+                if ( ! is_array( $target ) || ! array_key_exists( $segment, $target ) ) {
+                    $found = false;
+                    break;
+                }
+                $target = &$target[ $segment ];
+            }
+
+            if ( $found && is_array( $target ) && array_key_exists( $leaf, $target ) ) {
+                $target[ $leaf ] = $translated;
+            }
+
+            unset( $target );
+        }
+
+        return $content;
+    }
+
+    /** Recursively empties values whose path is not whitelisted. */
+    private static function blank_copy( $value, $prefix, $keep ) {
+        if ( is_array( $value ) ) {
+            // A list of sample items becomes no items at all.
+            if ( isset( $value[0] ) ) {
+                return array();
+            }
+
+            $out = array();
+            foreach ( $value as $key => $inner ) {
+                $path        = $prefix ? $prefix . '.' . $key : $key;
+                $out[ $key ] = self::blank_copy( $inner, $path, $keep );
+            }
+            return $out;
+        }
+
+        if ( in_array( $prefix, $keep, true ) ) {
+            return $value;
+        }
+
+        return is_int( $value ) || is_float( $value ) ? 0 : '';
     }
 
     public static function get_presell_meta( $post_id ) {
@@ -257,10 +443,16 @@ class PageBolt_CPT {
 }
 
 function sanitize_meta_value( $field, $value ) {
-    if ( in_array( $field, array( '_pagebolt_affiliate_link', '_pagebolt_product_url' ), true ) ) {
+    if ( in_array( $field, array( '_pagebolt_affiliate_link', '_pagebolt_product_url', '_pagebolt_brand_logo', '_pagebolt_favicon' ), true ) ) {
         return esc_url_raw( $value );
     }
     if ( $field === '_pagebolt_content' || $field === '_pagebolt_tracking' || $field === '_pagebolt_checklist' ) {
+        return $value;
+    }
+    // Custom scripts are markup by definition: sanitizing them would strip the
+    // very tags the user is trying to add. The gate is the capability check at
+    // save time (see PageBolt_Ajax::save_presell), not a filter here.
+    if ( $field === '_pagebolt_custom_script_head' || $field === '_pagebolt_custom_script_body' ) {
         return $value;
     }
     return sanitize_text_field( $value );

@@ -4,76 +4,29 @@ if (! defined('ABSPATH')) exit;
 $post_id        = get_the_ID();
 $meta           = PageBolt_CPT::get_presell_meta($post_id);
 $placeholder    = PAGEBOLT_PLUGIN_URL . 'assets/images/placeholder.png';
-$product_name   = $meta['product_name'] ?: 'Product';
+$product_name   = $meta['product_name'] ?: pagebolt_ui_string( 'product', $meta['language'] ?? '' );
 $affiliate_link = $meta['affiliate_link'] ?: '#';
 $brand_name     = $meta['brand_name'] ?: $product_name;
 $brand_logo     = $meta['brand_logo'] ?: '';
-$color_primary  = $meta['color_primary'] ?: '#007953';
-$color_button   = $meta['color_button'] ?: '#eefe3c';
-$cta_text       = $meta['cta_text'] ?: 'Order Now';
+$color_button   = $meta['color_button'] ?: '#16a34a';
+$cta_text       = $meta['cta_text'] ?: pagebolt_ui_string( 'buy_now', $meta['language'] ?? '' );
 $main_image     = $meta['main_image'] ?: $placeholder;
 $language       = $meta['language'] ?: 'en';
 $content        = is_array($meta['content']) ? $meta['content'] : array();
 $disclosure_txt = $meta['content']['disclosure'] ?? '';
 
-if (! function_exists('pagebolt_color_mix')) {
-    function pagebolt_color_mix($hex, $amount)
-    {
-        $hex = ltrim($hex, '#');
-        if (strlen($hex) === 3) {
-            $hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
-        }
-        $r = hexdec(substr($hex, 0, 2));
-        $g = hexdec(substr($hex, 2, 2));
-        $b = hexdec(substr($hex, 4, 2));
-        if ($amount > 0) {
-            $r += (255 - $r) * $amount / 100;
-            $g += (255 - $g) * $amount / 100;
-            $b += (255 - $b) * $amount / 100;
-        } else {
-            $f = (100 + $amount) / 100;
-            $r *= $f;
-            $g *= $f;
-            $b *= $f;
-        }
-        return sprintf('#%02x%02x%02x', max(0, min(255, (int)$r)), max(0, min(255, (int)$g)), max(0, min(255, (int)$b)));
-    }
-}
+// Theme palette: background/text come from the page settings (filled by the AI
+// import or edited by hand) and drive every neutral surface below.
+$palette = pagebolt_theme_palette($meta, '#272727');
 
-if (! function_exists('pagebolt_text_contrast')) {
-    function pagebolt_text_contrast($hex)
-    {
-        $hex = ltrim($hex, '#');
-        $r = hexdec(substr($hex, 0, 2));
-        $g = hexdec(substr($hex, 2, 2));
-        $b = hexdec(substr($hex, 4, 2));
-        return ($r * 299 + $g * 587 + $b * 114) / 1000 > 128 ? '#272727' : '#ffffff';
-    }
-}
+// One brand colour, expanded into roles. The button colour IS the accent: it
+// paints buttons, icons and badges, and a contrast-corrected version of it
+// (ink) is what headings and links use, so a lime CTA never becomes an
+// unreadable heading on white.
+$accent   = pagebolt_accent_set($meta, $palette, '#16a34a');
+$btn_text = $accent['on_accent'];
 
-$c_dark    = pagebolt_color_mix($color_primary, -40);
-$c_light   = pagebolt_color_mix($color_primary, 30);
-$c_lighter = pagebolt_color_mix($color_primary, 85);
-$btn_text  = pagebolt_text_contrast($color_button);
-
-$defaults = PageBolt_CPT::get_template_defaults('robust');
-
-if (! function_exists('pagebolt_deep_merge')) {
-    function pagebolt_deep_merge($defaults, $overrides)
-    {
-        $merged = $defaults;
-        foreach ($overrides as $key => $value) {
-            if (is_array($value) && isset($defaults[$key]) && is_array($defaults[$key]) && ! isset($value[0])) {
-                $merged[$key] = pagebolt_deep_merge($defaults[$key], $value);
-            } elseif ($value !== '' && $value !== null) {
-                $merged[$key] = $value;
-            }
-        }
-        return $merged;
-    }
-}
-
-$content = pagebolt_deep_merge($defaults, $content);
+$content = pagebolt_merge_content( $meta, 'robust' );
 
 $hero         = $content['hero'];
 $problem      = $content['problem'];
@@ -90,43 +43,56 @@ $references   = $content['references'];
 $footer_data  = $content['footer'];
 
 $se = isset( $content['sections_enabled'] ) && is_array( $content['sections_enabled'] ) ? $content['sections_enabled'] : array();
-if ( ! function_exists( 'pagebolt_section_on' ) ) {
-    function pagebolt_section_on( $se, $key ) {
-        return ! isset( $se[ $key ] ) || (bool) $se[ $key ];
-    }
-}
 
 $nav_links = array();
-if ( pagebolt_section_on( $se, 'solution' ) && $solution['headline'] ) $nav_links[] = array( 'label' => sprintf( 'About %s', $product_name ), 'href' => '#about' );
-if ( pagebolt_section_on( $se, 'ingredients' ) && ! empty( $ingredients['items'] ) ) $nav_links[] = array( 'label' => 'Ingredients', 'href' => '#ingredients' );
+if ( pagebolt_section_on( $se, 'solution' ) && $solution['headline'] ) $nav_links[] = array( 'label' => sprintf( 'Sobre %s', $product_name ), 'href' => '#about' );
+if ( pagebolt_section_on( $se, 'ingredients' ) && ! empty( $ingredients['items'] ) ) $nav_links[] = array( 'label' => 'Ingredientes', 'href' => '#ingredients' );
 if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] = array( 'label' => 'FAQ', 'href' => '#faq' );
 ?>
 <!DOCTYPE html>
-<html lang="<?php echo esc_attr($language); ?>">
+<html lang="<?php echo esc_attr($language); ?>" dir="<?php echo esc_attr(pagebolt_text_direction($language)); ?>">
 
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?php echo esc_html($product_name); ?></title>
     <meta name="robots" content="noindex, nofollow">
+    <?php pagebolt_favicon_tag( $meta ); ?>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --color-primary: <?php echo esc_attr($color_primary); ?>;
-            --color-primary-dark: <?php echo esc_attr($c_dark); ?>;
-            --color-primary-light: <?php echo esc_attr($c_light); ?>;
-            --color-primary-lighter: <?php echo esc_attr($c_lighter); ?>;
-            --color-button: <?php echo esc_attr($color_button); ?>;
+            --color-accent: <?php echo esc_attr($accent['accent']); ?>;
+            --color-accent-dark: <?php echo esc_attr($accent['dark']); ?>;
+            --color-accent-light: <?php echo esc_attr($accent['light']); ?>;
+            --color-accent-soft: <?php echo esc_attr($accent['soft']); ?>;
+            /* The accent as TEXT on the page background, contrast-corrected. */
+            --color-accent-ink: <?php echo esc_attr($accent['ink']); ?>;
+            --color-accent-ink-strong: <?php echo esc_attr($accent['ink_strong']); ?>;
+            --color-on-accent: <?php echo esc_attr($accent['on_accent']); ?>;
+            /* Alternating section shading, so one background colour does not
+               render as a single flat slab from header to footer. */
+            --color-band: <?php echo esc_attr($palette['surface_alt']); ?>;
+            --color-button: <?php echo esc_attr($accent['accent']); ?>;
             --color-button-text: <?php echo esc_attr($btn_text); ?>;
             --color-accent-red: #d54545;
-            --color-neutral-white: #ffffff;
-            --color-neutral-off-white: #f9f8da;
-            --color-neutral-gray-lighter: #f5f5f5;
-            --color-neutral-gray: #efefef;
-            --color-neutral-gray-mid: #c1c4ca;
-            --color-neutral-dark: #272727;
+            --color-bg: <?php echo esc_attr($palette['bg']); ?>;
+            --color-text: <?php echo esc_attr($palette['text']); ?>;
+            --color-muted: <?php echo esc_attr($palette['muted']); ?>;
+            --color-surface: <?php echo esc_attr($palette['surface']); ?>;
+            /* The neutral variables below already drive most of this stylesheet,
+               so remapping them here themes the page without touching layout. */
+            --color-neutral-white: <?php echo esc_attr($palette['surface']); ?>;
+            --color-neutral-off-white: <?php echo esc_attr($palette['surface_alt']); ?>;
+            --color-neutral-gray-lighter: <?php echo esc_attr($palette['surface_alt']); ?>;
+            --color-neutral-gray: <?php echo esc_attr($palette['border']); ?>;
+            /* gray-mid is used as TEXT colour (testimonial location, supply days,
+               shipping line), so it must track the muted text colour, not the
+               border colour — mapping it to a border would make those lines
+               nearly invisible. */
+            --color-neutral-gray-mid: <?php echo esc_attr($palette['muted']); ?>;
+            --color-neutral-dark: <?php echo esc_attr($palette['text']); ?>;
             --font-main: 'Quicksand', 'Segoe UI', Roboto, sans-serif;
             --radius-sm: 5px;
             --radius-md: 10px;
@@ -148,8 +114,8 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
             font-family: var(--font-main);
             font-size: 1.05rem;
             line-height: 1.6;
-            color: var(--color-neutral-dark);
-            background: var(--color-neutral-white);
+            color: var(--color-text);
+            background: var(--color-bg);
             -webkit-font-smoothing: antialiased;
             scroll-behavior: smooth;
         }
@@ -161,7 +127,7 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
         }
 
         a {
-            color: var(--color-primary);
+            color: var(--color-accent-ink);
             text-decoration: none;
         }
 
@@ -182,7 +148,7 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
             left: 0;
             right: 0;
             z-index: 1000;
-            background: rgba(255, 255, 255, 0.97);
+            background: var(--color-surface);
             backdrop-filter: blur(8px);
             box-shadow: 0 1px 8px rgba(0, 0, 0, 0.06);
             transition: box-shadow 0.3s;
@@ -210,7 +176,7 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
         .pagebolt-nav-logo-text {
             font-size: 1.25rem;
             font-weight: 700;
-            color: var(--color-primary);
+            color: var(--color-accent-ink);
             text-decoration: none;
         }
 
@@ -230,7 +196,7 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
         }
 
         .pagebolt-nav-links a:hover {
-            color: var(--color-primary);
+            color: var(--color-accent-ink);
             text-decoration: none;
         }
 
@@ -238,8 +204,8 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
             display: inline-flex;
             align-items: center;
             padding: 10px 24px;
-            background: var(--color-primary);
-            color: #fff !important;
+            background: var(--color-accent);
+            color: var(--color-on-accent) !important;
             font-size: 0.9rem;
             font-weight: 700;
             border-radius: 40px;
@@ -329,7 +295,11 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
             display: flex;
             align-items: center;
             padding: 100px 24px 56px;
-            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
+            /* The hero is the largest surface on the page, so it follows the
+               chosen background — a full-height slab of brand colour is what
+               kept a black page from actually reading as black. The gradient
+               to --color-band keeps it from looking flat. */
+            background: linear-gradient(160deg, var(--color-bg) 0%, var(--color-band) 100%);
         }
 
         .pagebolt-hero-inner {
@@ -344,8 +314,8 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
 
         .pagebolt-hero-badge {
             display: inline-block;
-            background: rgba(255, 255, 255, 0.2);
-            color: #fff;
+            background: var(--color-accent-soft);
+            color: var(--color-accent-ink-strong);
             font-weight: 700;
             font-size: 0.85rem;
             letter-spacing: 0.04em;
@@ -359,14 +329,14 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
             font-size: 2.8rem;
             line-height: 1.15;
             font-weight: 700;
-            color: #fff;
+            color: var(--color-text);
             margin: 0 0 20px;
         }
 
         .pagebolt-hero-sub {
             font-size: 1.15rem;
             line-height: 1.6;
-            color: rgba(255, 255, 255, 0.9);
+            color: var(--color-muted);
             margin: 0 0 32px;
             max-width: 520px;
         }
@@ -377,6 +347,11 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
 
         .pagebolt-hero-img img {
             max-width: 100%;
+            /* Portrait product shots (e.g. 934x1024) would otherwise fill the
+               whole grid column and blow the hero up. Height is the dimension
+               that actually needs the cap; width follows it. */
+            max-height: 440px;
+            width: auto;
             height: auto;
             filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.25));
         }
@@ -423,15 +398,22 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
         .pagebolt-section h2 {
             font-size: 1.9rem;
             font-weight: 700;
-            color: var(--color-primary-dark);
+            color: var(--color-accent-ink-strong);
             margin: 0 0 16px;
         }
 
         .pagebolt-section-desc {
             font-size: 1.05rem;
             line-height: 1.6;
-            color: #4a5b52;
+            color: var(--color-muted);
             margin: 0 0 20px;
+        }
+
+        /* Alternating shade. Applied from PHP (pagebolt_band) rather than
+           :nth-of-type, because sections the user turned off are never printed
+           and a CSS-only rhythm would then shade the wrong ones. */
+        .pagebolt-band {
+            background: var(--color-band);
         }
 
         /* ── Section Banner ── */
@@ -440,15 +422,15 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
             padding: 32px 24px;
             font-size: 1.6rem;
             font-weight: 700;
-            color: #fff;
+            color: var(--color-on-accent);
         }
 
         .pagebolt-banner-forest {
-            background: linear-gradient(135deg, var(--color-primary-dark) 0%, var(--color-primary) 100%);
+            background: linear-gradient(135deg, var(--color-accent-dark) 0%, var(--color-accent) 100%);
         }
 
         .pagebolt-banner-gradient {
-            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
+            background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-light) 100%);
         }
 
         /* ── Discovery / Problem ── */
@@ -463,7 +445,7 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
         }
 
         .pagebolt-discovery-label {
-            color: var(--color-primary);
+            color: var(--color-accent-ink);
             font-weight: 700;
             font-size: 0.95rem;
             letter-spacing: 0.03em;
@@ -474,13 +456,13 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
         .pagebolt-discovery p {
             font-size: 1.1rem;
             line-height: 1.6;
-            color: #2a3b32;
+            color: var(--color-text);
             margin: 0 0 20px;
         }
 
         .pagebolt-discovery-hint {
             font-weight: 600;
-            color: var(--color-primary-dark) !important;
+            color: var(--color-accent-ink-strong) !important;
             font-size: 1.1rem;
         }
 
@@ -496,7 +478,13 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
         }
 
         .pagebolt-about img {
-            width: 100%;
+            width: auto;
+            max-width: 100%;
+            /* Never upscale: a 400px source stretched to the full column just
+               looks blurry. Cap the height so tall shots don't dwarf the copy. */
+            max-height: 380px;
+            display: block;
+            margin: 0 auto;
             border-radius: var(--radius-xl);
             object-fit: contain;
         }
@@ -504,14 +492,14 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
         .pagebolt-about h2 {
             font-size: 1.8rem;
             font-weight: 700;
-            color: var(--color-primary-dark);
+            color: var(--color-accent-ink-strong);
             margin: 0 0 18px;
         }
 
         .pagebolt-about p {
             font-size: 1.05rem;
             line-height: 1.6;
-            color: #4a5b52;
+            color: var(--color-muted);
             margin: 0 0 18px;
         }
 
@@ -537,14 +525,14 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
         .pagebolt-trust p {
             font-size: 1.1rem;
             line-height: 1.5;
-            color: #2a3b32;
+            color: var(--color-text);
             font-weight: 600;
             max-width: 500px;
         }
 
         /* ── Ingredients ── */
         .pagebolt-ingredients {
-            background: var(--color-primary-lighter);
+            background: var(--color-accent-soft);
             padding: 64px 24px;
         }
 
@@ -567,7 +555,7 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
         }
 
         .pagebolt-ingredient-card {
-            background: #fff;
+            background: var(--color-surface);
             border-radius: var(--radius-lg);
             padding: 28px;
             box-shadow: var(--shadow-sm);
@@ -581,10 +569,10 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
         .pagebolt-ingredient-card h3 {
             font-size: 1.1rem;
             font-weight: 700;
-            color: var(--color-primary-dark);
+            color: var(--color-accent-ink-strong);
             margin: 0 0 12px;
             padding-bottom: 12px;
-            border-bottom: 2px solid var(--color-primary-lighter);
+            border-bottom: 2px solid var(--color-accent-soft);
         }
 
         .pagebolt-ingredient-card ul {
@@ -594,7 +582,7 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
 
         .pagebolt-ingredient-card li {
             font-size: 0.95rem;
-            color: #4a5b52;
+            color: var(--color-muted);
             padding: 6px 0 6px 22px;
             position: relative;
         }
@@ -603,7 +591,7 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
             content: '✓';
             position: absolute;
             left: 0;
-            color: var(--color-primary);
+            color: var(--color-accent-ink);
             font-weight: 700;
         }
 
@@ -629,7 +617,7 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
             padding: 14px 18px;
             font-weight: 600;
             font-size: 0.95rem;
-            color: var(--color-primary-dark);
+            color: var(--color-accent-ink-strong);
         }
 
         .pagebolt-checklist-icon {
@@ -637,8 +625,8 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
             height: 24px;
             border-radius: 50%;
             flex-shrink: 0;
-            background: var(--color-primary);
-            color: #fff;
+            background: var(--color-accent);
+            color: var(--color-on-accent);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -668,8 +656,27 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
             gap: 24px;
         }
 
+        /* Short rows in a three-up grid.
+           With fewer than three cards, `repeat(3, 1fr)` leaves them stretched
+           over a third of the page each and pinned to the left. Capping the
+           column width gives the row slack, and only then does
+           justify-content have anything to centre. The count is emitted by PHP
+           (is-cols-N): a CSS-only version needs :has(), and the template
+           already knows how many items it is about to print. */
+        .pagebolt-bonuses-grid.is-cols-1,
+        .pagebolt-pricing-grid.is-cols-1 {
+            grid-template-columns: minmax(0, 380px);
+            justify-content: center;
+        }
+
+        .pagebolt-bonuses-grid.is-cols-2,
+        .pagebolt-pricing-grid.is-cols-2 {
+            grid-template-columns: repeat(2, minmax(0, 380px));
+            justify-content: center;
+        }
+
         .pagebolt-bonus-card {
-            background: #fff;
+            background: var(--color-surface);
             border-radius: var(--radius-lg);
             overflow: hidden;
             box-shadow: var(--shadow-sm);
@@ -681,9 +688,9 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
         }
 
         .pagebolt-bonus-top {
-            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
+            background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-light) 100%);
             padding: 20px 24px;
-            color: #fff;
+            color: var(--color-on-accent);
         }
 
         .pagebolt-bonus-number {
@@ -699,7 +706,7 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
             font-size: 1.05rem;
             font-weight: 700;
             margin: 0;
-            color: #fff;
+            color: var(--color-on-accent);
         }
 
         .pagebolt-bonus-body {
@@ -709,7 +716,7 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
         .pagebolt-bonus-body p {
             font-size: 0.92rem;
             line-height: 1.55;
-            color: #4a5b52;
+            color: var(--color-muted);
             margin: 0 0 12px;
         }
 
@@ -723,7 +730,7 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
         }
 
         .pagebolt-bonus-free {
-            color: var(--color-primary);
+            color: var(--color-accent-ink);
             font-weight: 700;
         }
 
@@ -731,11 +738,11 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
             text-align: center;
             margin-top: 32px;
             font-size: 1.05rem;
-            color: #4a5b52;
+            color: var(--color-muted);
         }
 
         .pagebolt-bonuses-footer strong {
-            color: var(--color-primary-dark);
+            color: var(--color-accent-ink-strong);
         }
 
         /* ── Testimonials ── */
@@ -755,7 +762,7 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
         }
 
         .pagebolt-testimonial-card {
-            background: #fff;
+            background: var(--color-surface);
             border-radius: var(--radius-lg);
             padding: 28px;
             box-shadow: var(--shadow-sm);
@@ -771,14 +778,14 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
         .pagebolt-testimonial-headline {
             font-size: 1rem;
             font-weight: 700;
-            color: var(--color-primary-dark);
+            color: var(--color-accent-ink-strong);
             margin: 0 0 10px;
         }
 
         .pagebolt-testimonial-quote {
             font-size: 0.95rem;
             line-height: 1.55;
-            color: #4a5b52;
+            color: var(--color-muted);
             margin: 0 0 16px;
             font-style: italic;
         }
@@ -796,7 +803,7 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
 
         /* ── Pricing ── */
         .pagebolt-pricing {
-            background: var(--color-primary-lighter);
+            background: var(--color-accent-soft);
             padding: 64px 24px;
         }
 
@@ -819,7 +826,7 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
         }
 
         .pagebolt-price-card {
-            background: #fff;
+            background: var(--color-surface);
             border-radius: var(--radius-lg);
             padding: 28px;
             text-align: center;
@@ -833,7 +840,7 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
         }
 
         .pagebolt-price-card.best-value {
-            border: 3px solid var(--color-primary);
+            border: 3px solid var(--color-accent);
             transform: scale(1.04);
             box-shadow: var(--shadow-md);
         }
@@ -847,8 +854,8 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
             top: -14px;
             left: 50%;
             transform: translateX(-50%);
-            background: var(--color-primary);
-            color: #fff;
+            background: var(--color-accent);
+            color: var(--color-on-accent);
             font-size: 0.8rem;
             font-weight: 700;
             padding: 5px 18px;
@@ -861,7 +868,7 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
         .pagebolt-price-label {
             font-size: 1.15rem;
             font-weight: 700;
-            color: var(--color-primary-dark);
+            color: var(--color-accent-ink-strong);
             margin: 10px 0 4px;
         }
 
@@ -880,19 +887,19 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
         .pagebolt-price-amount {
             font-size: 2.2rem;
             font-weight: 700;
-            color: var(--color-primary-dark);
+            color: var(--color-accent-ink-strong);
             line-height: 1.1;
         }
 
         .pagebolt-price-amount small {
             font-size: 0.5em;
             font-weight: 600;
-            color: #4a5b52;
+            color: var(--color-muted);
         }
 
         .pagebolt-price-total {
             font-size: 0.9rem;
-            color: #4a5b52;
+            color: var(--color-muted);
             margin: 4px 0;
         }
 
@@ -912,7 +919,7 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
             text-align: center;
             margin-top: 32px;
             font-size: 1.05rem;
-            color: #4a5b52;
+            color: var(--color-muted);
         }
 
         /* ── Guarantee ── */
@@ -944,14 +951,14 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
             width: 120px;
             height: 120px;
             border-radius: 50%;
-            border: 4px solid var(--color-primary);
+            border: 4px solid var(--color-accent);
             display: flex;
             align-items: center;
             justify-content: center;
             text-align: center;
             font-weight: 700;
             font-size: 0.85rem;
-            color: var(--color-primary);
+            color: var(--color-accent-ink);
             padding: 12px;
             line-height: 1.2;
         }
@@ -959,14 +966,14 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
         .pagebolt-guarantee h3 {
             font-size: 1.4rem;
             font-weight: 700;
-            color: var(--color-primary-dark);
+            color: var(--color-accent-ink-strong);
             margin: 0 0 12px;
         }
 
         .pagebolt-guarantee p {
             font-size: 1rem;
             line-height: 1.6;
-            color: #4a5b52;
+            color: var(--color-muted);
         }
 
         /* ── FAQ ── */
@@ -997,7 +1004,7 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
             font-family: var(--font-main);
             font-size: 1.05rem;
             font-weight: 600;
-            color: var(--color-primary-dark);
+            color: var(--color-accent-ink-strong);
             text-align: left;
             cursor: pointer;
             position: relative;
@@ -1005,7 +1012,7 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
         }
 
         .pagebolt-faq-question:hover {
-            color: var(--color-primary);
+            color: var(--color-accent-ink);
         }
 
         .pagebolt-faq-question::after {
@@ -1015,8 +1022,8 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
             top: 50%;
             transform: translateY(-50%);
             font-size: 1.4rem;
-            font-weight: 300;
-            color: var(--color-primary);
+            font-weight: 400;
+            color: var(--color-accent-ink);
             transition: transform 0.3s;
         }
 
@@ -1030,7 +1037,7 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
             transition: max-height 0.35s ease, padding 0.35s ease;
             font-size: 0.95rem;
             line-height: 1.6;
-            color: #4a5b52;
+            color: var(--color-muted);
             padding: 0 0 0 0;
         }
 
@@ -1053,7 +1060,7 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
         .pagebolt-references summary {
             font-size: 1rem;
             font-weight: 700;
-            color: var(--color-primary-dark);
+            color: var(--color-accent-ink-strong);
             cursor: pointer;
             padding: 8px 0;
         }
@@ -1062,7 +1069,7 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
             margin: 16px 0 0 20px;
             font-size: 0.85rem;
             line-height: 1.7;
-            color: #4a5b52;
+            color: var(--color-muted);
         }
 
         /* ── Disclosure ── */
@@ -1074,14 +1081,14 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
             border-radius: var(--radius-md);
             font-size: 0.85rem;
             line-height: 1.6;
-            color: #777;
+            color: var(--color-muted);
             text-align: center;
         }
 
         /* ── Footer ── */
         .pagebolt-footer {
-            background: var(--color-neutral-dark);
-            color: rgba(255, 255, 255, 0.7);
+            background: var(--color-band);
+            color: var(--color-muted);
             padding: 40px 24px 32px;
             text-align: center;
         }
@@ -1094,13 +1101,15 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
         .pagebolt-footer-disclaimer {
             font-size: 0.8rem;
             line-height: 1.6;
-            color: rgba(255, 255, 255, 0.5);
+            color: var(--color-muted);
+            opacity: 0.8;
             margin-bottom: 16px;
         }
 
         .pagebolt-footer-brand {
             font-size: 0.85rem;
-            color: rgba(255, 255, 255, 0.4);
+            color: var(--color-muted);
+            opacity: 0.7;
         }
 
         /* ── Responsive ── */
@@ -1124,7 +1133,8 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
             }
 
             .pagebolt-hero-img img {
-                max-width: 320px;
+                max-width: 260px;
+                max-height: 300px;
                 margin: 0 auto;
             }
 
@@ -1146,7 +1156,9 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
                 grid-template-columns: repeat(2, 1fr);
             }
 
-            .pagebolt-bonuses-grid {
+            .pagebolt-bonuses-grid,
+            .pagebolt-bonuses-grid.is-cols-1,
+            .pagebolt-bonuses-grid.is-cols-2 {
                 grid-template-columns: 1fr;
                 max-width: 400px;
                 margin: 0 auto;
@@ -1158,7 +1170,12 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
                 margin: 0 auto;
             }
 
-            .pagebolt-pricing-grid {
+            /* The count modifiers carry higher specificity than this rule, so
+               they have to be reset here too or a two-package page would keep
+               two columns on a phone. */
+            .pagebolt-pricing-grid,
+            .pagebolt-pricing-grid.is-cols-1,
+            .pagebolt-pricing-grid.is-cols-2 {
                 grid-template-columns: 1fr;
                 max-width: 400px;
                 margin: 0 auto;
@@ -1198,7 +1215,7 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
                 top: 68px;
                 left: 0;
                 right: 0;
-                background: #fff;
+                background: var(--color-surface);
                 padding: 16px 24px;
                 gap: 16px;
                 box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
@@ -1228,6 +1245,7 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
             }
         }
     </style>
+    <?php pagebolt_custom_script( $post_id, 'head' ); ?>
 </head>
 
 <body>
@@ -1266,7 +1284,11 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
                 <?php if ($hero['badge']) : ?>
                     <div class="pagebolt-hero-badge"><?php echo esc_html($hero['badge']); ?></div>
                 <?php endif; ?>
-                <h1><?php echo esc_html($hero['headline']); ?></h1>
+                <?php // A generated page may have no headline; the product name always exists. ?>
+                <?php $hero_headline = $hero['headline'] ?: $product_name; ?>
+                <?php if ($hero_headline) : ?>
+                    <?php pagebolt_heading( 'h1', $hero_headline ); ?>
+                <?php endif; ?>
                 <?php if ($hero['subheadline']) : ?>
                     <p class="pagebolt-hero-sub"><?php echo esc_html($hero['subheadline']); ?></p>
                 <?php endif; ?>
@@ -1287,7 +1309,7 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
 
     <?php if ( pagebolt_section_on( $se, 'problem' ) && $problem['text']) : ?>
         <!-- Discovery / Problem -->
-        <section class="pagebolt-discovery">
+        <section class="pagebolt-discovery <?php echo esc_attr( pagebolt_band() ); ?>">
             <div class="pagebolt-discovery-inner">
                 <?php if ($problem['label']) : ?>
                     <div class="pagebolt-discovery-label"><?php echo esc_html($problem['label']); ?></div>
@@ -1314,12 +1336,12 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
 
         <!-- About / Solution -->
         <div id="about"></div>
-        <section class="pagebolt-about">
+        <section class="pagebolt-about <?php echo esc_attr( pagebolt_band() ); ?>">
             <?php if ($main_image) : ?>
                 <img src="<?php echo esc_url($main_image); ?>" alt="<?php echo esc_attr($product_name); ?>">
             <?php endif; ?>
             <div>
-                <h2><?php echo esc_html($solution['headline']); ?></h2>
+                <?php pagebolt_heading( 'h2', $solution['headline'] ?? '' ); ?>
                 <?php if ($solution['text']) : ?>
                     <p><?php echo esc_html($solution['text']); ?></p>
                 <?php endif; ?>
@@ -1332,8 +1354,8 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
 
     <?php if ( pagebolt_section_on( $se, 'trust' ) && $trust['text']) : ?>
         <!-- Doctor Trust -->
-        <section class="pagebolt-trust">
-            <img src="<?php echo esc_url($trust['image'] ?: $placeholder); ?>" alt="Expert recommendation">
+        <section class="pagebolt-trust <?php echo esc_attr( pagebolt_band() ); ?>">
+            <img src="<?php echo esc_url(( $trust['image'] ?? '' ) ?: $placeholder); ?>" alt="Recomendação de especialista">
             <p><?php echo esc_html($trust['text']); ?></p>
         </section>
     <?php endif; ?>
@@ -1341,12 +1363,12 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
     <?php if ( pagebolt_section_on( $se, 'ingredients' ) && ! empty($ingredients['items'])) : ?>
         <!-- Ingredients -->
         <div id="ingredients"></div>
-        <section class="pagebolt-ingredients">
+        <section class="pagebolt-ingredients <?php echo esc_attr( pagebolt_band(true) ); ?>">
             <div class="pagebolt-ingredients-inner">
                 <?php if ($ingredients['headline'] || $ingredients['description']) : ?>
                     <div class="pagebolt-ingredients-header">
                         <?php if ($ingredients['headline']) : ?>
-                            <h2><?php echo esc_html($ingredients['headline']); ?></h2>
+                            <?php pagebolt_heading( 'h2', $ingredients['headline'] ?? '' ); ?>
                         <?php endif; ?>
                         <?php if ($ingredients['description']) : ?>
                             <p class="pagebolt-section-desc"><?php echo esc_html($ingredients['description']); ?></p>
@@ -1356,7 +1378,7 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
                 <div class="pagebolt-ingredients-grid">
                     <?php foreach ($ingredients['items'] as $item) : ?>
                         <div class="pagebolt-ingredient-card">
-                            <h3><?php echo esc_html($item['name'] ?? ''); ?></h3>
+                            <?php pagebolt_heading( 'h3', $item['name'] ?? '' ); ?>
                             <?php if (! empty($item['benefits'])) : ?>
                                 <ul>
                                     <?php foreach ($item['benefits'] as $benefit) : ?>
@@ -1373,7 +1395,7 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
 
     <?php if ( pagebolt_section_on( $se, 'checklist' ) && ! empty($checklist)) : ?>
         <!-- Checklist -->
-        <section class="pagebolt-checklist-section">
+        <section class="pagebolt-checklist-section <?php echo esc_attr( pagebolt_band() ); ?>">
             <div class="pagebolt-checklist-grid">
                 <?php foreach ($checklist as $check_item) : ?>
                     <div class="pagebolt-checklist-item">
@@ -1387,19 +1409,19 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
 
     <?php if ( pagebolt_section_on( $se, 'bonuses' ) && ! empty($bonuses['items'])) : ?>
         <!-- Bonuses -->
-        <section class="pagebolt-bonuses">
+        <section class="pagebolt-bonuses <?php echo esc_attr( pagebolt_band() ); ?>">
             <div class="pagebolt-bonuses-inner">
                 <?php if ($bonuses['headline']) : ?>
                     <div class="pagebolt-bonuses-header">
-                        <h2><?php echo esc_html($bonuses['headline']); ?></h2>
+                        <?php pagebolt_heading( 'h2', $bonuses['headline'] ?? '' ); ?>
                     </div>
                 <?php endif; ?>
-                <div class="pagebolt-bonuses-grid">
+                <div class="pagebolt-bonuses-grid<?php echo count($bonuses['items']) < 3 ? ' is-cols-' . count($bonuses['items']) : ''; ?>">
                     <?php foreach ($bonuses['items'] as $i => $bonus) : ?>
                         <div class="pagebolt-bonus-card">
                             <div class="pagebolt-bonus-top">
-                                <div class="pagebolt-bonus-number">Bonus #<?php echo (int) ($i + 1); ?></div>
-                                <h3><?php echo esc_html($bonus['title'] ?? ''); ?></h3>
+                                <div class="pagebolt-bonus-number">Bônus #<?php echo (int) ($i + 1); ?></div>
+                                <?php pagebolt_heading( 'h3', $bonus['title'] ?? '' ); ?>
                             </div>
                             <div class="pagebolt-bonus-body">
                                 <?php if (! empty($bonus['description'])) : ?>
@@ -1407,8 +1429,8 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
                                 <?php endif; ?>
                                 <?php if (! empty($bonus['original_price'])) : ?>
                                     <div class="pagebolt-bonus-price">
-                                        <?php echo esc_html($bonuses['rrp_label'] ?? 'RRP'); ?> <span><?php echo esc_html($pricing['currency'] ?? '$'); ?><?php echo esc_html($bonus['original_price']); ?></span>
-                                        &nbsp;<span class="pagebolt-bonus-free"><?php echo esc_html($bonuses['free_label'] ?? 'FREE'); ?></span>
+                                        <?php echo esc_html($bonuses['rrp_label'] ?? 'De'); ?> <span><?php echo esc_html($pricing['currency'] ?? '$'); ?><?php echo esc_html($bonus['original_price']); ?></span>
+                                        &nbsp;<span class="pagebolt-bonus-free"><?php echo esc_html($bonuses['free_label'] ?? 'GRÁTIS'); ?></span>
                                     </div>
                                 <?php endif; ?>
                             </div>
@@ -1427,7 +1449,7 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
         <?php if ($testimonials['banner']) : ?>
             <div class="pagebolt-banner pagebolt-banner-gradient"><?php echo esc_html($testimonials['banner']); ?></div>
         <?php endif; ?>
-        <section class="pagebolt-testimonials">
+        <section class="pagebolt-testimonials <?php echo esc_attr( pagebolt_band() ); ?>">
             <div class="pagebolt-testimonials-inner">
                 <div class="pagebolt-testimonials-grid">
                     <?php foreach ($testimonials['items'] as $review) : ?>
@@ -1456,14 +1478,14 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
     <?php if ( pagebolt_section_on( $se, 'pricing' ) && ! empty($pricing['options'])) : ?>
         <!-- Pricing -->
         <div id="pricing"></div>
-        <section class="pagebolt-pricing">
+        <section class="pagebolt-pricing <?php echo esc_attr( pagebolt_band(true) ); ?>">
             <div class="pagebolt-pricing-inner">
                 <?php if ($pricing['headline']) : ?>
                     <div class="pagebolt-pricing-header">
-                        <h2><?php echo esc_html($pricing['headline']); ?></h2>
+                        <?php pagebolt_heading( 'h2', $pricing['headline'] ?? '' ); ?>
                     </div>
                 <?php endif; ?>
-                <div class="pagebolt-pricing-grid">
+                <div class="pagebolt-pricing-grid<?php echo count($pricing['options']) < 3 ? ' is-cols-' . count($pricing['options']) : ''; ?>">
                     <?php foreach ($pricing['options'] as $option) : ?>
                         <?php
                         $variant = $option['variant'] ?? 'basic';
@@ -1472,21 +1494,21 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
                         ?>
                         <div class="<?php echo esc_attr($card_class); ?>">
                             <?php if ($variant === 'best-value') : ?>
-                                <div class="pagebolt-price-badge"><?php echo esc_html($pricing['best_value_badge'] ?? 'Best Value'); ?></div>
+                                <div class="pagebolt-price-badge"><?php echo esc_html($pricing['best_value_badge'] ?? 'Melhor Custo-Benefício'); ?></div>
                             <?php elseif ($variant === 'popular') : ?>
-                                <div class="pagebolt-price-badge" style="background: var(--color-primary-light);"><?php echo esc_html($pricing['popular_badge'] ?? 'Most Popular'); ?></div>
+                                <div class="pagebolt-price-badge" style="background: var(--color-accent);"><?php echo esc_html($pricing['popular_badge'] ?? 'Mais Popular'); ?></div>
                             <?php endif; ?>
 
                             <div class="pagebolt-price-label"><?php echo esc_html($option['label'] ?? ''); ?></div>
                             <?php if (! empty($option['supply_days'])) : ?>
-                                <div class="pagebolt-price-supply"><?php echo esc_html($option['supply_days']); ?> <?php echo esc_html($pricing['supply_label'] ?? 'Day Supply'); ?></div>
+                                <div class="pagebolt-price-supply"><?php echo esc_html($option['supply_days']); ?> <?php echo esc_html($pricing['supply_label'] ?? 'Dias de Suprimento'); ?></div>
                             <?php endif; ?>
 
-                            <img src="<?php echo esc_url($option['image'] ?: $placeholder); ?>" alt="" class="pagebolt-price-img">
+                            <img src="<?php echo esc_url(( $option['image'] ?? '' ) ?: $placeholder); ?>" alt="" class="pagebolt-price-img">
 
                             <?php if (isset($option['price_per_unit'])) : ?>
                                 <div class="pagebolt-price-amount">
-                                    <?php echo esc_html($pricing['currency'] ?? '$'); ?><?php echo esc_html($option['price_per_unit']); ?><small><?php echo esc_html($pricing['per_unit_label'] ?? '/bottle'); ?></small>
+                                    <?php echo esc_html($pricing['currency'] ?? '$'); ?><?php echo esc_html($option['price_per_unit']); ?><small><?php echo esc_html($pricing['per_unit_label'] ?? '/frasco'); ?></small>
                                 </div>
                             <?php endif; ?>
 
@@ -1516,13 +1538,13 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
 
     <?php if ( pagebolt_section_on( $se, 'guarantee' ) && $guarantee['title']) : ?>
         <!-- Guarantee -->
-        <section class="pagebolt-guarantee">
+        <section class="pagebolt-guarantee <?php echo esc_attr( pagebolt_band() ); ?>">
             <div class="pagebolt-guarantee-inner">
                 <div class="pagebolt-guarantee-badge">
-                    <img src="<?php echo esc_url($guarantee['image'] ?: $placeholder); ?>" alt="Guarantee">
+                    <img src="<?php echo esc_url(( $guarantee['image'] ?? '' ) ?: $placeholder); ?>" alt="Garantia">
                 </div>
                 <div>
-                    <h3><?php echo esc_html($guarantee['title']); ?></h3>
+                    <?php pagebolt_heading( 'h3', $guarantee['title'] ?? '' ); ?>
                     <?php if ($guarantee['description']) : ?>
                         <p><?php echo esc_html($guarantee['description']); ?></p>
                     <?php endif; ?>
@@ -1534,9 +1556,9 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
     <?php if ( pagebolt_section_on( $se, 'faq' ) && ! empty($faq_items)) : ?>
         <!-- FAQ -->
         <div id="faq"></div>
-        <section class="pagebolt-faq">
+        <section class="pagebolt-faq <?php echo esc_attr( pagebolt_band() ); ?>">
             <div class="pagebolt-faq-inner">
-                <h2><?php echo esc_html($content['faq_headline'] ?? 'Frequently Asked Questions'); ?></h2>
+                <?php pagebolt_heading( 'h2', $content['faq_headline'] ?? '' ); ?>
                 <?php foreach ($faq_items as $faq) : ?>
                     <div class="pagebolt-faq-item">
                         <button class="pagebolt-faq-question" type="button">
@@ -1553,14 +1575,14 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
 
     <?php if ( pagebolt_section_on( $se, 'pricing' ) && ! empty($pricing['options'])) : ?>
         <!-- Final CTA (repeat pricing) -->
-        <section class="pagebolt-pricing">
+        <section class="pagebolt-pricing <?php echo esc_attr( pagebolt_band(true) ); ?>">
             <div class="pagebolt-pricing-inner">
                 <?php if ($pricing['headline']) : ?>
                     <div class="pagebolt-pricing-header">
-                        <h2><?php echo esc_html($pricing['headline']); ?></h2>
+                        <?php pagebolt_heading( 'h2', $pricing['headline'] ?? '' ); ?>
                     </div>
                 <?php endif; ?>
-                <div class="pagebolt-pricing-grid">
+                <div class="pagebolt-pricing-grid<?php echo count($pricing['options']) < 3 ? ' is-cols-' . count($pricing['options']) : ''; ?>">
                     <?php foreach ($pricing['options'] as $option) : ?>
                         <?php
                         $variant = $option['variant'] ?? 'basic';
@@ -1569,17 +1591,17 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
                         ?>
                         <div class="<?php echo esc_attr($card_class); ?>">
                             <?php if ($variant === 'best-value') : ?>
-                                <div class="pagebolt-price-badge"><?php echo esc_html($pricing['best_value_badge'] ?? 'Best Value'); ?></div>
+                                <div class="pagebolt-price-badge"><?php echo esc_html($pricing['best_value_badge'] ?? 'Melhor Custo-Benefício'); ?></div>
                             <?php elseif ($variant === 'popular') : ?>
-                                <div class="pagebolt-price-badge" style="background: var(--color-primary-light);"><?php echo esc_html($pricing['popular_badge'] ?? 'Most Popular'); ?></div>
+                                <div class="pagebolt-price-badge" style="background: var(--color-accent);"><?php echo esc_html($pricing['popular_badge'] ?? 'Mais Popular'); ?></div>
                             <?php endif; ?>
                             <div class="pagebolt-price-label"><?php echo esc_html($option['label'] ?? ''); ?></div>
                             <?php if (! empty($option['supply_days'])) : ?>
-                                <div class="pagebolt-price-supply"><?php echo esc_html($option['supply_days']); ?> <?php echo esc_html($pricing['supply_label'] ?? 'Day Supply'); ?></div>
+                                <div class="pagebolt-price-supply"><?php echo esc_html($option['supply_days']); ?> <?php echo esc_html($pricing['supply_label'] ?? 'Dias de Suprimento'); ?></div>
                             <?php endif; ?>
-                            <img src="<?php echo esc_url($option['image'] ?: $placeholder); ?>" alt="" class="pagebolt-price-img">
+                            <img src="<?php echo esc_url(( $option['image'] ?? '' ) ?: $placeholder); ?>" alt="" class="pagebolt-price-img">
                             <?php if (isset($option['price_per_unit'])) : ?>
-                                <div class="pagebolt-price-amount"><?php echo esc_html($pricing['currency'] ?? '$'); ?><?php echo esc_html($option['price_per_unit']); ?><small><?php echo esc_html($pricing['per_unit_label'] ?? '/bottle'); ?></small></div>
+                                <div class="pagebolt-price-amount"><?php echo esc_html($pricing['currency'] ?? '$'); ?><?php echo esc_html($option['price_per_unit']); ?><small><?php echo esc_html($pricing['per_unit_label'] ?? '/frasco'); ?></small></div>
                             <?php endif; ?>
                             <?php if (! empty($option['total_price'])) : ?>
                                 <div class="pagebolt-price-total"><?php echo esc_html($pricing['total_label'] ?? 'Total:'); ?> <?php echo esc_html($pricing['currency'] ?? '$'); ?><?php echo esc_html($option['total_price']); ?></div>
@@ -1605,10 +1627,10 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
     <?php if ( pagebolt_section_on( $se, 'references' ) && ! empty($references)) : ?>
         <!-- References -->
         <div id="references"></div>
-        <section class="pagebolt-references">
+        <section class="pagebolt-references <?php echo esc_attr( pagebolt_band(true) ); ?>">
             <div class="pagebolt-references-inner">
                 <details>
-                    <summary><?php echo esc_html($content['references_title'] ?? 'Scientific References'); ?></summary>
+                    <summary><?php echo esc_html($content['references_title'] ?? 'Referências Científicas'); ?></summary>
                     <ol>
                         <?php foreach ($references as $ref) : ?>
                             <li><?php echo esc_html($ref); ?></li>
@@ -1631,7 +1653,7 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
             <?php if ($footer_data['disclaimer']) : ?>
                 <p class="pagebolt-footer-disclaimer"><?php echo esc_html($footer_data['disclaimer']); ?></p>
             <?php endif; ?>
-            <p class="pagebolt-footer-brand">&copy; <?php echo date('Y'); ?> <?php echo esc_html($brand_name); ?> | <?php echo esc_html($footer_data['copyright'] ?? 'All Rights Reserved'); ?></p>
+            <p class="pagebolt-footer-brand">&copy; <?php echo date('Y'); ?> <?php echo esc_html($brand_name); ?> | <?php echo esc_html(($footer_data['copyright'] ?? '') ?: pagebolt_ui_string('rights_reserved', $language)); ?></p>
         </div>
     </footer>
     <?php endif; ?>
@@ -1687,6 +1709,7 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
             });
         })();
     </script>
+    <?php pagebolt_custom_script( $post_id, 'body' ); ?>
 </body>
 
 </html>
