@@ -1,0 +1,9 @@
+# Files that stay in the repo but never ship to a customer.
+# Used by `wp dist-archive` (WP-CLI) when building the plugin ZIP.
+.git
+.gitignore
+.gitattributes
+.distignore
+.DS_Store
+docs
+CLAUDE.md
