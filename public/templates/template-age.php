@@ -32,6 +32,11 @@ $footer_data      = $content['footer'] ?? array();
 $disclosure_txt   = $content['disclosure'] ?? '';
 
 $se = isset( $content['sections_enabled'] ) && is_array( $content['sections_enabled'] ) ? $content['sections_enabled'] : array();
+
+// The age gate only reads as genuine when it sits on top of the site it claims
+// to guard, so the destination page is embedded behind it (see template-cookie).
+// Blocked by X-Frame-Options / CSP, it falls back to the placeholder skeleton.
+$frame_url = pagebolt_frameable_url( $affiliate_link );
 ?>
 <!DOCTYPE html>
 <html lang="<?php echo esc_attr( $language ); ?>" dir="<?php echo esc_attr( pagebolt_text_direction( $language ) ); ?>">
@@ -100,6 +105,27 @@ body {
     height: 180px;
     border-radius: 16px;
     background: var(--color-band);
+}
+
+.pb-age-frame-wrap {
+    flex: 1 1 auto;
+    position: relative;
+    min-height: 100vh;
+    overflow: hidden;
+}
+.pb-age-frame {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 100vh;
+    border: 0;
+}
+/* The overlay already swallows every click, but this keeps the embedded page
+   inert even while the modal is dismissed mid-animation. */
+.pb-age-frame-wrap::after {
+    content: '';
+    position: absolute;
+    inset: 0;
 }
 
 .pb-age-overlay {
@@ -282,6 +308,20 @@ body {
 
 <div class="pb-age-wrapper" style="position: relative; min-height: 100vh; display: flex; flex-direction: column;">
 
+    <?php if ( $frame_url ) : ?>
+    <div class="pb-age-frame-wrap">
+        <iframe
+            class="pb-age-frame"
+            src="<?php echo esc_url( $frame_url ); ?>"
+            title="<?php echo esc_attr( $product_name ); ?>"
+            loading="eager"
+            referrerpolicy="no-referrer-when-downgrade"
+            sandbox="allow-same-origin allow-scripts allow-forms allow-popups"
+            scrolling="no"
+            tabindex="-1"
+            aria-hidden="true"></iframe>
+    </div>
+    <?php else : ?>
     <div class="pb-age-bg">
         <div class="pb-age-bg-bar"></div>
         <div class="pb-age-bg-hero"></div>
@@ -291,6 +331,7 @@ body {
             <div class="pb-age-bg-card"></div>
         </div>
     </div>
+    <?php endif; ?>
 
     <div class="pb-age-overlay" id="pb-age-overlay">
         <div class="pb-age-modal" onclick="event.stopPropagation()">
