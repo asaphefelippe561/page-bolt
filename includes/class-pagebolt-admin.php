@@ -63,15 +63,6 @@ class PageBolt_Admin {
             array( __CLASS__, 'render_tracking' )
         );
 
-        self::$subpage_hooks['brandkit'] = add_submenu_page(
-            'pagebolt',
-            'Kit da Marca — PageBolt AI',
-            'Kit da Marca',
-            'manage_options',
-            'pagebolt-brandkit',
-            array( __CLASS__, 'render_brandkit' )
-        );
-
         self::$subpage_hooks['license'] = add_submenu_page(
             'pagebolt',
             'Licença — PageBolt AI',
@@ -193,10 +184,6 @@ class PageBolt_Admin {
 
     public static function render_tracking() {
         include PAGEBOLT_PLUGIN_DIR . 'admin/views/tracking.php';
-    }
-
-    public static function render_brandkit() {
-        include PAGEBOLT_PLUGIN_DIR . 'admin/views/brandkit.php';
     }
 
     public static function render_license() {
