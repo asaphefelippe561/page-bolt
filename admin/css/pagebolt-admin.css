@@ -70,6 +70,38 @@
     border: 1px solid #e2e8f0;
 }
 
+.pagebolt-btn-danger {
+    background: #fee2e2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+}
+
+.pagebolt-btn-danger:hover {
+    background: #fecaca;
+    color: #991b1b;
+}
+
+/* License status badge (Licença screen) */
+.pagebolt-license-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    background: #f1f5f9;
+    color: #334155;
+}
+
+.pagebolt-license-badge.is-ok {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.pagebolt-license-badge.is-bad {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
 .pagebolt-btn-secondary:hover {
     background: #e2e8f0;
     color: #1e293b;
@@ -374,6 +406,15 @@
 .pagebolt-optional {
     font-weight: 400;
     color: #94a3b8;
+}
+
+/* Hint under a field, for settings whose reach is not obvious from the label. */
+.pagebolt-field-hint {
+    display: block;
+    margin-top: 6px;
+    font-size: 12px;
+    line-height: 1.4;
+    color: #64748b;
 }
 
 .pagebolt-form-group input[type="text"],
@@ -1010,4 +1051,271 @@
         flex-direction: column;
         align-items: flex-start;
     }
+}
+
+/* AI Import block (AI-12) */
+.pagebolt-ai-import {
+    background: linear-gradient(135deg, #faf5ff 0%, #eff6ff 100%);
+    border: 2px solid #ddd6fe;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 24px;
+}
+
+.pagebolt-ai-import-header {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    margin-bottom: 16px;
+}
+
+.pagebolt-ai-import-icon {
+    font-size: 24px;
+    line-height: 1.2;
+}
+
+.pagebolt-ai-import-header h3 {
+    margin: 0 0 4px;
+    font-size: 17px;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.pagebolt-ai-import-header p {
+    margin: 0;
+    font-size: 13px;
+    color: #64748b;
+}
+
+.pagebolt-ai-import-fields {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.pagebolt-ai-import-fields input[type="url"] {
+    flex: 1 1 320px;
+    min-width: 240px;
+    padding: 11px 14px;
+    font-size: 14px;
+    border: 2px solid #e2e8f0;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.pagebolt-ai-import-fields input[type="url"]:focus {
+    border-color: #8b5cf6;
+    outline: none;
+}
+
+.pagebolt-ai-import-fields select {
+    padding: 10px 12px;
+    font-size: 14px;
+    border: 2px solid #e2e8f0;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.pagebolt-ai-status {
+    margin: 14px 0 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #6d28d9;
+}
+
+/* Pulse while a job is running, so a 60s wait does not look frozen. */
+.pagebolt-ai-import[data-state="running"] .pagebolt-ai-status {
+    animation: pagebolt-ai-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes pagebolt-ai-pulse {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.55; }
+}
+
+.pagebolt-ai-import[data-state="done"] .pagebolt-ai-status {
+    color: #15803d;
+}
+
+.pagebolt-ai-import[data-state="failed"] .pagebolt-ai-status {
+    color: #b91c1c;
+}
+
+/* Step log (AI-15): the run narrated, so a stall names its own phase. */
+.pagebolt-ai-log-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 10px;
+}
+
+.pagebolt-ai-log-toggle {
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: 12px;
+    font-weight: 600;
+    color: #6d28d9;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.pagebolt-ai-log-toggle:hover {
+    color: #4c1d95;
+}
+
+.pagebolt-ai-job-id {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    color: #94a3b8;
+}
+
+.pagebolt-ai-log {
+    margin-top: 10px;
+    padding: 12px 14px;
+    max-height: 260px;
+    overflow-y: auto;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+}
+
+.pagebolt-ai-log-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.pagebolt-ai-log-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px;
+    padding: 4px 0;
+    font-size: 12px;
+    line-height: 1.5;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.pagebolt-ai-log-list li:last-child {
+    border-bottom: none;
+}
+
+.pagebolt-ai-log-time {
+    flex: 0 0 52px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: #94a3b8;
+    text-align: right;
+}
+
+.pagebolt-ai-log-label {
+    font-weight: 600;
+    color: #334155;
+}
+
+.pagebolt-ai-log-list li.is-error .pagebolt-ai-log-label {
+    color: #b91c1c;
+}
+
+.pagebolt-ai-log-list li.is-ok .pagebolt-ai-log-label {
+    color: #15803d;
+}
+
+/* Detail is diagnostics, not copy: it wraps and stays quiet. */
+.pagebolt-ai-log-detail {
+    flex: 1 1 100%;
+    padding-left: 60px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    color: #64748b;
+    word-break: break-all;
+}
+
+.pagebolt-ai-quota {
+    margin: 8px 0 0;
+    font-size: 12px;
+    color: #64748b;
+}
+
+.pagebolt-ai-note {
+    margin: 12px 0 0;
+    font-size: 12px;
+    color: #7c3aed;
+    opacity: 0.85;
+}
+
+/* Custom scripts block (per-page pixels/tags) */
+.pagebolt-scripts-block {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 20px;
+    margin: 24px 0;
+}
+
+.pagebolt-scripts-block h3 {
+    margin: 0 0 4px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.pagebolt-scripts-hint {
+    margin: 0 0 16px;
+    font-size: 13px;
+    color: #64748b;
+}
+
+.pagebolt-scripts-block textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 2px solid #e2e8f0;
+    border-radius: 8px;
+    background: #fff;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    line-height: 1.5;
+    resize: vertical;
+}
+
+.pagebolt-scripts-block textarea:focus {
+    border-color: #2563eb;
+    outline: none;
+}
+
+/* AI: what to generate */
+.pagebolt-ai-options {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+}
+
+.pagebolt-ai-options label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #4c1d95;
+    cursor: pointer;
+}
+
+.pagebolt-ai-options-hint {
+    font-size: 12px;
+    color: #64748b;
+}
+
+/* Read-only field for values the AI fills in (detected language) */
+.pagebolt-detected-field {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 10px 14px;
+    border: 2px dashed #e2e8f0;
+    border-radius: 8px;
+    background: #f8fafc;
+    font-size: 14px;
+    color: #475569;
 }

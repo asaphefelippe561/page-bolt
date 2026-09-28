@@ -29,8 +29,8 @@ class PageBolt_Admin {
 
         self::$subpage_hooks['create'] = add_submenu_page(
             'pagebolt',
-            'Create Page — PageBolt AI',
-            'Create Page',
+            'Criar Página — PageBolt AI',
+            'Criar Página',
             'manage_options',
             'pagebolt-create',
             array( __CLASS__, 'render_create' )
@@ -38,8 +38,8 @@ class PageBolt_Admin {
 
         self::$subpage_hooks['pages'] = add_submenu_page(
             'pagebolt',
-            'My Pages — PageBolt AI',
-            'My Pages',
+            'Minhas Páginas — PageBolt AI',
+            'Minhas Páginas',
             'manage_options',
             'pagebolt-pages',
             array( __CLASS__, 'render_pages' )
@@ -56,8 +56,8 @@ class PageBolt_Admin {
 
         self::$subpage_hooks['tracking'] = add_submenu_page(
             'pagebolt',
-            'Tracking — PageBolt AI',
-            'Tracking',
+            'Rastreamento — PageBolt AI',
+            'Rastreamento',
             'manage_options',
             'pagebolt-tracking',
             array( __CLASS__, 'render_tracking' )
@@ -65,22 +65,32 @@ class PageBolt_Admin {
 
         self::$subpage_hooks['brandkit'] = add_submenu_page(
             'pagebolt',
-            'Brand Kit — PageBolt AI',
-            'Brand Kit',
+            'Kit da Marca — PageBolt AI',
+            'Kit da Marca',
             'manage_options',
             'pagebolt-brandkit',
             array( __CLASS__, 'render_brandkit' )
         );
 
+        self::$subpage_hooks['license'] = add_submenu_page(
+            'pagebolt',
+            'Licença — PageBolt AI',
+            'Licença',
+            'manage_options',
+            'pagebolt-license',
+            array( __CLASS__, 'render_license' )
+        );
+
         // Rename the first submenu item from "PageBolt AI" to "Dashboard"
         global $submenu;
         if ( isset( $submenu['pagebolt'] ) ) {
-            $submenu['pagebolt'][0][0] = 'Dashboard';
+            $submenu['pagebolt'][0][0] = 'Painel';
         }
     }
 
     public static function enqueue_assets( $hook ) {
-        if ( ! self::is_pagebolt_page( $hook ) ) {
+        $screen = self::get_pagebolt_screen( $hook );
+        if ( ! $screen ) {
             return;
         }
 
@@ -91,15 +101,16 @@ class PageBolt_Admin {
             PAGEBOLT_VERSION
         );
 
+        // Core module: shared namespace + utilities, loaded on every PageBolt screen.
         wp_enqueue_script(
-            'pagebolt-admin',
-            PAGEBOLT_PLUGIN_URL . 'admin/js/pagebolt-admin.js',
+            'pagebolt-core',
+            PAGEBOLT_PLUGIN_URL . 'admin/js/pagebolt-core.js',
             array( 'jquery' ),
             PAGEBOLT_VERSION,
             true
         );
 
-        wp_localize_script( 'pagebolt-admin', 'pagebolt', array(
+        wp_localize_script( 'pagebolt-core', 'pagebolt', array(
             'ajax_url'  => admin_url( 'admin-ajax.php' ),
             'nonce'     => wp_create_nonce( 'pagebolt_nonce' ),
             'admin_url' => admin_url( 'admin.php' ),
@@ -113,15 +124,55 @@ class PageBolt_Admin {
         ) );
 
         wp_enqueue_media();
+
+        // Per-view modules, declared with pagebolt-core as a dependency so load
+        // order (and therefore the shared namespace) is guaranteed.
+        if ( 'create' === $screen ) {
+            wp_enqueue_script(
+                'pagebolt-form-builder',
+                PAGEBOLT_PLUGIN_URL . 'admin/js/pagebolt-form-builder.js',
+                array( 'pagebolt-core' ),
+                PAGEBOLT_VERSION,
+                true
+            );
+            wp_enqueue_script(
+                'pagebolt-create',
+                PAGEBOLT_PLUGIN_URL . 'admin/js/pagebolt-create.js',
+                array( 'pagebolt-core', 'pagebolt-form-builder' ),
+                PAGEBOLT_VERSION,
+                true
+            );
+            // AI-11: import block. Depends on the form-builder because it
+            // hands the generated content over through _loadedContent.
+            wp_enqueue_script(
+                'pagebolt-ai-import',
+                PAGEBOLT_PLUGIN_URL . 'admin/js/pagebolt-ai-import.js',
+                array( 'pagebolt-core', 'pagebolt-form-builder', 'pagebolt-create' ),
+                PAGEBOLT_VERSION,
+                true
+            );
+        } elseif ( 'pages' === $screen ) {
+            wp_enqueue_script(
+                'pagebolt-pages',
+                PAGEBOLT_PLUGIN_URL . 'admin/js/pagebolt-pages.js',
+                array( 'pagebolt-core' ),
+                PAGEBOLT_VERSION,
+                true
+            );
+        } elseif ( 'license' === $screen ) {
+            wp_enqueue_script(
+                'pagebolt-license',
+                PAGEBOLT_PLUGIN_URL . 'admin/js/pagebolt-license.js',
+                array( 'pagebolt-core' ),
+                PAGEBOLT_VERSION,
+                true
+            );
+        }
     }
 
-    private static function is_pagebolt_page( $hook ) {
-        foreach ( self::$subpage_hooks as $subhook ) {
-            if ( $hook === $subhook ) {
-                return true;
-            }
-        }
-        return false;
+    private static function get_pagebolt_screen( $hook ) {
+        $screen = array_search( $hook, self::$subpage_hooks, true );
+        return false !== $screen ? $screen : '';
     }
 
     public static function render_dashboard() {
@@ -146,6 +197,10 @@ class PageBolt_Admin {
 
     public static function render_brandkit() {
         include PAGEBOLT_PLUGIN_DIR . 'admin/views/brandkit.php';
+    }
+
+    public static function render_license() {
+        include PAGEBOLT_PLUGIN_DIR . 'admin/views/license.php';
     }
 
     private static function get_menu_icon() {

@@ -6,12 +6,12 @@ $tracking = PageBolt_Tracking::get_global_tracking();
 <div class="pagebolt-wrap">
     <div class="pagebolt-header">
         <h1>PageBolt AI</h1>
-        <p class="pagebolt-subtitle">Tracking</p>
+        <p class="pagebolt-subtitle">Rastreamento</p>
     </div>
 
     <div class="pagebolt-card">
-        <h2>Global Tracking IDs</h2>
-        <p>Enter your tracking IDs below. They will be applied to all your published pages.</p>
+        <h2>IDs de Rastreamento Globais</h2>
+        <p>Insira seus IDs de rastreamento abaixo. Eles serão aplicados a todas as suas páginas publicadas.</p>
 
         <form class="pagebolt-form" id="pagebolt-tracking-form">
             <div class="pagebolt-form-grid">
@@ -42,7 +42,7 @@ $tracking = PageBolt_Tracking::get_global_tracking();
             </div>
 
             <div class="pagebolt-form-actions">
-                <button type="submit" class="pagebolt-btn pagebolt-btn-primary">Save Tracking Settings</button>
+                <button type="submit" class="pagebolt-btn pagebolt-btn-primary">Salvar Configurações de Rastreamento</button>
             </div>
         </form>
     </div>

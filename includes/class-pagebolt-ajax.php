@@ -17,15 +17,24 @@ class PageBolt_Ajax {
 
     private static function verify_request() {
         if ( ! check_ajax_referer( 'pagebolt_nonce', 'nonce', false ) ) {
-            wp_send_json_error( array( 'message' => 'Invalid security token.' ), 403 );
+            wp_send_json_error( array( 'message' => 'Token de segurança inválido.' ), 403 );
         }
         if ( ! current_user_can( 'manage_options' ) ) {
-            wp_send_json_error( array( 'message' => 'Permission denied.' ), 403 );
+            wp_send_json_error( array( 'message' => 'Permissão negada.' ), 403 );
         }
     }
 
     public static function save_presell() {
         self::verify_request();
+
+        // PLG-07 restricted mode: block creating/publishing presells when the
+        // license is inactive. Non-destructive — existing pages are untouched.
+        if ( ! PageBolt_License::can_use_premium() ) {
+            wp_send_json_error( array(
+                'message'    => 'Licença inativa. Ative sua licença do PageBolt AI para salvar ou publicar páginas.',
+                'restricted' => true,
+            ), 403 );
+        }
 
         $post_id = isset( $_POST['post_id'] ) ? absint( $_POST['post_id'] ) : 0;
         $status  = isset( $_POST['status'] ) ? sanitize_text_field( $_POST['status'] ) : 'draft';
@@ -37,7 +46,7 @@ class PageBolt_Ajax {
         $post_data = array(
             'post_type'   => 'pagebolt_presell',
             'post_status' => $status,
-            'post_title'  => sanitize_text_field( $_POST['product_name'] ?? 'Untitled Presell' ),
+            'post_title'  => sanitize_text_field( $_POST['product_name'] ?? 'Presell sem título' ),
             'post_name'   => sanitize_title( $_POST['slug'] ?? '' ),
         );
 
@@ -63,8 +72,11 @@ class PageBolt_Ajax {
             'language'        => sanitize_text_field( $_POST['language'] ?? 'en' ),
             'brand_name'      => sanitize_text_field( $_POST['brand_name'] ?? '' ),
             'brand_logo'      => esc_url_raw( $_POST['brand_logo'] ?? '' ),
-            'color_primary'   => sanitize_hex_color( $_POST['color_primary'] ?? '#2563eb' ),
+            'favicon'         => esc_url_raw( $_POST['favicon'] ?? '' ),
             'color_button'    => sanitize_hex_color( $_POST['color_button'] ?? '#16a34a' ),
+            'color_background' => sanitize_hex_color( $_POST['color_background'] ?? '#ffffff' ),
+            'color_text'       => sanitize_hex_color( $_POST['color_text'] ?? '#1f2937' ),
+            'color_button_text' => sanitize_hex_color( $_POST['color_button_text'] ?? '#ffffff' ),
             'cta_text'        => sanitize_text_field( $_POST['cta_text'] ?? '' ),
             'main_image'      => esc_url_raw( $_POST['main_image'] ?? '' ),
             'utm_passthrough' => sanitize_text_field( $_POST['utm_passthrough'] ?? 'on' ),
@@ -74,6 +86,14 @@ class PageBolt_Ajax {
             update_post_meta( $post_id, '_pagebolt_' . $key, $value );
         }
 
+        // Which merge base the templates use at render time: 'ai' pages start
+        // from a blank skeleton so no sample copy can reach them, hand-built
+        // ones keep the sample defaults. See pagebolt_merge_content().
+        if ( isset( $_POST['content_source'] ) ) {
+            $source = 'ai' === sanitize_text_field( wp_unslash( $_POST['content_source'] ) ) ? 'ai' : 'manual';
+            update_post_meta( $post_id, '_pagebolt_content_source', $source );
+        }
+
         if ( isset( $_POST['content'] ) ) {
             $content = $_POST['content'];
             if ( is_string( $content ) ) {
@@ -81,6 +101,21 @@ class PageBolt_Ajax {
             }
             if ( is_array( $content ) ) {
                 update_post_meta( $post_id, '_pagebolt_content', wp_slash( wp_json_encode( $content ) ) );
+            }
+        }
+
+        // Custom scripts (head/body). Storing raw markup is the point of the
+        // feature, so it is gated on unfiltered_html — the same capability
+        // WordPress requires to put a <script> in a post.
+        if ( current_user_can( 'unfiltered_html' ) ) {
+            foreach ( array( 'custom_script_head', 'custom_script_body' ) as $script_field ) {
+                if ( isset( $_POST[ $script_field ] ) ) {
+                    update_post_meta(
+                        $post_id,
+                        '_pagebolt_' . $script_field,
+                        wp_slash( wp_unslash( $_POST[ $script_field ] ) )
+                    );
+                }
             }
         }
 
@@ -97,7 +132,7 @@ class PageBolt_Ajax {
         wp_send_json_success( array(
             'post_id'   => $post_id,
             'permalink' => get_permalink( $post_id ),
-            'message'   => $status === 'publish' ? 'Page published!' : 'Draft saved!',
+            'message'   => $status === 'publish' ? 'Página publicada!' : 'Rascunho salvo!',
         ) );
     }
 
@@ -106,11 +141,11 @@ class PageBolt_Ajax {
 
         $post_id = absint( $_POST['post_id'] ?? 0 );
         if ( ! $post_id || get_post_type( $post_id ) !== 'pagebolt_presell' ) {
-            wp_send_json_error( array( 'message' => 'Invalid presell.' ) );
+            wp_send_json_error( array( 'message' => 'Presell inválido.' ) );
         }
 
         wp_trash_post( $post_id );
-        wp_send_json_success( array( 'message' => 'Page deleted.' ) );
+        wp_send_json_success( array( 'message' => 'Página excluída.' ) );
     }
 
     public static function duplicate_presell() {
@@ -118,7 +153,7 @@ class PageBolt_Ajax {
 
         $post_id = absint( $_POST['post_id'] ?? 0 );
         if ( ! $post_id || get_post_type( $post_id ) !== 'pagebolt_presell' ) {
-            wp_send_json_error( array( 'message' => 'Invalid presell.' ) );
+            wp_send_json_error( array( 'message' => 'Presell inválido.' ) );
         }
 
         $original = get_post( $post_id );
@@ -127,7 +162,7 @@ class PageBolt_Ajax {
         $new_post = array(
             'post_type'   => 'pagebolt_presell',
             'post_status' => 'draft',
-            'post_title'  => sanitize_text_field( $_POST['product_name'] ?? $original->post_title . ' (Copy)' ),
+            'post_title'  => sanitize_text_field( $_POST['product_name'] ?? $original->post_title . ' (Cópia)' ),
             'post_name'   => sanitize_title( $_POST['slug'] ?? '' ),
         );
 
@@ -139,7 +174,16 @@ class PageBolt_Ajax {
         foreach ( PageBolt_CPT::get_meta_fields() as $field ) {
             $value = get_post_meta( $post_id, $field, true );
             if ( $value !== '' ) {
-                $save_value = in_array( $field, array( '_pagebolt_content', '_pagebolt_tracking' ), true )
+                // update_post_meta() unslashes what it receives, so any field
+                // that can legitimately contain backslashes (JSON blobs, raw
+                // script markup) has to be re-slashed or it gets corrupted.
+                $raw_fields = array(
+                    '_pagebolt_content',
+                    '_pagebolt_tracking',
+                    '_pagebolt_custom_script_head',
+                    '_pagebolt_custom_script_body',
+                );
+                $save_value = in_array( $field, $raw_fields, true )
                     ? wp_slash( $value )
                     : $value;
                 update_post_meta( $new_id, $field, $save_value );
@@ -161,7 +205,7 @@ class PageBolt_Ajax {
 
         wp_send_json_success( array(
             'post_id' => $new_id,
-            'message' => 'Page duplicated!',
+            'message' => 'Página duplicada!',
         ) );
     }
 
@@ -172,11 +216,11 @@ class PageBolt_Ajax {
         $new_link = esc_url_raw( $_POST['affiliate_link'] ?? '' );
 
         if ( ! $post_id || get_post_type( $post_id ) !== 'pagebolt_presell' ) {
-            wp_send_json_error( array( 'message' => 'Invalid presell.' ) );
+            wp_send_json_error( array( 'message' => 'Presell inválido.' ) );
         }
 
         update_post_meta( $post_id, '_pagebolt_affiliate_link', $new_link );
-        wp_send_json_success( array( 'message' => 'Affiliate link updated!' ) );
+        wp_send_json_success( array( 'message' => 'Link de afiliado atualizado!' ) );
     }
 
     public static function toggle_status() {
@@ -184,7 +228,7 @@ class PageBolt_Ajax {
 
         $post_id = absint( $_POST['post_id'] ?? 0 );
         if ( ! $post_id || get_post_type( $post_id ) !== 'pagebolt_presell' ) {
-            wp_send_json_error( array( 'message' => 'Invalid presell.' ) );
+            wp_send_json_error( array( 'message' => 'Presell inválido.' ) );
         }
 
         $current = get_post_status( $post_id );
@@ -197,7 +241,7 @@ class PageBolt_Ajax {
 
         wp_send_json_success( array(
             'status'  => $new_status,
-            'message' => $new_status === 'publish' ? 'Page published!' : 'Page unpublished.',
+            'message' => $new_status === 'publish' ? 'Página publicada!' : 'Página despublicada.',
         ) );
     }
 
@@ -206,7 +250,7 @@ class PageBolt_Ajax {
 
         $post_id = absint( $_GET['post_id'] ?? $_POST['post_id'] ?? 0 );
         if ( ! $post_id || get_post_type( $post_id ) !== 'pagebolt_presell' ) {
-            wp_send_json_error( array( 'message' => 'Invalid presell.' ) );
+            wp_send_json_error( array( 'message' => 'Presell inválido.' ) );
         }
 
         $post = get_post( $post_id );
@@ -224,12 +268,20 @@ class PageBolt_Ajax {
             'language'       => $meta['language'],
             'brand_name'     => $meta['brand_name'],
             'brand_logo'     => $meta['brand_logo'],
-            'color_primary'  => $meta['color_primary'],
+            'favicon'        => $meta['favicon'],
             'color_button'   => $meta['color_button'],
+            'color_background' => $meta['color_background'],
+            'color_text'       => $meta['color_text'],
+            'color_button_text' => $meta['color_button_text'],
             'cta_text'       => $meta['cta_text'],
             'main_image'     => $meta['main_image'],
             'utm_passthrough' => $meta['utm_passthrough'],
             'content'        => $meta['content'],
+            'content_source' => $meta['content_source'],
+            // Only returned to users who could have written them in the first
+            // place — the wizard hides the fields for everyone else.
+            'custom_script_head' => current_user_can( 'unfiltered_html' ) ? $meta['custom_script_head'] : '',
+            'custom_script_body' => current_user_can( 'unfiltered_html' ) ? $meta['custom_script_body'] : '',
         ) );
     }
 }
