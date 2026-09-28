@@ -32,7 +32,6 @@ page-bolt/
 │   ├── class-pagebolt-ajax.php     # Handlers AJAX (save, delete, duplicate, etc.)
 │   ├── class-pagebolt-render.php   # Template loader no frontend
 │   ├── class-pagebolt-tracking.php # Config global de pixels
-│   ├── class-pagebolt-analytics.php # Stats do banco (views, clicks, CTR)
 │   ├── class-pagebolt-utm.php      # Lista de params preservados
 │   ├── class-pagebolt-license-api.php # Cliente HTTP das Edge Functions (activate/check/deactivate/update)
 │   ├── class-pagebolt-license.php  # Licença: installation_id, cache, cron, modo restrito, AJAX
@@ -78,12 +77,22 @@ Regras ao mexer nisso:
 - Um handler de evento vive em **um só** módulo. Utilitário usado por 2+ telas vai para o core.
 - Novo módulo por view = novo arquivo; não reinflar num monólito.
 
-## Schema do banco
+## O plugin não tem tabela própria
 
-`class-pagebolt.php` versiona a tabela de analytics com `PAGEBOLT_DB_VERSION`
-(separada de `PAGEBOLT_VERSION`). `maybe_upgrade()` roda no `plugins_loaded` e
-re-executa o `dbDelta` quando a versão muda — cobre updates sem reativação.
-**Ao alterar a estrutura da tabela, bumpe `PAGEBOLT_DB_VERSION`.**
+Tudo mora em post meta e options. Existiu uma tabela `pagebolt_analytics` com
+`PAGEBOLT_DB_VERSION`, `maybe_upgrade()` e `dbDelta` em volta — e nada nunca
+escreveu nela: não havia `track_view` nem `track_click` em lugar nenhum. As
+colunas Visualizações/Cliques/CTR da lista liam uma tabela vazia (três queries
+por presell, uma delas em `information_schema`) e os cards do dashboard tinham
+`0` escrito à mão no HTML.
+
+Saiu inteiro, com a decisão do operador de que a função não vai existir. Se
+analytics voltar, volta como assunto próprio, com gravação antes de leitura —
+não como uma coluna que mostra zero.
+
+Instalação nova não cria mais nenhuma tabela. Onde a tabela já existe ela fica
+órfã e intocada: derrubá-la num update seria apagar dados do cliente por conta
+própria.
 
 ## Helpers dos templates
 
@@ -153,6 +162,51 @@ Foi o que aposentou a `underage_message` do age: ela só existia como resposta a
 "Não", e o "Não" agora leva à oferta. Saiu do template, do wizard, dos defaults
 e do `AGE_CONTENT` do backend — campo sem gatilho é campo que o operador
 preenche à toa.
+
+## A presell mora na raiz do domínio
+
+`/bilhon-os-6/`, não `/presell/bilhon-os-6/`. Uma presell existe para ler como
+uma página do próprio site do afiliado, e um segmento `/presell/` na URL
+anuncia que ela não é.
+
+O CPT vai com `'rewrite' => false` e `PageBolt_CPT::add_routes()` monta **uma
+regra exata por slug publicado**, à frente das regras do WordPress:
+
+```
+^bilhon-os-6/?$  =>  index.php?pagebolt_presell=bilhon-os-6
+```
+
+O caminho óbvio seria uma regra única `^([^/]+)/?$`, e é uma armadilha: no
+raiz ela reivindica **toda** URL de um segmento do site, então páginas, posts,
+`/feed/` e `sitemap.xml` do cliente passariam a depender de um filtro de
+fallback devolvê-los — e o que o fallback esquecesse viraria 404 num site que
+não tem nada a ver com presell. Regra que casa um slug conhecido não tem como
+levar URL que não era nossa.
+
+A consulta de slugs roda quando as regras são reconstruídas, não por request:
+o resultado fica na option `rewrite_rules` como qualquer outra regra. O teto é
+`MAX_ROUTES` (500) — daí para cima a option vira o problema.
+
+Consequências que o desenho aceita:
+
+- **Slug de presell ganha de página do WordPress com o mesmo nome**, porque a
+  regra entra antes. Presell chamada `contato` esconde a página `contato`.
+- **Toda mudança de slug, status ou exclusão refaz a tabela de rotas**: a rota
+  *é* o slug. Os hooks estão em `init()`, e `flush_routes()` faz soft flush
+  (a option, nunca o `.htaccess`) no máximo uma vez por request.
+- **`ROUTE_VERSION` re-roteia quem atualiza no lugar.** O hook de ativação não
+  dispara em update por FTP, updater ou git pull, e sem isso a instalação
+  segue servindo as URLs antigas até alguém salvar os permalinks na mão. O
+  flush roda em `init` na prioridade 99, depois de `register_post_type()` —
+  antes dele, o flush reconstruiria as regras sem metade dos CPTs do site.
+- **Permalinks plain** (`?p=123`) não têm regra para casar, então
+  `permalink()` devolve a query string que o WordPress montou. É a única URL
+  que resolve nesse modo.
+
+A URL antiga não foi mantida de propósito, mas também não dá 404: o
+`redirect_canonical` do WordPress reconhece o post e manda 301 para a raiz
+sozinho. Ninguém escreveu esse redirect, e ele some se o comportamento
+canônico for desligado.
 
 ## Favicon da página
 
@@ -267,7 +321,7 @@ deixava o modelo pior nas duas:
 | A. brief | 6,2 KB / 46 props | a página inteira |
 | B1. copy | 5,7 KB / 47 props | o brief |
 | B2. imagens | 1,1 KB / 5 props | catálogo de imagens + produto |
-| B3. cores | 1,3 KB / 5 props | só a evidência de CSS |
+| B3. cores | 2,0 KB / 6 props | só a evidência de CSS |
 | B4. vision | 0,9 KB / 5 props | até 10 imagens + alt/heading de cada |
 
 B1, B2, B3 e B4 rodam em `Promise.allSettled` — a fase custa a mais lenta, não
@@ -284,6 +338,92 @@ página). Imagens, cores ou vision que falham são registradas e a geração seg
 sem imagens, com o tema lido direto do CSS por `fallbackColors()`, ou com a
 classificação heurística sozinha. Perder a página inteira porque a leitura de
 cor falhou seria a troca errada.
+
+### A leitura de cor é por função, não por frequência
+
+A cor mais declarada de uma página costuma ser uma borda ou uma sombra, então
+B3 não pergunta "qual cor aparece mais" — pergunta qual cor faz cada **papel**:
+o fundo é o que está atrás de títulos, parágrafos e seções (não um card, não
+uma faixa, não a cor de dentro de uma foto), e o accent é o que carrega o
+clique, na ordem botão de conversão → link → variável de marca. Cor de status,
+dourado de estrela, cor de rede social e cor de logo que a interface não usa
+estão fora por escrito.
+
+A evidência que `colorHintsFrom()` monta reflete isso, e é o que mudou primeiro
+quando o accent vinha errado:
+
+- **Estado não é aparência.** `.btn:hover` é a última regra de botão de muita
+  página, e ler a última declaração transformava um CTA verde em quase preto.
+  `:hover`, `:focus` e `:disabled` saem do cálculo.
+- **Botão de recusar não é accent.** `secondary`, `outline`, `close`,
+  `decline`, `cancel` e a navegação são cinzas de propósito.
+- **Botão de conversão ganha do genérico.** Duas contagens separadas
+  (`buy|order|checkout|cart|cta`) — três `.button` de menu não derrubam um
+  checkout.
+- **Superfícies são reportadas à parte** (`surfaces`): card e seção estão
+  **sobre** o fundo, e separar os dois é metade da pergunta "qual é o fundo".
+- O texto declarado dentro do botão e as paradas do gradiente entram como
+  evidência, em vez de o modelo deduzir.
+
+E o mais caro de todos, porque não era regra nenhuma e sim **parser**: metade
+das ofertas hoje é Next + Tailwind + shadcn, e o leitor antigo entendia
+`#rrggbb` e `rgb()` com vírgulas. Nada em
+
+```
+:root{--ink:220 7% 6%;--mint:35 35% 70%}
+.bg-primary{background-color:hsl(var(--mint))}
+.bg-white\/\[0\.02\]{background-color:rgb(255 255 255/0.02)}
+```
+
+era legível. `lp.bilhon.com` é preta com texto branco e CTA dourado; a evidência
+dizia fundo branco, texto quase preto e um azul de iOS que veio da folha de um
+componente de terceiros. `css-color.ts` resolve os três buracos — `var()` com
+até quatro níveis, `hsl()` incluindo o tripleto cru `H S% L%` que o shadcn
+guarda, e `rgb()` moderno com alpha por barra.
+
+Três coisas que esse arquivo decide e não são detalhe:
+
+- **Alpha muda a resposta.** `bg-white/[0.02]` é a classe de fundo mais usada
+  daquela página e é um véu de 2% sobre preto. Abaixo de `MIN_OPAQUE` (0.5) a
+  cor não conta como superfície — resolver opaco é como uma página preta vira
+  branca.
+- **Peso é uso no HTML, não declaração no CSS.** Com CSS utilitário os dois
+  números não têm relação: a folha traz toda classe que o build gerou, então
+  contar declarações dá a um `.bg-gray-200` nunca renderizado o mesmo peso da
+  classe que pinta a página. `selectorWeight()` conta pela marcação, e regra
+  com peso zero sai do cálculo inteira — é o que tirou o azul do componente de
+  terceiros da evidência.
+- **O botão é achado no markup.** Nenhum seletor daquela folha casa
+  `btn|cta|buy`: o CTA é `<button class="bg-primary">`. `buttonsIn()` lê os
+  `<a>`/`<button>` de verdade, ignora as classes de estado (`hover:`), descarta
+  os que o rótulo denuncia como recusa ("Recusar", "No thanks") e resolve o
+  resto pelo índice de classe → cor. Por isso `primary` e `accent` entraram em
+  `CONVERSION_BUTTON`: nessas páginas o CTA é nomeado por papel, não por
+  propósito.
+
+Armadilha ao mexer: varra **CSS**, não HTML cru. O seletor de uma regra é
+capturado como tudo desde o `}` anterior, então a primeira regra de um
+`<style>` volta como `<style> .bg-primary` — parece certa nas contagens e
+deixa de ser seletor de classe única, que é como o utilitário do CTA passava
+despercebido. `styleBlocks()` existe para isso.
+
+Custo medido: 7,3 ms para 230 KB de HTML + 100 KB de CSS — perto dos ~760 ms
+do parse de DOM do `extract()`, é ruído.
+
+`normalizeTheme()` fecha a conta depois da resposta: hex inválido cai para a
+leitura de CSS, texto que não passa de 4,5:1 no fundo é trocado e accent
+indistinto do fundo é substituído pelo próximo candidato. O piso do texto do
+botão é **3:1**, não 4,5:1 — rótulo de CTA é texto grande, e branco sobre verde
+de marca vive perto de 3:1 na metade das ofertas; aplicar o piso de corpo
+repintaria todas elas de preto.
+
+Cada reparo é nomeado e sai em `diagnostics.theme` e no `console.log("theme", …)`
+com a evidência inteira — tema errado chega como "as cores saíram estranhas",
+nunca como stack trace.
+
+Só B3 lê cor. O wizard expõe **quatro** cores e deriva o resto
+(`pagebolt_theme_palette()`), então uma quinta cor da origem não teria onde
+pousar — por isso o schema reporta papel, não paleta.
 
 ### Onde cada imagem vai parar
 
@@ -575,7 +715,7 @@ O que o cliente recebe hoje: 0,53 MB.
 
 ## Peso em runtime
 
-Medido: os 17 arquivos de `includes/` custam ~2 ms e 478 KB por request, em
+Medido: os arquivos de `includes/` custam ~2 ms e 478 KB por request, em
 **todo** request do site (não só nas presells). Num WP que usa 30–60 MB, isso é
 ~1% — não vale complicar o bootstrap com autoload condicional enquanto for esse
 o número. Se `includes/` crescer muito, o primeiro corte é carregar os
@@ -608,7 +748,7 @@ no bundle da Edge Function.
 
 ```
 deno task verify     # check + lint + test, é o gate antes de qualquer deploy
-deno task test       # só os testes (100, ~0,5s)
+deno task test       # só os testes (139, ~0,5s)
 deno task test:watch
 ```
 
@@ -620,6 +760,11 @@ O que cada arquivo cobre:
   filtro camada por camada, cap do catálogo
 - `sections_test.ts` — papel de cada bloco, incluindo os plurais e o hero
 - `classify_test.ts` — classificação heurística por alt/URL/geometria
+- `colors_test.ts` — a leitura de tema: hover e botão de recusa fora do
+  accent, superfície separada do fundo, a página utility-CSS inteira e os
+  reparos de `normalizeTheme()`
+- `css_color_test.ts` — o parser: `var()`, `hsl()`, tripleto cru do shadcn,
+  `rgb()` moderno com alpha, e o peso por uso no markup
 - `mapper_test.ts` — **os critérios de aceitação 10 a 13**, escritos como
   testes de "nunca"
 - `vision_test.ts` — finalistas, cache, merge, ProductIdentity
