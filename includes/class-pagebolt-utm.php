@@ -6,10 +6,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class PageBolt_UTM {
 
-    public static function init() {
-        // UTM passthrough hooks will be added in Etapa 6
-    }
-
     public static function get_preserved_params() {
         return array(
             'utm_source',

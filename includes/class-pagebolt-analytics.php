@@ -6,10 +6,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class PageBolt_Analytics {
 
-    public static function init() {
-        // Analytics hooks will be added in Etapa 7
-    }
-
     public static function get_stats( $post_id ) {
         global $wpdb;
         $table = $wpdb->prefix . 'pagebolt_analytics';

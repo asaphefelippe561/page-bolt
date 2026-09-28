@@ -6,10 +6,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class PageBolt_Tracking {
 
-    public static function init() {
-        // Tracking hooks will be added in Etapa 7
-    }
-
     public static function get_global_tracking() {
         return get_option( 'pagebolt_tracking', array(
             'meta_pixel_id'    => '',
