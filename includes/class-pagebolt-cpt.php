@@ -231,7 +231,6 @@ class PageBolt_CPT {
                 'description'       => 'Este conteúdo é destinado a pessoas com 18 anos ou mais. Por favor, confirme sua idade para continuar navegando.',
                 'confirm_text'      => 'Sim, tenho 18+',
                 'decline_text'      => 'Não',
-                'underage_message'  => 'Desculpe, você deve ter 18 anos ou mais para acessar este site.',
                 'terms_text'        => 'Ao confirmar, você concorda com nossos Termos de Uso e Política de Privacidade.',
                 'footer' => array(
                     'copyright' => 'Todos os Direitos Reservados',

@@ -3,7 +3,7 @@
  * Plugin Name: PageBolt AI
  * Plugin URI: https://pagebolt.ai
  * Description: Crie, personalize e publique páginas de presell internacionais com poucos cliques, no seu próprio domínio.
- * Version: 1.4.0
+ * Version: 1.4.1
  * Author: PageBolt
  * Author URI: https://pagebolt.ai
  * Text Domain: page-bolt
@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'PAGEBOLT_VERSION', '1.4.0' );
+define( 'PAGEBOLT_VERSION', '1.4.1' );
 // Schema version for the custom analytics table. Bump this ONLY when the
 // table structure changes so dbDelta re-runs on already-active installs.
 define( 'PAGEBOLT_DB_VERSION', '1.0.0' );

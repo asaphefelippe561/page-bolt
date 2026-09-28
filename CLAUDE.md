@@ -124,12 +124,12 @@ Regras:
 
 Os cinco templates usam esse sistema.
 
-## Fundo do template de cookie
+## Fundo dos templates de cookie e idade
 
-O banner de consentimento só convence se estiver **sobre** o site que ele diz
-representar, então `template-cookie.php` embute o destino (`affiliate_link`) num
-iframe atrás do modal. Os blocos cinza borrados (`.pb-cookie-bg`) viraram
-fallback.
+Um modal de interrupção só convence se estiver **sobre** o site que ele diz
+representar, então `template-cookie.php` e `template-age.php` embutem o destino
+(`affiliate_link`) num iframe atrás do modal. Os blocos cinza borrados
+(`.pb-cookie-bg`, `.pb-age-bg`) viraram fallback.
 
 `pagebolt_frameable_url()` decide qual dos dois entra: faz um HEAD no destino
 (com fallback GET, seguindo redirects) e lê `X-Frame-Options` e
@@ -143,10 +143,16 @@ de vendas com frame-busting (`top.location = self.location`) jogaria o visitante
 para fora da presell. E `.pb-cookie-frame-wrap::after` cobre o iframe para que
 nenhum clique escape para o site embutido.
 
-**Os três controles do modal (aceitar, recusar, gerenciar) são links para o
-`affiliate_link`.** O banner é a página inteira: quem clica em "Recusar"
-escolheu passar dali, e fechar o modal deixaria o visitante numa presell sem
-nada. Nenhum deles esconde o overlay.
+**Todo controle dos dois modais é link para o `affiliate_link`** — aceitar,
+recusar e gerenciar no cookie; confirmar e recusar no age. O modal é a página
+inteira: quem clica em "Recusar" escolheu passar dali, e fechar o overlay
+deixaria o visitante numa presell sem nada. Nenhum deles esconde o overlay, e
+por isso o iframe nunca fica exposto.
+
+Foi o que aposentou a `underage_message` do age: ela só existia como resposta ao
+"Não", e o "Não" agora leva à oferta. Saiu do template, do wizard, dos defaults
+e do `AGE_CONTENT` do backend — campo sem gatilho é campo que o operador
+preenche à toa.
 
 ## Favicon da página
 

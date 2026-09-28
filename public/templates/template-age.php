@@ -26,7 +26,6 @@ $title            = $content['title'] ?? '';
 $description      = $content['description'] ?? '';
 $confirm_text     = $content['confirm_text'] ?? pagebolt_ui_string( 'age_confirm', $language );
 $decline_text     = $content['decline_text'] ?? pagebolt_ui_string( 'age_decline', $language );
-$underage_message = $content['underage_message'] ?? '';
 $terms_text       = $content['terms_text'] ?? '';
 $footer_data      = $content['footer'] ?? array();
 $disclosure_txt   = $content['disclosure'] ?? '';
@@ -191,17 +190,6 @@ body {
     margin: 0 0 30px;
 }
 
-.pb-age-underage {
-    font-size: 0.95rem;
-    font-weight: 700;
-    color: #c93a4d;
-    background: #fdecef;
-    border-radius: 12px;
-    padding: 14px 18px;
-    margin: 0 0 24px;
-    display: none;
-}
-
 .pb-age-actions {
     display: flex;
     gap: 14px;
@@ -357,10 +345,6 @@ body {
                     <?php endif; ?>
                 <?php endif; ?>
 
-                <?php if ( pagebolt_section_on( $se, 'underage_message' ) && ! empty( $underage_message ) ) : ?>
-                    <p class="pb-age-underage" id="pb-age-underage"><?php echo esc_html( $underage_message ); ?></p>
-                <?php endif; ?>
-
                 <?php
                 // The gate is useless without its confirm button, so an empty
                 // generated label falls back to the wizard's CTA text. Decline
@@ -373,7 +357,7 @@ body {
                         <a href="<?php echo esc_url( $affiliate_link ); ?>" class="pb-age-btn-confirm" id="pb-age-confirm"><?php echo esc_html( $confirm_label ); ?></a>
                     <?php endif; ?>
                     <?php if ( $decline_text ) : ?>
-                        <button type="button" class="pb-age-btn-decline" id="pb-age-decline"><?php echo esc_html( $decline_text ); ?></button>
+                        <a href="<?php echo esc_url( $affiliate_link ); ?>" class="pb-age-btn-decline" id="pb-age-decline"><?php echo esc_html( $decline_text ); ?></a>
                     <?php endif; ?>
                 </div>
                 <?php endif; ?>
@@ -399,22 +383,6 @@ body {
     <?php endif; ?>
 
 </div>
-
-<script>
-(function() {
-    var overlay = document.getElementById('pb-age-overlay');
-    var underage = document.getElementById('pb-age-underage');
-    var decline = document.getElementById('pb-age-decline');
-
-    if (decline) {
-        decline.addEventListener('click', function() {
-            if (underage) {
-                underage.style.display = 'block';
-            }
-        });
-    }
-})();
-</script>
 
     <?php pagebolt_custom_script( $post_id, 'body' ); ?>
 </body>

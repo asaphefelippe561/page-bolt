@@ -358,13 +358,6 @@
             html += '<div class="pagebolt-form-group"><label>Texto do botão recusar</label><input type="text" data-section="decline_text" data-key="_value" value="' + esc(d.decline_text) + '" class="pagebolt-content-field" placeholder="Não"></div>';
             html += '</div></div>';
 
-            // Underage Message
-            html += '<div class="pagebolt-field-group' + (se.underage_message === false ? ' section-disabled' : '') + '" data-section-name="underage_message">';
-            html += '<div class="pagebolt-group-header">' + sectionToggle('underage_message') + '<span class="pagebolt-group-toggle">▾</span> Mensagem de Menor de Idade</div>';
-            html += '<div class="pagebolt-group-body">';
-            html += '<div class="pagebolt-form-group"><label>Mensagem exibida quando o usuário clica em "Não"</label><textarea data-section="underage_message" data-key="_value" class="pagebolt-content-field" rows="2" placeholder="Desculpe, você precisa ter 18 anos ou mais...">' + esc(d.underage_message) + '</textarea></div>';
-            html += '</div></div>';
-
             // Terms Notice
             html += '<div class="pagebolt-field-group' + (se.terms === false ? ' section-disabled' : '') + '" data-section-name="terms">';
             html += '<div class="pagebolt-group-header">' + sectionToggle('terms') + '<span class="pagebolt-group-toggle">▾</span> Aviso de Termos</div>';
