@@ -29,16 +29,12 @@ $presells = get_posts( array(
                         <th>Página</th>
                         <th>Template</th>
                         <th>Status</th>
-                        <th>Visualizações</th>
-                        <th>Cliques</th>
-                        <th>CTR</th>
                         <th>Ações</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php foreach ( $presells as $presell ) :
                         $template = get_post_meta( $presell->ID, '_pagebolt_template', true );
-                        $stats    = PageBolt_Analytics::get_stats( $presell->ID );
                         $status   = $presell->post_status;
 
                         $template_labels = array(
@@ -60,9 +56,6 @@ $presells = get_posts( array(
                                     <?php echo $status === 'publish' ? 'Publicada' : 'Rascunho'; ?>
                                 </span>
                             </td>
-                            <td><?php echo esc_html( number_format( $stats['views'] ) ); ?></td>
-                            <td><?php echo esc_html( number_format( $stats['clicks'] ) ); ?></td>
-                            <td><?php echo esc_html( $stats['ctr'] ); ?>%</td>
                             <td>
                                 <div class="pagebolt-actions">
                                     <a href="<?php echo esc_url( admin_url( 'admin.php?page=pagebolt-create&edit=' . $presell->ID ) ); ?>" class="pagebolt-action-link">Editar</a>

@@ -17,9 +17,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 define( 'PAGEBOLT_VERSION', '1.4.1' );
-// Schema version for the custom analytics table. Bump this ONLY when the
-// table structure changes so dbDelta re-runs on already-active installs.
-define( 'PAGEBOLT_DB_VERSION', '1.0.0' );
 define( 'PAGEBOLT_PLUGIN_FILE', __FILE__ );
 define( 'PAGEBOLT_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'PAGEBOLT_PLUGIN_URL', plugin_dir_url( __FILE__ ) );

@@ -24,18 +24,6 @@ $total_pages     = $total_published + $total_draft;
             <span class="pagebolt-stat-number"><?php echo esc_html( $total_draft ); ?></span>
             <span class="pagebolt-stat-label">Rascunhos</span>
         </div>
-        <div class="pagebolt-stat-card">
-            <span class="pagebolt-stat-number">0</span>
-            <span class="pagebolt-stat-label">Total de Visualizações</span>
-        </div>
-        <div class="pagebolt-stat-card">
-            <span class="pagebolt-stat-number">0</span>
-            <span class="pagebolt-stat-label">Total de Cliques</span>
-        </div>
-        <div class="pagebolt-stat-card">
-            <span class="pagebolt-stat-number">0%</span>
-            <span class="pagebolt-stat-label">CTR Médio</span>
-        </div>
     </div>
 
     <div class="pagebolt-quick-actions">
