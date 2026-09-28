@@ -243,7 +243,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
                 <div class="pagebolt-form-group pagebolt-form-group-full">
                     <label for="pagebolt-slug">Slug da URL</label>
                     <div class="pagebolt-slug-field">
-                        <span class="pagebolt-slug-prefix"><?php echo esc_html( home_url( '/' ) ); ?>presell/</span>
+                        <span class="pagebolt-slug-prefix"><?php echo esc_html( home_url( '/' ) ); ?></span>
                         <input type="text" id="pagebolt-slug" name="slug" placeholder="my-product-review">
                     </div>
                 </div>

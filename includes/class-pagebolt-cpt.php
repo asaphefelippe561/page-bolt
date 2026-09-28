@@ -6,8 +6,135 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class PageBolt_CPT {
 
+    const POST_TYPE = 'pagebolt_presell';
+
+    /**
+     * Bump to re-route already-published presells on an in-place update.
+     *
+     * Rewrite rules live in an option, and the activation hook does not fire
+     * when a plugin is updated by the WP updater, FTP or git pull — without
+     * this, an install that upgrades keeps serving the old URLs until someone
+     * saves a permalink setting by hand.
+     */
+    const ROUTE_VERSION = '2';
+
+    /** Presells that get a route. Past this, the option would be the problem. */
+    const MAX_ROUTES = 500;
+
+    /** At most one flush per request, however many presells were saved. */
+    private static $flushed = false;
+
     public static function init() {
         add_action( 'init', array( __CLASS__, 'register_post_type' ) );
+
+        // Presells live at the root of the domain: /bilhon-os-6/, not
+        // /presell/bilhon-os-6/. A presell is meant to read as a page of the
+        // affiliate's own site, and a /presell/ segment in the URL announces
+        // that it is not one.
+        add_filter( 'rewrite_rules_array', array( __CLASS__, 'add_routes' ) );
+        add_filter( 'post_type_link', array( __CLASS__, 'permalink' ), 10, 2 );
+
+        // The route IS the slug, so anything that creates, renames, hides or
+        // removes a presell changes the routing table.
+        add_action( 'save_post_' . self::POST_TYPE, array( __CLASS__, 'flush_routes' ) );
+        add_action( 'deleted_post', array( __CLASS__, 'flush_routes_for' ), 10, 2 );
+        add_action( 'trashed_post', array( __CLASS__, 'flush_routes_for' ) );
+        add_action( 'untrashed_post', array( __CLASS__, 'flush_routes_for' ) );
+
+        // Late on init: register_post_type() has run, so a flush here rebuilds
+        // every plugin's rules, not a set missing half of them.
+        add_action( 'init', array( __CLASS__, 'flush_routes_on_upgrade' ), 99 );
+    }
+
+    /**
+     * One exact rule per published presell, ahead of the WordPress rules.
+     *
+     * Exact rules rather than a catch-all `^([^/]+)/?$`: a catch-all at the
+     * root claims every single-segment URL on the site, so the client's pages,
+     * posts, feeds and sitemap.xml would all have to be handed back by a
+     * fallback filter — and anything the fallback missed would 404 on a site
+     * that has nothing to do with presells. A rule that matches one known slug
+     * cannot take a URL that was not ours.
+     *
+     * The query runs when rules are rebuilt, not per request: the result is
+     * stored in the `rewrite_rules` option like every other rule.
+     */
+    public static function add_routes( $rules ) {
+        $routes = array();
+
+        foreach ( self::published_slugs() as $slug ) {
+            $routes[ '^' . preg_quote( $slug, '#' ) . '/?$' ] =
+                'index.php?' . self::POST_TYPE . '=' . $slug;
+        }
+
+        return $routes + $rules;
+    }
+
+    /** Slugs of published presells, straight from the table. */
+    private static function published_slugs() {
+        global $wpdb;
+
+        $slugs = $wpdb->get_col(
+            $wpdb->prepare(
+                "SELECT post_name FROM {$wpdb->posts}
+                 WHERE post_type = %s AND post_status = 'publish' AND post_name <> ''
+                 ORDER BY ID ASC LIMIT %d",
+                self::POST_TYPE,
+                self::MAX_ROUTES
+            )
+        );
+
+        return is_array( $slugs ) ? $slugs : array();
+    }
+
+    /**
+     * The presell's own URL, at the root of the site.
+     *
+     * With 'rewrite' => false the post type has no permastruct of its own, so
+     * WordPress would hand out `?pagebolt_presell=slug` — which works, and is
+     * not a URL anyone pastes into an ad.
+     */
+    public static function permalink( $url, $post ) {
+        if ( ! $post || self::POST_TYPE !== $post->post_type || ! $post->post_name ) {
+            return $url;
+        }
+
+        // Plain permalinks: there are no rewrite rules to match, and the query
+        // string WordPress already built is the only URL that resolves.
+        if ( ! get_option( 'permalink_structure' ) ) {
+            return $url;
+        }
+
+        return home_url( user_trailingslashit( $post->post_name ) );
+    }
+
+    public static function flush_routes_for( $post_id, $post = null ) {
+        $type = $post ? $post->post_type : get_post_type( $post_id );
+
+        if ( self::POST_TYPE === $type ) {
+            self::flush_routes();
+        }
+    }
+
+    public static function flush_routes() {
+        if ( self::$flushed ) {
+            return;
+        }
+        self::$flushed = true;
+
+        // Soft flush: the rules live in an option, and nothing here touches
+        // .htaccess, so rewriting the server config would be a side effect the
+        // operator never asked for.
+        flush_rewrite_rules( false );
+    }
+
+    public static function flush_routes_on_upgrade() {
+        if ( get_option( 'pagebolt_route_version' ) === self::ROUTE_VERSION ) {
+            return;
+        }
+
+        update_option( 'pagebolt_route_version', self::ROUTE_VERSION, false );
+        self::flush_routes();
     }
 
     public static function register_post_type() {
@@ -31,7 +158,9 @@ class PageBolt_CPT {
             'show_ui'             => false,
             'show_in_menu'        => false,
             'query_var'           => true,
-            'rewrite'             => array( 'slug' => 'presell', 'with_front' => false ),
+            // No permastruct of its own: the routes are built per published
+            // slug in add_routes(), so presells answer at the site root.
+            'rewrite'             => false,
             'capability_type'     => 'post',
             'has_archive'         => false,
             'hierarchical'        => false,
@@ -39,7 +168,7 @@ class PageBolt_CPT {
             'show_in_rest'        => false,
         );
 
-        register_post_type( 'pagebolt_presell', $args );
+        register_post_type( self::POST_TYPE, $args );
     }
 
     public static function get_meta_fields() {
