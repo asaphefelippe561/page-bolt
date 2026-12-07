@@ -23,6 +23,7 @@ class PageBolt {
     private function load_dependencies() {
         require_once PAGEBOLT_PLUGIN_DIR . 'includes/pagebolt-i18n.php';
         require_once PAGEBOLT_PLUGIN_DIR . 'includes/pagebolt-template-helpers.php';
+        require_once PAGEBOLT_PLUGIN_DIR . 'includes/class-pagebolt-templates-v2.php';
         require_once PAGEBOLT_PLUGIN_DIR . 'includes/class-pagebolt-cpt.php';
         require_once PAGEBOLT_PLUGIN_DIR . 'includes/class-pagebolt-admin.php';
         require_once PAGEBOLT_PLUGIN_DIR . 'includes/class-pagebolt-render.php';
@@ -36,6 +37,18 @@ class PageBolt {
         require_once PAGEBOLT_PLUGIN_DIR . 'includes/class-pagebolt-ai-media.php';
         require_once PAGEBOLT_PLUGIN_DIR . 'includes/class-pagebolt-ai.php';
         require_once PAGEBOLT_PLUGIN_DIR . 'includes/class-pagebolt-ajax.php';
+        require_once PAGEBOLT_PLUGIN_DIR . 'includes/class-pagebolt-legal.php';
+        require_once PAGEBOLT_PLUGIN_DIR . 'includes/class-pagebolt-svg.php';
+        require_once PAGEBOLT_PLUGIN_DIR . 'includes/class-pagebolt-compliance-rules.php';
+        require_once PAGEBOLT_PLUGIN_DIR . 'includes/class-pagebolt-compliance-terms.php';
+        require_once PAGEBOLT_PLUGIN_DIR . 'includes/class-pagebolt-compliance-deterministic.php';
+        require_once PAGEBOLT_PLUGIN_DIR . 'includes/class-pagebolt-compliance.php';
+        require_once PAGEBOLT_PLUGIN_DIR . 'includes/class-pagebolt-compliance-ai.php';
+        require_once PAGEBOLT_PLUGIN_DIR . 'includes/class-pagebolt-compliance-blocks.php';
+        require_once PAGEBOLT_PLUGIN_DIR . 'includes/class-pagebolt-compliance-score.php';
+        require_once PAGEBOLT_PLUGIN_DIR . 'includes/class-pagebolt-compliance-evaluator.php';
+        require_once PAGEBOLT_PLUGIN_DIR . 'includes/class-pagebolt-compliance-generate.php';
+        require_once PAGEBOLT_PLUGIN_DIR . 'includes/class-pagebolt-compliance-cache.php';
     }
 
     private function init_hooks() {
@@ -47,6 +60,9 @@ class PageBolt {
         PageBolt_License::init();
         PageBolt_AI::init();
         PageBolt_Ajax::init();
+        PageBolt_Legal::init();
+        PageBolt_SVG::init();
+        PageBolt_Compliance::init();
     }
 
     public static function activate() {

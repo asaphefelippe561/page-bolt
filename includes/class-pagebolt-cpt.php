@@ -16,7 +16,7 @@ class PageBolt_CPT {
      * this, an install that upgrades keeps serving the old URLs until someone
      * saves a permalink setting by hand.
      */
-    const ROUTE_VERSION = '2';
+    const ROUTE_VERSION = '3';
 
     /** Presells that get a route. Past this, the option would be the problem. */
     const MAX_ROUTES = 500;
@@ -195,6 +195,9 @@ class PageBolt_CPT {
             '_pagebolt_checklist',
             '_pagebolt_custom_script_head',
             '_pagebolt_custom_script_body',
+            // Compliance niche (general, health, weight_loss, finance, beauty,
+            // sexual_health) — picks which checklist rules apply.
+            '_pagebolt_niche',
         );
     }
 
@@ -212,6 +215,11 @@ class PageBolt_CPT {
     }
 
     public static function get_template_defaults( $template_type ) {
+        // The v2 templates declare their sample copy with their fields.
+        if ( PageBolt_Templates_V2::is_v2( $template_type ) ) {
+            return PageBolt_Templates_V2::defaults( $template_type );
+        }
+
         if ( $template_type === 'simple' ) {
             return array(
                 'hero' => array(
