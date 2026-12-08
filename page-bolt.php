@@ -3,7 +3,7 @@
  * Plugin Name: PageBolt AI
  * Plugin URI: https://pagebolt.ai
  * Description: Crie, personalize e publique páginas de presell internacionais com poucos cliques, no seu próprio domínio.
- * Version: 1.4.1
+ * Version: 1.7.5
  * Author: PageBolt
  * Author URI: https://pagebolt.ai
  * Text Domain: page-bolt
@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'PAGEBOLT_VERSION', '1.4.1' );
+define( 'PAGEBOLT_VERSION', '1.7.8' );
 define( 'PAGEBOLT_PLUGIN_FILE', __FILE__ );
 define( 'PAGEBOLT_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'PAGEBOLT_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -38,6 +38,12 @@ if ( ! defined( 'PAGEBOLT_PRODUCT_SLUG' ) ) {
 // pointed at independently from wp-config.
 if ( ! defined( 'PAGEBOLT_AI_API_BASE' ) ) {
     define( 'PAGEBOLT_AI_API_BASE', PAGEBOLT_LICENSE_API_BASE );
+}
+
+// Jina Reader API key for rendering JS-only pages (Svelte, React, Framer).
+// The free tier gives 1M tokens/month. Overridable via wp-config.
+if ( ! defined( 'PAGEBOLT_JINA_API_KEY' ) ) {
+    define( 'PAGEBOLT_JINA_API_KEY', 'jina_4fe7bfbd047c453abc16ea5dbcf0cc82p0gbGjcogrff_tJ_sSkBXvLOsOeh' );
 }
 
 require_once PAGEBOLT_PLUGIN_DIR . 'includes/class-pagebolt.php';

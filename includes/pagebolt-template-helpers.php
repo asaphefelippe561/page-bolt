@@ -1439,14 +1439,13 @@ if ( ! function_exists( 'pagebolt_advertiser_block' ) ) {
      */
     function pagebolt_advertiser_block( $meta ) {
         $a = pagebolt_advertiser();
-        if ( ! array_filter( $a ) ) {
-            return;
-        }
         $language = isset( $meta['language'] ) ? $meta['language'] : '';
         $lines    = array();
 
         if ( '' !== $a['disclosure'] ) {
             $lines[] = esc_html( $a['disclosure'] );
+        } else {
+            $lines[] = esc_html( pagebolt_ui_string( 'affiliate_disclosure_note', $language ) );
         }
         $who = array_filter( array( $a['name'], $a['document'] ) );
         if ( $who ) {
@@ -1481,5 +1480,28 @@ if ( ! function_exists( 'pagebolt_advertiser_block' ) ) {
             echo '<p style="margin:0 0 4px">' . $line . '</p>';
         }
         echo '</footer>' . "\n";
+    }
+}
+
+if ( ! function_exists( 'pagebolt_footer_legal_links' ) ) {
+    /**
+     * Output privacy/terms links for use in template footers.
+     *
+     * @param string $language Language code for the labels.
+     */
+    function pagebolt_footer_legal_links( $language = '' ) {
+        $a     = pagebolt_advertiser();
+        $links = array();
+        if ( '' !== $a['privacy_url'] ) {
+            $links[] = '<a href="' . esc_url( $a['privacy_url'] ) . '" rel="nofollow" style="color:inherit;text-decoration:underline">'
+                     . esc_html( pagebolt_ui_string( 'privacy_policy', $language ) ) . '</a>';
+        }
+        if ( '' !== $a['terms_url'] ) {
+            $links[] = '<a href="' . esc_url( $a['terms_url'] ) . '" rel="nofollow" style="color:inherit;text-decoration:underline">'
+                     . esc_html( pagebolt_ui_string( 'terms_of_use', $language ) ) . '</a>';
+        }
+        if ( $links ) {
+            echo implode( ' &middot; ', $links );
+        }
     }
 }

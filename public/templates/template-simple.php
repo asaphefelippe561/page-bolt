@@ -261,10 +261,15 @@ img { max-width: 100%; height: auto; display: block; }
     <?php if ( pagebolt_section_on( $se, 'footer' ) ) : ?>
     <footer class="pb-simple-footer">
         <p>&copy; <?php echo date( 'Y' ); ?> <?php echo esc_html( $brand_name ); ?> | <?php echo esc_html( ( $footer_data['copyright'] ?? '' ) ?: pagebolt_ui_string( 'rights_reserved', $language ) ); ?></p>
+        <p style="font-size:0.75rem;font-weight:400;margin-top:6px"><?php pagebolt_footer_legal_links( $language ); ?></p>
     </footer>
     <?php endif; ?>
 
 </div>
+
+    <?php pagebolt_advertiser_block( $meta ); ?>
+
+    <?php pagebolt_tracking_script( $meta ); ?>
 
     <?php pagebolt_custom_script( $post_id, 'body' ); ?>
 </body>

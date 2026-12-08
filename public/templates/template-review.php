@@ -17,6 +17,9 @@
  * `cons` prints nothing at all rather than a heading with no drawbacks under
  * it — a review with an empty Cons column reads as an ad, which is worse than
  * a review with no Cons column.
+ *
+ * Every section closes on a CTA, and the format rotates (link in a sentence,
+ * accent line, button) so neighbours never repeat — see pagebolt_cta_plan().
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -30,6 +33,9 @@ $product_name   = $meta['product_name'] ?: pagebolt_ui_string( 'product', $langu
 $affiliate_link = $meta['affiliate_link'] ?: '#';
 $brand_name     = $meta['brand_name'] ?: $product_name;
 $brand_logo     = $meta['brand_logo'] ?: '';
+// The wizard's Step 2 "main image". No placeholder: a review with no product
+// shot prints no frame for one.
+$main_image     = $meta['main_image'] ?: '';
 $cta_fallback   = $meta['cta_text'] ?: pagebolt_ui_string( 'buy_now', $language );
 
 // Same colour contract as the other four templates: the background drives the
@@ -131,6 +137,47 @@ $cta_text = $cta_text ?: $cta_fallback;
 $page_title = $headline ?: $product_name;
 
 $has_verdict = ( '' !== $price_guar );
+
+// Guarantee. The window in days is copied off the source page by the brief —
+// the copy call never writes it — so the seal can print it as a fact. No
+// window and no text means the source offered no guarantee, and the section
+// is left out rather than promising one the advertiser never made.
+$guarantee_days = isset( $content['guarantee_days'] ) ? max( 0, (int) $content['guarantee_days'] ) : 0;
+$guarantee_text = isset( $content['guarantee_text'] ) ? trim( (string) $content['guarantee_text'] ) : '';
+if ( '' === $guarantee_text && $guarantee_days ) {
+    $guarantee_text = sprintf( pagebolt_ui_string( 'guarantee_body_days', $language ), $guarantee_days );
+}
+$has_guarantee = ( '' !== $guarantee_text );
+
+// One CTA per section, in a format that changes from one section to the next
+// (see pagebolt_cta_plan). Only the sections that render are listed; the
+// closing CTA block keeps its button, and its neighbours plan around it.
+$cta_plan = pagebolt_cta_plan( array_filter( array(
+    'article'     => ( $headline || $intro ) ? null : false,
+    'methodology' => $methodology ? null : false,
+    'audience'    => $audience ? null : false,
+    'benefits'    => ! empty( $benefits ) ? null : false,
+    'verdict'     => ( ! empty( $pros ) || ! empty( $cons ) ) ? null : false,
+    'comparison'  => $comparison ? null : false,
+    'price'       => $has_verdict ? null : false,
+    'guarantee'   => $has_guarantee ? null : false,
+    'cta'         => 'button',
+    'faq'         => ! empty( $faq ) ? null : false,
+), function ( $slot ) {
+    return false !== $slot;
+} ) );
+
+$cta_args = array(
+    'link'         => $affiliate_link,
+    'language'     => $language,
+    'button_text'  => $cta_text,
+    'button_class' => 'pb-rv-cta',
+);
+$section_cta = function ( $section ) use ( $cta_plan, $cta_args ) {
+    if ( isset( $cta_plan[ $section ] ) ) {
+        pagebolt_cta( $cta_plan[ $section ], $cta_args );
+    }
+};
 ?>
 <!DOCTYPE html>
 <html lang="<?php echo esc_attr( $language ); ?>" dir="<?php echo esc_attr( pagebolt_text_direction( $language ) ); ?>">
@@ -226,6 +273,19 @@ img { max-width: 100%; height: auto; display: block; }
 }
 .pb-rv-body { white-space: pre-line; }
 
+/* --- Main image --------------------------------------------------------- */
+.pb-rv-figure { padding: 28px 0; text-align: center; }
+.pb-rv-figure a { display: block; }
+.pb-rv-figure img {
+    display: block;
+    max-width: 100%;
+    max-height: 460px;
+    width: auto;
+    height: auto;
+    margin: 0 auto;
+    border-radius: 12px;
+}
+
 /* --- Benefits ----------------------------------------------------------- */
 .pb-rv-benefits { list-style: none; display: grid; gap: 10px; }
 .pb-rv-benefits li {
@@ -302,6 +362,32 @@ img { max-width: 100%; height: auto; display: block; }
 }
 .pb-rv-cta:hover { background: var(--color-accent-dark); transform: translateY(-1px); }
 
+/* --- Guarantee ---------------------------------------------------------- */
+.pb-rv-guarantee {
+    display: flex;
+    align-items: center;
+    gap: 26px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    padding: 24px;
+}
+.pb-rv-guarantee .pb-rv-h2 { margin-bottom: 8px; }
+.pb-rv-seal-wrap { flex: 0 0 140px; }
+.pb-seal { display: block; width: 140px; height: 140px; font-family: var(--font-family-main); }
+.pb-seal-outer { fill: var(--color-accent); }
+.pb-seal-ring { stroke: var(--color-on-accent); opacity: 0.55; }
+.pb-seal-inner { fill: var(--color-surface); }
+.pb-seal-ring-text,
+.pb-seal-stars { fill: var(--color-on-accent); }
+.pb-seal-number,
+.pb-seal-unit { fill: var(--color-accent-ink-strong); }
+.pb-seal-check { stroke: var(--color-accent-ink-strong); }
+
+/* --- Section CTAs ------------------------------------------------------- */
+<?php pagebolt_cta_styles(); ?>
+.pb-cta--button .pb-rv-cta { font-size: 1rem; padding: 14px 34px; }
+
 /* --- FAQ ---------------------------------------------------------------- */
 .pb-rv-faq-item {
     border-bottom: 1px solid var(--color-border);
@@ -331,6 +417,8 @@ img { max-width: 100%; height: auto; display: block; }
     body { font-size: 1rem; }
     .pb-rv-section { padding: 22px 0; }
     .pb-rv-cta { display: block; padding: 16px 24px; }
+    .pb-rv-guarantee { flex-direction: column; text-align: center; }
+    .pb-rv-seal-wrap { flex-basis: auto; }
 }
 </style>
 <?php pagebolt_custom_script( $post_id, 'head' ); ?>
@@ -357,6 +445,7 @@ img { max-width: 100%; height: auto; display: block; }
             <?php if ( $intro ) : ?>
                 <p class="pb-rv-intro"><?php echo esc_html( $intro ); ?></p>
             <?php endif; ?>
+            <?php $section_cta( 'article' ); ?>
         </div>
     </article>
     <?php endif; ?>
@@ -366,6 +455,7 @@ img { max-width: 100%; height: auto; display: block; }
         <div class="pb-rv-inner">
             <h2 class="pb-rv-h2"><?php echo esc_html( pagebolt_ui_string( 'review_methodology', $language ) ); ?></h2>
             <div class="pb-rv-body"><?php echo esc_html( $methodology ); ?></div>
+            <?php $section_cta( 'methodology' ); ?>
         </div>
     </section>
     <?php endif; ?>
@@ -375,8 +465,21 @@ img { max-width: 100%; height: auto; display: block; }
         <div class="pb-rv-inner">
             <h2 class="pb-rv-h2"><?php echo esc_html( pagebolt_ui_string( 'review_audience', $language ) ); ?></h2>
             <div class="pb-rv-body"><?php echo esc_html( $audience ); ?></div>
+            <?php $section_cta( 'audience' ); ?>
         </div>
     </section>
+    <?php endif; ?>
+
+    <?php
+    // Above the benefits, so the reader sees the product before the list of
+    // what it does. An image, not a section: it does not take a band.
+    if ( $main_image ) :
+    ?>
+    <figure class="pb-rv-figure">
+        <div class="pb-rv-inner">
+            <a href="<?php echo esc_url( $affiliate_link ); ?>" data-pb-cta><img src="<?php echo esc_url( $main_image ); ?>" alt="<?php echo esc_attr( $product_name ); ?>"></a>
+        </div>
+    </figure>
     <?php endif; ?>
 
     <?php if ( ! empty( $benefits ) ) : ?>
@@ -388,6 +491,7 @@ img { max-width: 100%; height: auto; display: block; }
                     <li><?php echo esc_html( $benefit ); ?></li>
                 <?php endforeach; ?>
             </ul>
+            <?php $section_cta( 'benefits' ); ?>
         </div>
     </section>
     <?php endif; ?>
@@ -418,6 +522,7 @@ img { max-width: 100%; height: auto; display: block; }
                 </div>
                 <?php endif; ?>
             </div>
+            <?php $section_cta( 'verdict' ); ?>
         </div>
     </section>
     <?php endif; ?>
@@ -427,6 +532,7 @@ img { max-width: 100%; height: auto; display: block; }
         <div class="pb-rv-inner">
             <h2 class="pb-rv-h2"><?php echo esc_html( pagebolt_ui_string( 'review_comparison', $language ) ); ?></h2>
             <div class="pb-rv-body"><?php echo esc_html( $comparison ); ?></div>
+            <?php $section_cta( 'comparison' ); ?>
         </div>
     </section>
     <?php endif; ?>
@@ -436,13 +542,29 @@ img { max-width: 100%; height: auto; display: block; }
         <div class="pb-rv-inner">
             <h2 class="pb-rv-h2"><?php echo esc_html( pagebolt_ui_string( 'review_price', $language ) ); ?></h2>
             <div class="pb-rv-pricebox"><?php echo esc_html( $price_guar ); ?></div>
+            <?php $section_cta( 'price' ); ?>
+        </div>
+    </section>
+    <?php endif; ?>
+
+    <?php if ( $has_guarantee ) : ?>
+    <section class="pb-rv-section <?php echo esc_attr( pagebolt_band() ); ?>">
+        <div class="pb-rv-inner">
+            <div class="pb-rv-guarantee">
+                <div class="pb-rv-seal-wrap"><?php pagebolt_guarantee_seal( $guarantee_days, $language ); ?></div>
+                <div>
+                    <h2 class="pb-rv-h2"><?php echo esc_html( pagebolt_ui_string( $guarantee_days ? 'guarantee_heading' : 'guarantee_seal_generic', $language ) ); ?></h2>
+                    <div class="pb-rv-body"><?php echo esc_html( $guarantee_text ); ?></div>
+                    <?php $section_cta( 'guarantee' ); ?>
+                </div>
+            </div>
         </div>
     </section>
     <?php endif; ?>
 
     <div class="pb-rv-cta-block">
         <div class="pb-rv-inner">
-            <a href="<?php echo esc_url( $affiliate_link ); ?>" class="pb-rv-cta"><?php echo esc_html( $cta_text ); ?></a>
+            <a href="<?php echo esc_url( $affiliate_link ); ?>" class="pb-rv-cta" data-pb-cta><?php echo esc_html( $cta_text ); ?></a>
         </div>
     </div>
 
@@ -460,6 +582,7 @@ img { max-width: 100%; height: auto; display: block; }
                     <?php endif; ?>
                 </div>
             <?php endforeach; ?>
+            <?php $section_cta( 'faq' ); ?>
         </div>
     </section>
     <?php endif; ?>
@@ -471,11 +594,15 @@ img { max-width: 100%; height: auto; display: block; }
 
         <footer class="pb-rv-footer">
             &copy; <?php echo esc_html( date( 'Y' ) ); ?> <?php echo esc_html( $brand_name ); ?> &middot; <?php echo esc_html( pagebolt_ui_string( 'rights_reserved', $language ) ); ?>
+            <br><?php pagebolt_footer_legal_links( $language ); ?>
         </footer>
     </div>
 
 </div>
 
+<?php pagebolt_advertiser_block( $meta ); ?>
+
+<?php pagebolt_tracking_script( $meta ); ?>
 <?php pagebolt_custom_script( $post_id, 'body' ); ?>
 </body>
 </html>

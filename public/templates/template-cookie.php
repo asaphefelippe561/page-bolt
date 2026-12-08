@@ -255,6 +255,30 @@ body {
     color: var(--color-muted);
 }
 
+.pb-cookie-close {
+    position: absolute;
+    top: 14px;
+    inset-inline-end: 14px;
+    width: 36px;
+    height: 36px;
+    border: none;
+    background: var(--color-band);
+    border-radius: 50%;
+    font-size: 1.25rem;
+    line-height: 1;
+    color: var(--color-muted);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s ease, color 0.15s ease;
+    z-index: 1;
+}
+.pb-cookie-close:hover {
+    background: var(--color-border);
+    color: var(--color-text);
+}
+
 .pb-cookie-disclosure {
     max-width: 720px;
     margin: 0 auto;
@@ -333,6 +357,9 @@ body {
 
             <div class="pb-cookie-accent"></div>
 
+            <button class="pb-cookie-close" data-pb-decline aria-label="Close">&times;</button>
+
+            <div id="pb-cookie-consent">
             <div class="pb-cookie-body">
                 <?php if ( ! empty( $brand_logo ) ) : ?>
                     <img src="<?php echo esc_url( $brand_logo ); ?>" alt="<?php echo esc_attr( $brand_name ); ?>" style="max-height: 40px; margin: 0 auto 16px; display: block;">
@@ -350,34 +377,38 @@ body {
                 <?php endif; ?>
 
                 <?php
-                // Accept carries the click, so it falls back to the wizard's
-                // CTA text. Decline and manage are optional and hide when
-                // unlabelled.
-                //
-                // Every control here is a link to the offer: the banner is the
-                // page, so a visitor who clicks "Decline" has still chosen to
-                // get past it, and dismissing the modal would leave them on a
-                // presell with nothing on it.
+                // Accept carries the click and falls back to the wizard's CTA
+                // text. Decline and X show a neutral message instead of going
+                // to the offer (Google Ads policy DE-005).
                 $accept_label = $accept_text ?: $cta_text;
                 ?>
                 <?php if ( pagebolt_section_on( $se, 'buttons' ) && ( $accept_label || $decline_text ) ) : ?>
                 <div class="pb-cookie-actions">
                     <?php if ( $accept_label ) : ?>
-                        <a href="<?php echo esc_url( $affiliate_link ); ?>" class="pb-cookie-btn-accept"><?php echo esc_html( $accept_label ); ?></a>
+                        <a href="<?php echo esc_url( $affiliate_link ); ?>" class="pb-cookie-btn-accept" data-pb-cta><?php echo esc_html( $accept_label ); ?></a>
                     <?php endif; ?>
                     <?php if ( $decline_text ) : ?>
-                        <a href="<?php echo esc_url( $affiliate_link ); ?>" class="pb-cookie-btn-decline"><?php echo esc_html( $decline_text ); ?></a>
+                        <button class="pb-cookie-btn-decline" data-pb-decline><?php echo esc_html( $decline_text ); ?></button>
                     <?php endif; ?>
                 </div>
 
                 <?php if ( ! empty( $manage_text ) ) : ?>
-                    <a href="<?php echo esc_url( $affiliate_link ); ?>" class="pb-cookie-manage"><?php echo esc_html( $manage_text ); ?></a>
+                    <button class="pb-cookie-manage" data-pb-decline><?php echo esc_html( $manage_text ); ?></button>
                 <?php endif; ?>
                 <?php endif; ?>
             </div>
 
             <div class="pb-cookie-footer-modal">
                 <p><?php echo esc_html( pagebolt_ui_string( 'privacy_note', $language ) ); ?></p>
+            </div>
+            </div><!-- /#pb-cookie-consent -->
+
+            <div id="pb-cookie-declined" style="display:none">
+                <div class="pb-cookie-body">
+                    <h2 class="pb-cookie-title"><?php echo esc_html( pagebolt_ui_string( 'declined_title', $language ) ); ?></h2>
+                    <p class="pb-cookie-text"><?php echo esc_html( pagebolt_ui_string( 'declined_body', $language ) ); ?></p>
+                    <a href="<?php echo esc_url( $affiliate_link ); ?>" class="pb-cookie-btn-accept" data-pb-cta><?php echo esc_html( pagebolt_ui_string( 'learn_more', $language ) ); ?></a>
+                </div>
             </div>
 
         </div>
@@ -390,10 +421,30 @@ body {
     <?php if ( pagebolt_section_on( $se, 'footer' ) ) : ?>
     <footer class="pb-cookie-page-footer">
         <p>&copy; <?php echo date( 'Y' ); ?> <?php echo esc_html( $brand_name ); ?> | <?php echo esc_html( ( $footer_data['copyright'] ?? '' ) ?: pagebolt_ui_string( 'rights_reserved', $language ) ); ?></p>
+        <p style="font-size:0.75rem;font-weight:400;margin-top:6px"><?php pagebolt_footer_legal_links( $language ); ?></p>
     </footer>
     <?php endif; ?>
 
 </div>
+
+    <?php pagebolt_advertiser_block( $meta ); ?>
+
+    <?php pagebolt_tracking_script( $meta ); ?>
+
+    <script>
+    (function(){
+        var consent  = document.getElementById('pb-cookie-consent');
+        var declined = document.getElementById('pb-cookie-declined');
+        if (!consent || !declined) return;
+        document.querySelectorAll('[data-pb-decline]').forEach(function(el){
+            el.addEventListener('click', function(e){
+                e.preventDefault();
+                consent.style.display  = 'none';
+                declined.style.display = 'block';
+            });
+        });
+    })();
+    </script>
 
     <?php pagebolt_custom_script( $post_id, 'body' ); ?>
 </body>

@@ -44,10 +44,50 @@ $footer_data  = $content['footer'];
 
 $se = isset( $content['sections_enabled'] ) && is_array( $content['sections_enabled'] ) ? $content['sections_enabled'] : array();
 
+// Menu labels are UI furniture: they follow the page's language (the one the
+// import detected), never the WordPress locale. They were hardcoded in
+// Portuguese, so a German page opened on "Sobre … / Ingredientes".
 $nav_links = array();
-if ( pagebolt_section_on( $se, 'solution' ) && $solution['headline'] ) $nav_links[] = array( 'label' => sprintf( 'Sobre %s', $product_name ), 'href' => '#about' );
-if ( pagebolt_section_on( $se, 'ingredients' ) && ! empty( $ingredients['items'] ) ) $nav_links[] = array( 'label' => 'Ingredientes', 'href' => '#ingredients' );
-if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] = array( 'label' => 'FAQ', 'href' => '#faq' );
+if ( pagebolt_section_on( $se, 'solution' ) && $solution['headline'] ) $nav_links[] = array( 'label' => sprintf( pagebolt_ui_string( 'nav_about', $language ), $product_name ), 'href' => '#about' );
+if ( pagebolt_section_on( $se, 'ingredients' ) && ! empty( $ingredients['items'] ) ) $nav_links[] = array( 'label' => pagebolt_ui_string( 'nav_ingredients', $language ), 'href' => '#ingredients' );
+if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] = array( 'label' => pagebolt_ui_string( 'nav_faq', $language ), 'href' => '#faq' );
+
+$has_pricing = pagebolt_section_on( $se, 'pricing' ) && ! empty( $pricing['options'] );
+
+// One CTA per section, rotating between an in-sentence link, an accent line
+// and a button so neighbours never repeat (pagebolt_cta_plan). The hero and
+// the two pricing tables keep the buttons they always had; the rest of the
+// page plans around them. Only sections that render are listed.
+$cta_plan = pagebolt_cta_plan( array_filter( array(
+    'hero'         => pagebolt_section_on( $se, 'hero' ) ? 'button' : false,
+    'problem'      => ( pagebolt_section_on( $se, 'problem' ) && $problem['text'] ) ? null : false,
+    'solution'     => ( pagebolt_section_on( $se, 'solution' ) && $solution['headline'] ) ? null : false,
+    'trust'        => ( pagebolt_section_on( $se, 'trust' ) && $trust['text'] ) ? null : false,
+    'ingredients'  => ( pagebolt_section_on( $se, 'ingredients' ) && ! empty( $ingredients['items'] ) ) ? null : false,
+    'checklist'    => ( pagebolt_section_on( $se, 'checklist' ) && ! empty( $checklist ) ) ? null : false,
+    'bonuses'      => ( pagebolt_section_on( $se, 'bonuses' ) && ! empty( $bonuses['items'] ) ) ? null : false,
+    'testimonials' => ( pagebolt_section_on( $se, 'testimonials' ) && ! empty( $testimonials['items'] ) ) ? null : false,
+    'pricing'      => $has_pricing ? 'button' : false,
+    'guarantee'    => ( pagebolt_section_on( $se, 'guarantee' ) && $guarantee['title'] ) ? null : false,
+    'faq'          => ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) ? null : false,
+    'pricing_end'  => $has_pricing ? 'button' : false,
+    'references'   => ( pagebolt_section_on( $se, 'references' ) && ! empty( $references ) ) ? null : false,
+), function ( $slot ) {
+    return false !== $slot;
+} ) );
+
+$cta_args = array(
+    'link'         => $affiliate_link,
+    'language'     => $language,
+    'button_text'  => $cta_text,
+    'button_class' => 'pagebolt-btn-cta',
+);
+$section_cta = function ( $section ) use ( $cta_plan, $cta_args ) {
+    // Fixed sections print their own buttons; only the planned ones print here.
+    if ( isset( $cta_plan[ $section ] ) && ! in_array( $section, array( 'hero', 'pricing', 'pricing_end' ), true ) ) {
+        pagebolt_cta( $cta_plan[ $section ], $cta_args );
+    }
+};
 ?>
 <!DOCTYPE html>
 <html lang="<?php echo esc_attr($language); ?>" dir="<?php echo esc_attr(pagebolt_text_direction($language)); ?>">
@@ -514,11 +554,18 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
             justify-content: center;
         }
 
+        /* Not a circle any more: a round crop cut the top and sides off
+           whatever landed here, and the slot can receive a product shot as
+           well as a portrait. Natural proportions, capped, soft corners —
+           nothing is cropped, so no object-fit choice can cut it either. */
         .pagebolt-trust img {
-            width: 140px;
-            height: 140px;
-            border-radius: 50%;
-            object-fit: cover;
+            width: auto;
+            height: auto;
+            max-width: 180px;
+            max-height: 220px;
+            border-radius: 12px;
+            object-fit: contain;
+            flex-shrink: 0;
             box-shadow: var(--shadow-md);
         }
 
@@ -761,6 +808,19 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
             gap: 24px;
         }
 
+        /* One or two testimonials used to sit in the left of a three-column
+           grid with the rest of the row empty. Same fix as the bonus and
+           pricing grids above: the count comes from PHP. */
+        .pagebolt-testimonials-grid.is-cols-1 {
+            grid-template-columns: minmax(0, 560px);
+            justify-content: center;
+        }
+
+        .pagebolt-testimonials-grid.is-cols-2 {
+            grid-template-columns: repeat(2, minmax(0, 380px));
+            justify-content: center;
+        }
+
         .pagebolt-testimonial-card {
             background: var(--color-surface);
             border-radius: var(--radius-lg);
@@ -976,6 +1036,13 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
             color: var(--color-muted);
         }
 
+        /* ── Section CTAs ── */
+<?php pagebolt_cta_styles(); ?>
+        .pb-cta { text-align: center; }
+        .pagebolt-trust .pb-cta,
+        .pagebolt-about .pb-cta { text-align: start; }
+        .pb-cta--button .pagebolt-btn-cta { min-width: 0; }
+
         /* ── FAQ ── */
         .pagebolt-faq {
             padding: 64px 24px;
@@ -1164,7 +1231,9 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
                 margin: 0 auto;
             }
 
-            .pagebolt-testimonials-grid {
+            .pagebolt-testimonials-grid,
+            .pagebolt-testimonials-grid.is-cols-1,
+            .pagebolt-testimonials-grid.is-cols-2 {
                 grid-template-columns: 1fr;
                 max-width: 500px;
                 margin: 0 auto;
@@ -1324,6 +1393,7 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
                 <?php if (! empty($references) && ! empty($problem['ref_link_text'])) : ?>
                     <a href="#references"><?php echo esc_html($problem['ref_link_text']); ?></a>
                 <?php endif; ?>
+                <?php $section_cta( 'problem' ); ?>
             </div>
         </section>
     <?php endif; ?>
@@ -1348,6 +1418,7 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
                 <?php if ($solution['extra']) : ?>
                     <p><?php echo esc_html($solution['extra']); ?></p>
                 <?php endif; ?>
+                <?php $section_cta( 'solution' ); ?>
             </div>
         </section>
     <?php endif; ?>
@@ -1355,8 +1426,11 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
     <?php if ( pagebolt_section_on( $se, 'trust' ) && $trust['text']) : ?>
         <!-- Doctor Trust -->
         <section class="pagebolt-trust <?php echo esc_attr( pagebolt_band() ); ?>">
-            <img src="<?php echo esc_url(( $trust['image'] ?? '' ) ?: $placeholder); ?>" alt="Recomendação de especialista">
-            <p><?php echo esc_html($trust['text']); ?></p>
+            <img src="<?php echo esc_url(( $trust['image'] ?? '' ) ?: $placeholder); ?>" alt="<?php echo esc_attr( pagebolt_ui_string( 'expert_alt', $language ) ); ?>">
+            <div>
+                <p><?php echo esc_html($trust['text']); ?></p>
+                <?php $section_cta( 'trust' ); ?>
+            </div>
         </section>
     <?php endif; ?>
 
@@ -1389,6 +1463,7 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
                         </div>
                     <?php endforeach; ?>
                 </div>
+                <?php $section_cta( 'ingredients' ); ?>
             </div>
         </section>
     <?php endif; ?>
@@ -1404,6 +1479,7 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
                     </div>
                 <?php endforeach; ?>
             </div>
+            <?php $section_cta( 'checklist' ); ?>
         </section>
     <?php endif; ?>
 
@@ -1420,7 +1496,7 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
                     <?php foreach ($bonuses['items'] as $i => $bonus) : ?>
                         <div class="pagebolt-bonus-card">
                             <div class="pagebolt-bonus-top">
-                                <div class="pagebolt-bonus-number">Bônus #<?php echo (int) ($i + 1); ?></div>
+                                <div class="pagebolt-bonus-number"><?php echo esc_html( sprintf( pagebolt_ui_string( 'bonus_label', $language ), (int) ( $i + 1 ) ) ); ?></div>
                                 <?php pagebolt_heading( 'h3', $bonus['title'] ?? '' ); ?>
                             </div>
                             <div class="pagebolt-bonus-body">
@@ -1440,6 +1516,7 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
                 <?php if ($bonuses['footer']) : ?>
                     <p class="pagebolt-bonuses-footer"><?php echo wp_kses_post($bonuses['footer']); ?></p>
                 <?php endif; ?>
+                <?php $section_cta( 'bonuses' ); ?>
             </div>
         </section>
     <?php endif; ?>
@@ -1451,7 +1528,7 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
         <?php endif; ?>
         <section class="pagebolt-testimonials <?php echo esc_attr( pagebolt_band() ); ?>">
             <div class="pagebolt-testimonials-inner">
-                <div class="pagebolt-testimonials-grid">
+                <div class="pagebolt-testimonials-grid<?php echo count($testimonials['items']) < 3 ? ' is-cols-' . count($testimonials['items']) : ''; ?>">
                     <?php foreach ($testimonials['items'] as $review) : ?>
                         <div class="pagebolt-testimonial-card">
                             <?php
@@ -1471,6 +1548,7 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
                         </div>
                     <?php endforeach; ?>
                 </div>
+                <?php $section_cta( 'testimonials' ); ?>
             </div>
         </section>
     <?php endif; ?>
@@ -1525,7 +1603,7 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
                             <?php endif; ?>
 
                             <?php $btn_link = ! empty($option['link']) ? $option['link'] : $affiliate_link; ?>
-                            <a href="<?php echo esc_url($btn_link); ?>" class="pagebolt-btn-order"><?php echo esc_html($cta_text); ?></a>
+                            <a href="<?php echo esc_url($btn_link); ?>" class="pagebolt-btn-order" data-pb-cta><?php echo esc_html($cta_text); ?></a>
                         </div>
                     <?php endforeach; ?>
                 </div>
@@ -1541,13 +1619,14 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
         <section class="pagebolt-guarantee <?php echo esc_attr( pagebolt_band() ); ?>">
             <div class="pagebolt-guarantee-inner">
                 <div class="pagebolt-guarantee-badge">
-                    <img src="<?php echo esc_url(( $guarantee['image'] ?? '' ) ?: $placeholder); ?>" alt="Garantia">
+                    <img src="<?php echo esc_url(( $guarantee['image'] ?? '' ) ?: $placeholder); ?>" alt="<?php echo esc_attr( pagebolt_ui_string( 'guarantee_alt', $language ) ); ?>">
                 </div>
                 <div>
                     <?php pagebolt_heading( 'h3', $guarantee['title'] ?? '' ); ?>
                     <?php if ($guarantee['description']) : ?>
                         <p><?php echo esc_html($guarantee['description']); ?></p>
                     <?php endif; ?>
+                    <?php $section_cta( 'guarantee' ); ?>
                 </div>
             </div>
         </section>
@@ -1569,6 +1648,7 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
                         </div>
                     </div>
                 <?php endforeach; ?>
+                <?php $section_cta( 'faq' ); ?>
             </div>
         </section>
     <?php endif; ?>
@@ -1613,7 +1693,7 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
                                 <div class="pagebolt-price-shipping"><?php echo esc_html($option['shipping']); ?></div>
                             <?php endif; ?>
                             <?php $btn_link = ! empty($option['link']) ? $option['link'] : $affiliate_link; ?>
-                            <a href="<?php echo esc_url($btn_link); ?>" class="pagebolt-btn-order"><?php echo esc_html($cta_text); ?></a>
+                            <a href="<?php echo esc_url($btn_link); ?>" class="pagebolt-btn-order" data-pb-cta><?php echo esc_html($cta_text); ?></a>
                         </div>
                     <?php endforeach; ?>
                 </div>
@@ -1637,6 +1717,7 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
                         <?php endforeach; ?>
                     </ol>
                 </details>
+                <?php $section_cta( 'references' ); ?>
             </div>
         </section>
     <?php endif; ?>
@@ -1654,6 +1735,7 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
                 <p class="pagebolt-footer-disclaimer"><?php echo esc_html($footer_data['disclaimer']); ?></p>
             <?php endif; ?>
             <p class="pagebolt-footer-brand">&copy; <?php echo date('Y'); ?> <?php echo esc_html($brand_name); ?> | <?php echo esc_html(($footer_data['copyright'] ?? '') ?: pagebolt_ui_string('rights_reserved', $language)); ?></p>
+            <p style="font-size:0.75rem;margin-top:6px;opacity:.85"><?php pagebolt_footer_legal_links( $language ); ?></p>
         </div>
     </footer>
     <?php endif; ?>
@@ -1709,6 +1791,8 @@ if ( pagebolt_section_on( $se, 'faq' ) && ! empty( $faq_items ) ) $nav_links[] =
             });
         })();
     </script>
+    <?php pagebolt_advertiser_block( $meta ); ?>
+    <?php pagebolt_tracking_script( $meta ); ?>
     <?php pagebolt_custom_script( $post_id, 'body' ); ?>
 </body>
 

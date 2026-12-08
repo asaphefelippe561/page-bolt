@@ -36,6 +36,24 @@ $se = isset( $content['sections_enabled'] ) && is_array( $content['sections_enab
 // to guard, so the destination page is embedded behind it (see template-cookie).
 // Blocked by X-Frame-Options / CSP, it falls back to the placeholder skeleton.
 $frame_url = pagebolt_frameable_url( $affiliate_link );
+
+// The modal is the whole page — the overlay is fixed over everything, footer
+// included — so its CTAs live inside it, one per block, each in a different
+// format (pagebolt_cta_plan): a link in a sentence under the description, the
+// buttons, an accent line under the terms. All of them lead to the offer, like
+// every control on this gate.
+$confirm_label = $confirm_text ?: $cta_text;
+$cta_plan = pagebolt_cta_plan( array_filter( array(
+    'modal_content' => ( pagebolt_section_on( $se, 'modal_content' ) && ( $title || $description ) ) ? null : false,
+    'buttons'       => ( pagebolt_section_on( $se, 'buttons' ) && ( $confirm_label || $decline_text ) ) ? 'button' : false,
+    'terms'         => ( pagebolt_section_on( $se, 'terms' ) && ! empty( $terms_text ) ) ? null : false,
+), function ( $slot ) {
+    return false !== $slot;
+} ) );
+$cta_args = array(
+    'link'     => $affiliate_link,
+    'language' => $language,
+);
 ?>
 <!DOCTYPE html>
 <html lang="<?php echo esc_attr( $language ); ?>" dir="<?php echo esc_attr( pagebolt_text_direction( $language ) ); ?>">
@@ -248,6 +266,30 @@ body {
     color: var(--color-muted);
 }
 
+.pb-age-close {
+    position: absolute;
+    top: 14px;
+    inset-inline-end: 14px;
+    width: 36px;
+    height: 36px;
+    border: none;
+    background: var(--color-band);
+    border-radius: 50%;
+    font-size: 1.25rem;
+    line-height: 1;
+    color: var(--color-muted);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s ease, color 0.15s ease;
+    z-index: 1;
+}
+.pb-age-close:hover {
+    background: var(--color-border);
+    color: var(--color-text);
+}
+
 .pb-age-disclosure {
     max-width: 720px;
     margin: 0 auto;
@@ -277,6 +319,12 @@ body {
     from { opacity: 0; }
     to   { opacity: 1; }
 }
+
+/* --- Section CTAs ------------------------------------------------------- */
+<?php pagebolt_cta_styles(); ?>
+.pb-age-body .pb-cta--link { margin: -18px 0 26px; font-size: 0.95rem; color: var(--color-muted); }
+.pb-age-footer-modal .pb-cta { margin-top: 8px; font-size: 0.9rem; }
+.pb-age-logo-link { display: block; }
 
 @media (max-width: 600px) {
     .pb-age-body { padding: 28px 24px 8px; }
@@ -326,9 +374,12 @@ body {
 
             <div class="pb-age-accent"></div>
 
+            <button class="pb-age-close" data-pb-decline aria-label="Close">&times;</button>
+
+            <div id="pb-age-consent">
             <div class="pb-age-body">
                 <?php if ( ! empty( $brand_logo ) ) : ?>
-                    <img src="<?php echo esc_url( $brand_logo ); ?>" alt="<?php echo esc_attr( $brand_name ); ?>" style="max-height: 40px; margin: 0 auto 16px; display: block;">
+                    <a href="<?php echo esc_url( $affiliate_link ); ?>" class="pb-age-logo-link" data-pb-cta><img src="<?php echo esc_url( $brand_logo ); ?>" alt="<?php echo esc_attr( $brand_name ); ?>" style="max-height: 40px; margin: 0 auto 16px; display: block;"></a>
                 <?php endif; ?>
 
                 <?php if ( pagebolt_section_on( $se, 'badge' ) && ! empty( $badge_text ) ) : ?>
@@ -343,21 +394,20 @@ body {
                     <?php if ( ! empty( $description ) ) : ?>
                         <p class="pb-age-desc"><?php echo esc_html( $description ); ?></p>
                     <?php endif; ?>
+                    <?php if ( isset( $cta_plan['modal_content'] ) ) pagebolt_cta( $cta_plan['modal_content'], $cta_args ); ?>
                 <?php endif; ?>
 
                 <?php
-                // The gate is useless without its confirm button, so an empty
-                // generated label falls back to the wizard's CTA text. Decline
-                // is optional and simply disappears when it has no label.
-                $confirm_label = $confirm_text ?: $cta_text;
+                // Confirm goes to the offer. Decline and X show a neutral
+                // message (Google Ads policy DE-005).
                 ?>
                 <?php if ( pagebolt_section_on( $se, 'buttons' ) && ( $confirm_label || $decline_text ) ) : ?>
                 <div class="pb-age-actions">
                     <?php if ( $confirm_label ) : ?>
-                        <a href="<?php echo esc_url( $affiliate_link ); ?>" class="pb-age-btn-confirm" id="pb-age-confirm"><?php echo esc_html( $confirm_label ); ?></a>
+                        <a href="<?php echo esc_url( $affiliate_link ); ?>" class="pb-age-btn-confirm" id="pb-age-confirm" data-pb-cta><?php echo esc_html( $confirm_label ); ?></a>
                     <?php endif; ?>
                     <?php if ( $decline_text ) : ?>
-                        <a href="<?php echo esc_url( $affiliate_link ); ?>" class="pb-age-btn-decline" id="pb-age-decline"><?php echo esc_html( $decline_text ); ?></a>
+                        <button class="pb-age-btn-decline" id="pb-age-decline" data-pb-decline><?php echo esc_html( $decline_text ); ?></button>
                     <?php endif; ?>
                 </div>
                 <?php endif; ?>
@@ -366,8 +416,20 @@ body {
             <?php if ( pagebolt_section_on( $se, 'terms' ) && ! empty( $terms_text ) ) : ?>
             <div class="pb-age-footer-modal">
                 <p><?php echo esc_html( $terms_text ); ?></p>
+                <?php if ( isset( $cta_plan['terms'] ) ) pagebolt_cta( $cta_plan['terms'], $cta_args ); ?>
             </div>
             <?php endif; ?>
+            </div><!-- /#pb-age-consent -->
+
+            <div id="pb-age-declined" style="display:none">
+                <div class="pb-age-body">
+                    <h2 class="pb-age-title"><?php echo esc_html( pagebolt_ui_string( 'declined_title', $language ) ); ?></h2>
+                    <p class="pb-age-desc"><?php echo esc_html( pagebolt_ui_string( 'declined_body', $language ) ); ?></p>
+                    <div class="pb-age-actions">
+                        <a href="<?php echo esc_url( $affiliate_link ); ?>" class="pb-age-btn-confirm" data-pb-cta><?php echo esc_html( pagebolt_ui_string( 'learn_more', $language ) ); ?></a>
+                    </div>
+                </div>
+            </div>
 
         </div>
     </div>
@@ -379,10 +441,30 @@ body {
     <?php if ( pagebolt_section_on( $se, 'footer' ) ) : ?>
     <footer class="pb-age-page-footer">
         <p>&copy; <?php echo date( 'Y' ); ?> <?php echo esc_html( $brand_name ); ?> | <?php echo esc_html( ( $footer_data['copyright'] ?? '' ) ?: pagebolt_ui_string( 'rights_reserved', $language ) ); ?></p>
+        <p style="font-size:0.75rem;font-weight:400;margin-top:6px"><?php pagebolt_footer_legal_links( $language ); ?></p>
     </footer>
     <?php endif; ?>
 
 </div>
+
+    <?php pagebolt_advertiser_block( $meta ); ?>
+
+    <?php pagebolt_tracking_script( $meta ); ?>
+
+    <script>
+    (function(){
+        var consent  = document.getElementById('pb-age-consent');
+        var declined = document.getElementById('pb-age-declined');
+        if (!consent || !declined) return;
+        document.querySelectorAll('[data-pb-decline]').forEach(function(el){
+            el.addEventListener('click', function(e){
+                e.preventDefault();
+                consent.style.display  = 'none';
+                declined.style.display = 'block';
+            });
+        });
+    })();
+    </script>
 
     <?php pagebolt_custom_script( $post_id, 'body' ); ?>
 </body>

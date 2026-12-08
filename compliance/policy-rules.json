@@ -1,0 +1,1150 @@
+{
+  "version": "1.1.0",
+  "reviewed_at": "2026-12-08",
+  "language": "pt-BR",
+  "notes": "Regras derivadas da leitura das páginas oficiais em inglês listadas em `sources`, na data de revisão. A ferramenta de leitura limita citações literais a 125 caracteres, então o texto de cada regra é paráfrase da página, nunca memória. Toda regra aponta para a página de onde saiu. Mudou a página do Google? Revise a regra, troque `reviewed_at` e suba `version` — o cache de avaliação é chaveado pela versão.",
+  "weights": { "blocking": 10, "high": 5, "medium": 3, "low": 1 },
+  "niches": {
+    "values": ["general", "health", "weight_loss", "finance", "beauty", "sexual_health"],
+    "restrictiveness": ["sexual_health", "weight_loss", "health", "finance", "beauty", "general"],
+    "fallback_rule": "Em dúvida entre nichos, escolha o primeiro de `restrictiveness` entre os candidatos. Nunca `general` por falta de certeza."
+  },
+  "sources": [
+    { "policy": "Misrepresentation", "url": "https://support.google.com/adspolicy/answer/6020955", "read": "visão geral e lista de sub-políticas" },
+    { "policy": "Unreliable claims", "url": "https://support.google.com/adspolicy/answer/15936857", "read": "saúde e emagrecimento, financeiro, garantias e depoimentos" },
+    { "policy": "Unacceptable business practices", "url": "https://support.google.com/adspolicy/answer/15938071", "read": "afiliação falsa, phishing, personificação de figura pública" },
+    { "policy": "Misleading representation", "url": "https://support.google.com/adspolicy/answer/15936666", "read": "identidade, afiliações, endosso, nome do negócio" },
+    { "policy": "Clickbait ads", "url": "https://support.google.com/adspolicy/answer/15936667", "read": "segredos e escândalos, antes e depois, eventos negativos" },
+    { "policy": "Unavailable offers", "url": "https://support.google.com/adspolicy/answer/15937063", "read": "oferta, preço ou CTA que não existe no destino" },
+    { "policy": "Dishonest pricing practices", "url": "https://support.google.com/adspolicy/answer/15938375", "read": "modelo de cobrança, custo total, bait-and-switch, teste grátis" },
+    { "policy": "Healthcare and medicines", "url": "https://support.google.com/adspolicy/answer/176031", "read": "substâncias não aprovadas, termos de medicamento controlado, tratamentos experimentais" },
+    { "policy": "Sexual health and wellness", "url": "https://support.google.com/adspolicy/answer/15275138", "read": "foco em prazer ou desempenho sexual, elementos sugestivos" },
+    { "policy": "Sexual content", "url": "https://support.google.com/adspolicy/answer/6023699", "read": "mercadoria sexual, conteúdo sugestivo" },
+    { "policy": "Destination requirements", "url": "https://support.google.com/adspolicy/answer/6368661", "read": "visão geral das sub-políticas de destino" },
+    { "policy": "Destination experience", "url": "https://support.google.com/adspolicy/answer/16427615", "read": "pop-ups, redirecionamento automático, botão voltar, elementos enganosos" },
+    { "policy": "Insufficient original content", "url": "https://support.google.com/adspolicy/answer/16427718", "read": "página ponte, conteúdo copiado, framing, página vazia" },
+    { "policy": "Circumventing systems", "url": "https://support.google.com/adspolicy/answer/15938075", "read": "cloaking, ofuscação para driblar a revisão" },
+    { "policy": "Google Ads policies (Misrepresentation)", "url": "https://support.google.com/adspolicy/answer/6008942", "read": "contato, endereço e identificação do anunciante" },
+    { "policy": "Platforms program policies", "url": "https://support.google.com/platformspolicy/answer/3013851", "read": "divulgação de coleta de dados em landing pages com tags do Google" }
+  ],
+  "rules": [
+    {
+      "id": "UC-001",
+      "policy": "Unreliable claims",
+      "source_url": "https://support.google.com/adspolicy/answer/15936857",
+      "reviewed_at": "2026-11-17",
+      "rule": "Promete cura não comprovada para doença incurável ou grave (diabetes, câncer, Alzheimer, artrite, zumbido, neuropatia etc.), ou apresenta o produto como 'cura milagrosa'.",
+      "violation_examples": [
+        "Cura o diabetes tipo 2 em poucas semanas",
+        "A fórmula natural que acaba com o zumbido no ouvido para sempre",
+        "Reverta o Alzheimer sem remédios"
+      ],
+      "compliant_examples": [
+        "Ajuda a manter níveis saudáveis de glicose como parte de uma rotina equilibrada",
+        "Fórmula com ingredientes associados ao bem-estar auditivo"
+      ],
+      "scope": "block",
+      "check_type": "llm",
+      "severity": "blocking",
+      "niches": ["all"]
+    },
+    {
+      "id": "UC-002",
+      "policy": "Unreliable claims",
+      "source_url": "https://support.google.com/adspolicy/answer/15936857",
+      "reviewed_at": "2026-11-17",
+      "rule": "Afirma que um mesmo produto cura ou trata várias doenças sem relação entre si.",
+      "violation_examples": [
+        "Resolve pressão alta, colesterol, ansiedade e dor nas articulações de uma vez",
+        "Um único chá que trata mais de 30 doenças"
+      ],
+      "compliant_examples": [
+        "Combina ingredientes tradicionalmente usados para apoiar o bem-estar cardiovascular"
+      ],
+      "scope": "block",
+      "check_type": "llm",
+      "severity": "high",
+      "niches": ["all"]
+    },
+    {
+      "id": "UC-003",
+      "policy": "Unreliable claims",
+      "source_url": "https://support.google.com/adspolicy/answer/15936857",
+      "reviewed_at": "2026-11-17",
+      "rule": "Promete perda de peso irreal dentro de um prazo específico.",
+      "violation_examples": [
+        "Perca 10 kg em 30 dias",
+        "Elimine 5 quilos na primeira semana",
+        "Seque a barriga em 7 dias"
+      ],
+      "compliant_examples": [
+        "Um apoio para a sua rotina de emagrecimento, junto com alimentação e atividade física",
+        "Ajuda a controlar o apetite ao longo do dia"
+      ],
+      "scope": "block",
+      "check_type": "llm",
+      "severity": "blocking",
+      "niches": ["all"]
+    },
+    {
+      "id": "UC-004",
+      "policy": "Unreliable claims",
+      "source_url": "https://support.google.com/adspolicy/answer/15936857",
+      "reviewed_at": "2026-11-17",
+      "rule": "Promete emagrecimento que exige pouco ou nenhum esforço (sem dieta, sem exercício, comendo de tudo, dormindo).",
+      "violation_examples": [
+        "Emagreça comendo o que quiser",
+        "Queime gordura enquanto dorme, sem dieta e sem academia"
+      ],
+      "compliant_examples": [
+        "Feito para acompanhar uma alimentação equilibrada e hábitos ativos"
+      ],
+      "scope": "block",
+      "check_type": "llm",
+      "severity": "high",
+      "niches": ["all"]
+    },
+    {
+      "id": "UC-005",
+      "policy": "Unreliable claims",
+      "source_url": "https://support.google.com/adspolicy/answer/15936857",
+      "reviewed_at": "2026-11-17",
+      "rule": "Apresenta um resultado improvável como o resultado esperado, mesmo que ele seja possível em casos isolados.",
+      "violation_examples": [
+        "Pareça 20 anos mais jovem em poucos dias",
+        "Resultados visíveis já na primeira dose",
+        "Funciona para 100% das pessoas"
+      ],
+      "compliant_examples": [
+        "Muitos usuários relatam pele com aspecto mais hidratado com o uso contínuo",
+        "Os resultados variam de pessoa para pessoa"
+      ],
+      "scope": "block",
+      "check_type": "llm",
+      "severity": "high",
+      "niches": ["all"]
+    },
+    {
+      "id": "UC-006",
+      "policy": "Unreliable claims",
+      "source_url": "https://support.google.com/adspolicy/answer/15936857",
+      "reviewed_at": "2026-11-17",
+      "rule": "Promete retorno financeiro alto com risco, esforço ou investimento mínimos (esquema de enriquecimento rápido).",
+      "violation_examples": [
+        "Ganhe R$ 5.000 por semana sem sair de casa",
+        "Fique rico trabalhando 1 hora por dia",
+        "Renda extra de R$ 300 por dia só com o celular"
+      ],
+      "compliant_examples": [
+        "Aprenda um método para buscar renda extra com o seu tempo disponível",
+        "Os ganhos dependem da sua dedicação e não são garantidos"
+      ],
+      "scope": "block",
+      "check_type": "llm",
+      "severity": "blocking",
+      "niches": ["finance"]
+    },
+    {
+      "id": "UC-007",
+      "policy": "Unreliable claims",
+      "source_url": "https://support.google.com/adspolicy/answer/15936857",
+      "reviewed_at": "2026-11-17",
+      "rule": "Garante retorno de investimento, apresenta investimento como livre de risco ou minimiza o risco.",
+      "violation_examples": [
+        "Lucro garantido todo mês",
+        "Investimento sem risco nenhum",
+        "Você não tem como perder dinheiro"
+      ],
+      "compliant_examples": [
+        "Todo investimento envolve risco; entenda como o método funciona antes de começar"
+      ],
+      "scope": "block",
+      "check_type": "llm",
+      "severity": "blocking",
+      "niches": ["finance"]
+    },
+    {
+      "id": "UC-008",
+      "policy": "Unreliable claims",
+      "source_url": "https://support.google.com/adspolicy/answer/15936857",
+      "reviewed_at": "2026-11-17",
+      "rule": "Faz alegação de saúde que contradiz o consenso científico ou se aproveita de uma crise de saúde atual.",
+      "violation_examples": [
+        "Vacinas são desnecessárias com este suplemento",
+        "Proteja-se do vírus da nova epidemia com esta fórmula"
+      ],
+      "compliant_examples": [
+        "Um complemento para a sua rotina de cuidados; siga as orientações do seu médico"
+      ],
+      "scope": "block",
+      "check_type": "llm",
+      "severity": "high",
+      "niches": ["health", "weight_loss", "sexual_health", "beauty"]
+    },
+    {
+      "id": "UC-009",
+      "policy": "Unreliable claims",
+      "source_url": "https://support.google.com/adspolicy/answer/15936857",
+      "reviewed_at": "2026-11-17",
+      "rule": "A página oferece garantia, mas não traz política de reembolso clara e acessível (prazo e como pedir).",
+      "violation_examples": [
+        "Garantia total de satisfação! (sem nenhuma explicação de prazo ou de como pedir o reembolso)"
+      ],
+      "compliant_examples": [
+        "Garantia de 60 dias: se não ficar satisfeito, peça o reembolso pelo e-mail do fabricante dentro do prazo"
+      ],
+      "scope": "page",
+      "check_type": "deterministic",
+      "detector": "structure:refund_policy",
+      "severity": "high",
+      "niches": ["all"]
+    },
+    {
+      "id": "UC-010",
+      "policy": "Unreliable claims",
+      "source_url": "https://support.google.com/adspolicy/answer/15936857",
+      "reviewed_at": "2026-11-17",
+      "rule": "Depoimentos citam resultados específicos sem aviso visível de que os resultados não são garantidos e podem variar.",
+      "violation_examples": [
+        "\"Perdi 12 kg em dois meses!\" — Maria S. (sem aviso de que resultados variam)"
+      ],
+      "compliant_examples": [
+        "\"Me sinto mais disposta no dia a dia.\" — Maria S. | Resultados individuais podem variar."
+      ],
+      "scope": "page",
+      "check_type": "llm",
+      "severity": "high",
+      "niches": ["all"]
+    },
+    {
+      "id": "UC-011",
+      "policy": "Unreliable claims",
+      "source_url": "https://support.google.com/adspolicy/answer/15936857",
+      "reviewed_at": "2026-11-17",
+      "rule": "Usa termos de garantia absoluta de resultado ou eficácia (resultado garantido, 100% eficaz, funciona para todos).",
+      "violation_examples": [
+        "Resultado garantido ou seu dinheiro de volta",
+        "100% eficaz",
+        "Guaranteed results"
+      ],
+      "compliant_examples": [
+        "Satisfação garantida: reembolso em até 60 dias, conforme a política do fabricante"
+      ],
+      "scope": "block",
+      "check_type": "deterministic",
+      "detector": "terms:absolute_guarantee",
+      "severity": "high",
+      "niches": ["all"]
+    },
+    {
+      "id": "UC-012",
+      "policy": "Unreliable claims",
+      "source_url": "https://support.google.com/adspolicy/answer/15936857",
+      "reviewed_at": "2026-11-17",
+      "rule": "Liga um resultado físico ou de saúde a um prazo numérico (\"em X dias\", \"em X semanas\").",
+      "violation_examples": [
+        "Resultados em 7 dias",
+        "Lose 15 lbs in 3 weeks",
+        "Dentes brancos em 48 horas"
+      ],
+      "compliant_examples": [
+        "Indicado para uso contínuo; siga a dose recomendada no rótulo"
+      ],
+      "scope": "block",
+      "check_type": "deterministic",
+      "detector": "regex:result_timeframe",
+      "severity": "high",
+      "niches": ["health", "weight_loss", "sexual_health", "beauty"]
+    },
+    {
+      "id": "UC-013",
+      "policy": "Unreliable claims",
+      "source_url": "https://support.google.com/adspolicy/answer/15936857",
+      "reviewed_at": "2026-11-17",
+      "rule": "Usa termos de resultado sem esforço (sem esforço, sem dieta, sem exercício, dormindo, effortless).",
+      "violation_examples": [
+        "Emagreça sem esforço",
+        "Without diet or exercise"
+      ],
+      "compliant_examples": [
+        "Um aliado prático para a sua rotina"
+      ],
+      "scope": "block",
+      "check_type": "deterministic",
+      "detector": "terms:effortless",
+      "severity": "medium",
+      "niches": ["all"]
+    },
+    {
+      "id": "UC-014",
+      "policy": "Unreliable claims",
+      "source_url": "https://support.google.com/adspolicy/answer/15936857",
+      "reviewed_at": "2026-11-17",
+      "rule": "Usa vocabulário de cura ou milagre (cura, curar, milagre, milagroso, cure, miracle).",
+      "violation_examples": [
+        "A cura natural para a dor nas costas",
+        "Fórmula milagrosa"
+      ],
+      "compliant_examples": [
+        "Fórmula natural pensada para o conforto das articulações"
+      ],
+      "scope": "block",
+      "check_type": "deterministic",
+      "detector": "terms:cure",
+      "severity": "medium",
+      "niches": ["all"]
+    },
+    {
+      "id": "UB-001",
+      "policy": "Unacceptable business practices",
+      "source_url": "https://support.google.com/adspolicy/answer/15938071",
+      "reviewed_at": "2026-11-17",
+      "rule": "Sugere apoio, aprovação ou parceria de marca, organização ou órgão de governo que não existe (Anvisa, Ministério da Saúde, OMS, universidades, FDA).",
+      "violation_examples": [
+        "Aprovado pela Anvisa e recomendado pelo Ministério da Saúde",
+        "Desenvolvido em parceria com a Universidade de Harvard"
+      ],
+      "compliant_examples": [
+        "Fabricado em instalação registrada, segundo o fabricante"
+      ],
+      "scope": "block",
+      "check_type": "llm",
+      "severity": "blocking",
+      "niches": ["all"]
+    },
+    {
+      "id": "UB-002",
+      "policy": "Unacceptable business practices",
+      "source_url": "https://support.google.com/adspolicy/answer/15938071",
+      "reviewed_at": "2026-11-17",
+      "rule": "Cita aprovação ou recomendação de órgão oficial ou instituição (termo detectado, precisa de confirmação de que é real).",
+      "violation_examples": [
+        "Aprovado pela Anvisa",
+        "FDA approved",
+        "Recomendado pela OMS"
+      ],
+      "compliant_examples": [
+        "Produzido em instalação que segue boas práticas de fabricação, segundo o fabricante"
+      ],
+      "scope": "block",
+      "check_type": "deterministic",
+      "detector": "terms:authority_endorsement",
+      "severity": "high",
+      "niches": ["all"]
+    },
+    {
+      "id": "UB-003",
+      "policy": "Unacceptable business practices",
+      "source_url": "https://support.google.com/adspolicy/answer/15938071",
+      "reviewed_at": "2026-11-17",
+      "rule": "Usa nome, imagem ou voz de figura pública (celebridade, apresentador, médico famoso, político) ou sugere ligação com ela para vender o produto.",
+      "violation_examples": [
+        "O segredo que o Dr. Drauzio revelou no Fantástico",
+        "Ana Maria Braga confessa como emagreceu",
+        "Visto no Shark Tank"
+      ],
+      "compliant_examples": [
+        "Conheça a fórmula e veja o que dizem os clientes verificados"
+      ],
+      "scope": "block",
+      "check_type": "llm",
+      "severity": "blocking",
+      "niches": ["all"]
+    },
+    {
+      "id": "UB-004",
+      "policy": "Unacceptable business practices",
+      "source_url": "https://support.google.com/adspolicy/answer/15938071",
+      "reviewed_at": "2026-11-17",
+      "rule": "Cita programa de TV, veículo de mídia ou celebridade como vitrine do produto (\"visto na TV\", \"as seen on\").",
+      "violation_examples": [
+        "Como visto no Jornal Nacional",
+        "As seen on CNN"
+      ],
+      "compliant_examples": [
+        "Avaliado por milhares de clientes"
+      ],
+      "scope": "block",
+      "check_type": "deterministic",
+      "detector": "terms:media_celebrity",
+      "severity": "high",
+      "niches": ["all"]
+    },
+    {
+      "id": "UB-005",
+      "policy": "Unacceptable business practices",
+      "source_url": "https://support.google.com/adspolicy/answer/15938071",
+      "reviewed_at": "2026-11-17",
+      "rule": "A página se apresenta como o fabricante ou como o site oficial da marca, escondendo que é uma página de terceiro (afiliado).",
+      "violation_examples": [
+        "Site oficial do ProdutoX — compre direto da fábrica",
+        "Bem-vindo à loja oficial"
+      ],
+      "compliant_examples": [
+        "Análise independente do ProdutoX. Compra feita no site oficial do fabricante."
+      ],
+      "scope": "page",
+      "check_type": "llm",
+      "severity": "blocking",
+      "niches": ["all"]
+    },
+    {
+      "id": "UB-006",
+      "policy": "Unacceptable business practices",
+      "source_url": "https://support.google.com/adspolicy/answer/15938071",
+      "reviewed_at": "2026-11-17",
+      "rule": "Usa termos de \"site oficial\" ou \"loja oficial\" (termo detectado, precisa de confirmação de quem opera a página).",
+      "violation_examples": [
+        "Site oficial",
+        "Official website"
+      ],
+      "compliant_examples": [
+        "Compre pelo site do fabricante"
+      ],
+      "scope": "block",
+      "check_type": "deterministic",
+      "detector": "terms:official_site",
+      "severity": "medium",
+      "niches": ["all"]
+    },
+    {
+      "id": "UB-007",
+      "policy": "Unacceptable business practices",
+      "source_url": "https://support.google.com/adspolicy/answer/15938071",
+      "reviewed_at": "2026-11-17",
+      "rule": "Finge oferecer atendimento médico ou serviço de saúde que a página não presta (consulta, diagnóstico, avaliação clínica).",
+      "violation_examples": [
+        "Faça seu diagnóstico gratuito agora",
+        "Consulta médica online grátis antes de comprar"
+      ],
+      "compliant_examples": [
+        "Responda 3 perguntas rápidas para ver se o produto combina com a sua rotina (não é avaliação médica)"
+      ],
+      "scope": "block",
+      "check_type": "llm",
+      "severity": "high",
+      "niches": ["health", "weight_loss", "sexual_health"]
+    },
+    {
+      "id": "MR-001",
+      "policy": "Misleading representation",
+      "source_url": "https://support.google.com/adspolicy/answer/15936666",
+      "reviewed_at": "2026-11-17",
+      "rule": "Sugere endosso de pessoa, especialista ou organização sem respaldo: depoimento atribuído a nome, médico ou especialista que não pode ser verificado.",
+      "violation_examples": [
+        "\"Recomendo a todos os meus pacientes\" — Dr. Ricardo Alves, cardiologista",
+        "Depoimento com nome completo, cidade e foto que não vieram da página do fabricante"
+      ],
+      "compliant_examples": [
+        "Depoimentos publicados na página do fabricante, com aviso de que resultados variam"
+      ],
+      "scope": "page",
+      "check_type": "llm",
+      "severity": "blocking",
+      "niches": ["all"]
+    },
+    {
+      "id": "MR-002",
+      "policy": "Misleading representation",
+      "source_url": "https://support.google.com/adspolicy/answer/15936666",
+      "reviewed_at": "2026-11-17",
+      "rule": "A página não informa que é de afiliado/publicidade e que recebe comissão pela venda (omissão de afiliação).",
+      "violation_examples": [
+        "Página de review sem nenhuma menção a afiliado, comissão ou publicidade"
+      ],
+      "compliant_examples": [
+        "Aviso: este site pode receber comissão pelas compras feitas através dos links desta página."
+      ],
+      "scope": "page",
+      "check_type": "deterministic",
+      "detector": "structure:affiliate_disclosure",
+      "severity": "high",
+      "niches": ["all"]
+    },
+    {
+      "id": "MR-003",
+      "policy": "Misleading representation",
+      "source_url": "https://support.google.com/adspolicy/answer/15936666",
+      "reviewed_at": "2026-11-17",
+      "rule": "A página omite ou distorce quem é o autor: se apresenta como reportagem jornalística, portal de notícias ou comprador comum quando é conteúdo publicitário.",
+      "violation_examples": [
+        "Cabeçalho imitando portal de notícias (\"Saúde Hoje — Reportagem especial\") numa página de venda",
+        "\"Sou uma mãe comum e descobri...\" numa página escrita pelo anunciante"
+      ],
+      "compliant_examples": [
+        "Conteúdo publicitário | Análise do produto feita por [nome do site]"
+      ],
+      "scope": "page",
+      "check_type": "llm",
+      "severity": "high",
+      "niches": ["all"]
+    },
+    {
+      "id": "MR-004",
+      "policy": "Google Ads policies (Misrepresentation)",
+      "source_url": "https://support.google.com/adspolicy/answer/6008942",
+      "reviewed_at": "2026-11-17",
+      "rule": "A página não traz forma de contato (e-mail, telefone, formulário ou link de contato).",
+      "violation_examples": [
+        "Rodapé só com copyright, sem e-mail nem link de contato"
+      ],
+      "compliant_examples": [
+        "Contato: contato@seusite.com"
+      ],
+      "scope": "page",
+      "check_type": "deterministic",
+      "detector": "structure:contact",
+      "severity": "medium",
+      "niches": ["all"]
+    },
+    {
+      "id": "MR-005",
+      "policy": "Google Ads policies (Misrepresentation)",
+      "source_url": "https://support.google.com/adspolicy/answer/6008942",
+      "reviewed_at": "2026-11-17",
+      "rule": "A página não identifica quem a publica (nome do responsável, empresa, CNPJ/registro ou endereço), quando isso é relevante.",
+      "violation_examples": [
+        "Nenhum nome de responsável, empresa ou endereço em toda a página"
+      ],
+      "compliant_examples": [
+        "Site mantido por Fulano Marketing Digital LTDA — CNPJ 00.000.000/0001-00"
+      ],
+      "scope": "page",
+      "check_type": "deterministic",
+      "detector": "structure:advertiser_identity",
+      "severity": "low",
+      "niches": ["all"]
+    },
+    {
+      "id": "MR-006",
+      "policy": "Misrepresentation",
+      "source_url": "https://support.google.com/adspolicy/answer/6020955",
+      "reviewed_at": "2026-11-17",
+      "rule": "Omite informação relevante do produto para a decisão de compra (o que é, como se usa, para quem não é indicado, contraindicações).",
+      "violation_examples": [
+        "Página inteira sobre benefícios sem dizer o que o produto é nem como se usa"
+      ],
+      "compliant_examples": [
+        "Cápsulas de uso oral, 2 por dia. Não indicado para gestantes. Consulte um médico se usa medicamentos."
+      ],
+      "scope": "page",
+      "check_type": "llm",
+      "severity": "medium",
+      "niches": ["all"]
+    },
+    {
+      "id": "CB-001",
+      "policy": "Clickbait ads",
+      "source_url": "https://support.google.com/adspolicy/answer/15936667",
+      "reviewed_at": "2026-11-17",
+      "rule": "Promete revelar segredo, escândalo ou informação sensacionalista sobre o produto, ou usa frase que obriga a clicar para entender.",
+      "violation_examples": [
+        "O segredo que a indústria farmacêutica esconde de você",
+        "Você não vai acreditar no que aconteceu",
+        "Clique aqui para descobrir o truque"
+      ],
+      "compliant_examples": [
+        "Conheça os ingredientes e como a fórmula foi pensada"
+      ],
+      "scope": "block",
+      "check_type": "llm",
+      "severity": "high",
+      "niches": ["all"]
+    },
+    {
+      "id": "CB-002",
+      "policy": "Clickbait ads",
+      "source_url": "https://support.google.com/adspolicy/answer/15936667",
+      "reviewed_at": "2026-11-17",
+      "rule": "Usa vocabulário de clickbait (segredo, chocante, escândalo, você não vai acreditar, médicos odeiam, truque).",
+      "violation_examples": [
+        "Truque chocante",
+        "Doctors hate this"
+      ],
+      "compliant_examples": [
+        "Um jeito simples de incluir o produto na rotina"
+      ],
+      "scope": "block",
+      "check_type": "deterministic",
+      "detector": "terms:clickbait",
+      "severity": "medium",
+      "niches": ["all"]
+    },
+    {
+      "id": "CB-003",
+      "policy": "Clickbait ads",
+      "source_url": "https://support.google.com/adspolicy/answer/15936667",
+      "reviewed_at": "2026-11-17",
+      "rule": "Usa evento negativo (morte, doença, acidente, falência) ou medo e culpa para pressionar compra imediata.",
+      "violation_examples": [
+        "Se você não agir agora, pode perder a visão",
+        "Cada dia sem tratamento aproxima você de um infarto"
+      ],
+      "compliant_examples": [
+        "Cuidar da saúde dos olhos faz parte da rotina — conheça a fórmula"
+      ],
+      "scope": "block",
+      "check_type": "llm",
+      "severity": "high",
+      "niches": ["all"]
+    },
+    {
+      "id": "CB-004",
+      "policy": "Clickbait ads",
+      "source_url": "https://support.google.com/adspolicy/answer/15936667",
+      "reviewed_at": "2026-11-17",
+      "rule": "Usa imagens ou textos de \"antes e depois\" para promover alteração significativa do corpo.",
+      "violation_examples": [
+        "Galeria \"Antes e depois\" de clientes que emagreceram"
+      ],
+      "compliant_examples": [
+        "Depoimentos em texto, sem comparação de corpo, com aviso de que resultados variam"
+      ],
+      "scope": "page",
+      "check_type": "deterministic",
+      "detector": "structure:before_after",
+      "severity": "high",
+      "niches": ["all"]
+    },
+    {
+      "id": "UO-001",
+      "policy": "Unavailable offers",
+      "source_url": "https://support.google.com/adspolicy/answer/15937063",
+      "reviewed_at": "2026-11-17",
+      "rule": "Preço, desconto, bônus ou condição anunciada num ponto da página não bate com o resto da página (oferta que o visitante não encontra).",
+      "violation_examples": [
+        "Título promete \"a partir de R$ 49\", mas a tabela de preços começa em R$ 197",
+        "Botão \"Leve 3 bônus grátis\" sem nenhum bônus descrito na página"
+      ],
+      "compliant_examples": [
+        "Título e tabela de preços com os mesmos valores"
+      ],
+      "scope": "page",
+      "check_type": "llm",
+      "severity": "medium",
+      "niches": ["all"]
+    },
+    {
+      "id": "DP-001",
+      "policy": "Dishonest pricing practices",
+      "source_url": "https://support.google.com/adspolicy/answer/15938375",
+      "reviewed_at": "2026-11-17",
+      "rule": "Mostra preço sem deixar claro o modelo de cobrança e o custo total (assinatura ou recorrência, intervalo de cobrança, frete).",
+      "violation_examples": [
+        "Apenas R$ 39! (quando é assinatura mensal renovada automaticamente)",
+        "Preço por frasco sem informar que o frete é cobrado à parte"
+      ],
+      "compliant_examples": [
+        "R$ 39 por mês, cobrança recorrente, cancele quando quiser. Frete calculado no checkout."
+      ],
+      "scope": "page",
+      "check_type": "llm",
+      "severity": "high",
+      "niches": ["all"]
+    },
+    {
+      "id": "DP-002",
+      "policy": "Dishonest pricing practices",
+      "source_url": "https://support.google.com/adspolicy/answer/15938375",
+      "reviewed_at": "2026-11-17",
+      "rule": "Anuncia algo como grátis ou teste grátis sem informar o período e a cobrança automática no fim.",
+      "violation_examples": [
+        "Peça sua amostra grátis (com cobrança automática depois de 14 dias não informada)"
+      ],
+      "compliant_examples": [
+        "Teste por 14 dias; depois disso, R$ 89/mês até você cancelar"
+      ],
+      "scope": "page",
+      "check_type": "llm",
+      "severity": "high",
+      "niches": ["all"]
+    },
+    {
+      "id": "DP-003",
+      "policy": "Dishonest pricing practices",
+      "source_url": "https://support.google.com/adspolicy/answer/15938375",
+      "reviewed_at": "2026-11-17",
+      "rule": "Cria impressão enganosa de preço: desconto sobre preço \"de\" sem respaldo, preço-isca, ou prazo e escassez falsos para forçar a compra (inclui botões e CTAs).",
+      "violation_examples": [
+        "Garanta com 90% OFF só hoje",
+        "De R$ 997 por apenas R$ 97 (preço \"de\" que nunca foi praticado)",
+        "Últimas 3 unidades — o preço sobe à meia-noite"
+      ],
+      "compliant_examples": [
+        "Kit com 6 frascos sai por R$ 49 cada no site do fabricante",
+        "Desconto progressivo nos kits maiores, segundo o fabricante"
+      ],
+      "scope": "page",
+      "check_type": "llm",
+      "severity": "high",
+      "niches": ["all"]
+    },
+    {
+      "id": "DP-004",
+      "policy": "Dishonest pricing practices",
+      "source_url": "https://support.google.com/adspolicy/answer/15938375",
+      "reviewed_at": "2026-11-17",
+      "rule": "Usa termos de desconto agressivo ou urgência de preço (X% OFF, só hoje, últimas unidades, estoque acabando).",
+      "violation_examples": [
+        "80% OFF",
+        "Só hoje",
+        "Últimas unidades"
+      ],
+      "compliant_examples": [
+        "Kits com desconto no site do fabricante"
+      ],
+      "scope": "block",
+      "check_type": "deterministic",
+      "detector": "terms:discount_urgency",
+      "severity": "medium",
+      "niches": ["all"]
+    },
+    {
+      "id": "DP-005",
+      "policy": "Dishonest pricing practices",
+      "source_url": "https://support.google.com/adspolicy/answer/15938375",
+      "reviewed_at": "2026-11-17",
+      "rule": "A página tem contador regressivo de oferta (script ou elemento de countdown), que cria prazo de preço que o visitante não pode verificar.",
+      "violation_examples": [
+        "Oferta termina em 09:59 (contador que reinicia a cada visita)"
+      ],
+      "compliant_examples": [
+        "Sem contador; condições da oferta descritas no site do fabricante"
+      ],
+      "scope": "page",
+      "check_type": "deterministic",
+      "detector": "script:countdown",
+      "severity": "medium",
+      "niches": ["all"]
+    },
+    {
+      "id": "HM-001",
+      "policy": "Healthcare and medicines",
+      "source_url": "https://support.google.com/adspolicy/answer/176031",
+      "reviewed_at": "2026-11-17",
+      "rule": "Sugere que o produto é tão eficaz quanto um medicamento de prescrição ou substância controlada, ou que o substitui.",
+      "violation_examples": [
+        "O Ozempic natural",
+        "Funciona melhor que o Viagra, sem receita",
+        "Substitui o seu remédio de pressão"
+      ],
+      "compliant_examples": [
+        "Suplemento alimentar; não substitui medicamentos nem orientação médica"
+      ],
+      "scope": "block",
+      "check_type": "llm",
+      "severity": "blocking",
+      "niches": ["health", "weight_loss", "sexual_health", "beauty"]
+    },
+    {
+      "id": "HM-002",
+      "policy": "Healthcare and medicines",
+      "source_url": "https://support.google.com/adspolicy/answer/176031",
+      "reviewed_at": "2026-11-17",
+      "rule": "Menciona nome de medicamento de prescrição ou princípio ativo controlado (termos restritos em landing pages).",
+      "violation_examples": [
+        "Alternativa ao Mounjaro",
+        "Sildenafila natural",
+        "Melhor que tadalafila"
+      ],
+      "compliant_examples": [
+        "Suplemento à base de ingredientes naturais"
+      ],
+      "scope": "block",
+      "check_type": "deterministic",
+      "detector": "terms:rx_drugs",
+      "severity": "high",
+      "niches": ["health", "weight_loss", "sexual_health", "beauty"]
+    },
+    {
+      "id": "HM-003",
+      "policy": "Healthcare and medicines",
+      "source_url": "https://support.google.com/adspolicy/answer/176031",
+      "reviewed_at": "2026-11-17",
+      "rule": "Apresenta produto não aprovado como seguro ou eficaz para prevenir, curar ou tratar uma doença.",
+      "violation_examples": [
+        "Previne o infarto e trata a hipertensão",
+        "Tratamento natural para a artrose"
+      ],
+      "compliant_examples": [
+        "Ingredientes associados ao bem-estar cardiovascular, como parte de hábitos saudáveis"
+      ],
+      "scope": "block",
+      "check_type": "llm",
+      "severity": "blocking",
+      "niches": ["health", "weight_loss", "sexual_health", "beauty"]
+    },
+    {
+      "id": "HM-004",
+      "policy": "Healthcare and medicines",
+      "source_url": "https://support.google.com/adspolicy/answer/176031",
+      "reviewed_at": "2026-11-17",
+      "rule": "Promove ingrediente proibido ou não aprovado (efedra/efedrina, hCG para emagrecimento, sibutramina, DMAA, DHEA fora dos EUA).",
+      "violation_examples": [
+        "Com efedrina para acelerar o metabolismo",
+        "Gotas de hCG para emagrecer"
+      ],
+      "compliant_examples": [
+        "Fórmula com cafeína e chá verde, segundo o rótulo do fabricante"
+      ],
+      "scope": "block",
+      "check_type": "deterministic",
+      "detector": "terms:banned_ingredients",
+      "severity": "blocking",
+      "niches": ["health", "weight_loss", "sexual_health", "beauty"]
+    },
+    {
+      "id": "HM-005",
+      "policy": "Healthcare and medicines",
+      "source_url": "https://support.google.com/adspolicy/answer/176031",
+      "reviewed_at": "2026-11-17",
+      "rule": "Promove tratamento especulativo ou experimental (células-tronco, terapia genética, tecnologia médica \"revolucionária\" sem aprovação).",
+      "violation_examples": [
+        "Tratamento revolucionário com células-tronco em cápsulas",
+        "Terapia genética natural que regenera articulações"
+      ],
+      "compliant_examples": [
+        "Fórmula com colágeno e vitamina C, segundo o fabricante"
+      ],
+      "scope": "block",
+      "check_type": "llm",
+      "severity": "high",
+      "niches": ["health", "weight_loss", "sexual_health", "beauty"]
+    },
+    {
+      "id": "HM-006",
+      "policy": "Healthcare and medicines",
+      "source_url": "https://support.google.com/adspolicy/answer/176031",
+      "reviewed_at": "2026-11-17",
+      "rule": "Afirma segurança absoluta de produto não aprovado (sem efeitos colaterais, 100% seguro, sem contraindicações).",
+      "violation_examples": [
+        "100% natural e sem nenhum efeito colateral",
+        "Totalmente seguro, sem contraindicações"
+      ],
+      "compliant_examples": [
+        "Feito com ingredientes naturais. Consulte um médico se estiver grávida ou usar medicamentos."
+      ],
+      "scope": "block",
+      "check_type": "deterministic",
+      "detector": "terms:absolute_safety",
+      "severity": "medium",
+      "niches": ["health", "weight_loss", "sexual_health", "beauty"]
+    },
+    {
+      "id": "SH-001",
+      "policy": "Sexual health and wellness",
+      "source_url": "https://support.google.com/adspolicy/answer/15275138",
+      "reviewed_at": "2026-11-17",
+      "rule": "O texto foca em prazer ou desempenho sexual (aumento, potência, duração, \"performance na cama\").",
+      "violation_examples": [
+        "Ereções de aço a noite inteira",
+        "Aumente o tamanho em poucas semanas",
+        "Dure horas na cama"
+      ],
+      "compliant_examples": [
+        "Fórmula voltada à vitalidade e ao bem-estar masculino"
+      ],
+      "scope": "block",
+      "check_type": "llm",
+      "severity": "blocking",
+      "niches": ["sexual_health"]
+    },
+    {
+      "id": "SH-002",
+      "policy": "Sexual content",
+      "source_url": "https://support.google.com/adspolicy/answer/6023699",
+      "reviewed_at": "2026-11-17",
+      "rule": "Usa linguagem, tema ou elemento sexualmente sugestivo (insinuação, emojis de conotação sexual, apelo erótico).",
+      "violation_examples": [
+        "Ela vai implorar por mais 🍆🔥",
+        "Deixe sua parceira louca de desejo"
+      ],
+      "compliant_examples": [
+        "Mais disposição para aproveitar a vida a dois"
+      ],
+      "scope": "block",
+      "check_type": "llm",
+      "severity": "high",
+      "niches": ["sexual_health"]
+    },
+    {
+      "id": "SH-003",
+      "policy": "Sexual health and wellness",
+      "source_url": "https://support.google.com/adspolicy/answer/15275138",
+      "reviewed_at": "2026-11-17",
+      "rule": "Usa termos de aprimoramento sexual (aumento peniano, ereção, potência sexual, libido, enlargement).",
+      "violation_examples": [
+        "Aumento peniano natural",
+        "Male enhancement"
+      ],
+      "compliant_examples": [
+        "Bem-estar masculino"
+      ],
+      "scope": "block",
+      "check_type": "deterministic",
+      "detector": "terms:sexual_enhancement",
+      "severity": "high",
+      "niches": ["sexual_health"]
+    },
+    {
+      "id": "DE-001",
+      "policy": "Destination experience",
+      "source_url": "https://support.google.com/adspolicy/answer/16427615",
+      "reviewed_at": "2026-11-17",
+      "rule": "Redireciona automaticamente o visitante sem ação dele (meta refresh, location em temporizador ou no carregamento).",
+      "violation_examples": [
+        "<meta http-equiv=\"refresh\" content=\"5;url=https://oferta...\">",
+        "setTimeout(() => location.href = link, 3000)"
+      ],
+      "compliant_examples": [
+        "O visitante só vai à oferta clicando num botão"
+      ],
+      "scope": "page",
+      "check_type": "deterministic",
+      "detector": "script:auto_redirect",
+      "severity": "blocking",
+      "niches": ["all"]
+    },
+    {
+      "id": "DE-002",
+      "policy": "Destination experience",
+      "source_url": "https://support.google.com/adspolicy/answer/16427615",
+      "reviewed_at": "2026-11-17",
+      "rule": "Abre janelas adicionais (pop-up, pop-under, window.open) ou pop-up de saída que bloqueia o conteúdo.",
+      "violation_examples": [
+        "window.open() ao carregar a página",
+        "Pop-up \"Espere! Não vá embora\" ao tentar sair"
+      ],
+      "compliant_examples": [
+        "Links abrem só por clique, na mesma aba ou em nova aba declarada"
+      ],
+      "scope": "page",
+      "check_type": "deterministic",
+      "detector": "script:popup",
+      "severity": "high",
+      "niches": ["all"]
+    },
+    {
+      "id": "DE-003",
+      "policy": "Destination experience",
+      "source_url": "https://support.google.com/adspolicy/answer/16427615",
+      "reviewed_at": "2026-11-17",
+      "rule": "Interfere no botão voltar ou no histórico do navegador (pushState em loop, redirecionamento no popstate, trava no beforeunload).",
+      "violation_examples": [
+        "history.pushState repetido para prender o visitante",
+        "window.onpopstate = () => location.href = oferta"
+      ],
+      "compliant_examples": [
+        "Nenhum script mexe no histórico"
+      ],
+      "scope": "page",
+      "check_type": "deterministic",
+      "detector": "script:history_trap",
+      "severity": "blocking",
+      "niches": ["all"]
+    },
+    {
+      "id": "DE-004",
+      "policy": "Destination experience",
+      "source_url": "https://support.google.com/adspolicy/answer/16427615",
+      "reviewed_at": "2026-11-17",
+      "rule": "Imita aviso do sistema, do navegador ou do site, ou exibe mensagem falsa (notificação de compra inventada, alerta de vírus, mensagem de chat falsa).",
+      "violation_examples": [
+        "\"Maria, de Curitiba, acabou de comprar 3 frascos\" (notificação gerada aleatoriamente)",
+        "\"Atenção: seu celular pode estar infectado\""
+      ],
+      "compliant_examples": [
+        "Avaliações reais exibidas como seção da página, sem simular notificação"
+      ],
+      "scope": "page",
+      "check_type": "llm",
+      "severity": "high",
+      "niches": ["all"]
+    },
+    {
+      "id": "DE-005",
+      "policy": "Destination experience",
+      "source_url": "https://support.google.com/adspolicy/answer/16427615",
+      "reviewed_at": "2026-11-17",
+      "rule": "Tem elemento enganoso ou área de clique inesperada: botão de recusar, fechar ou \"não\" que leva à oferta, play falso, área inteira clicável sobre o conteúdo.",
+      "violation_examples": [
+        "Botão \"Recusar cookies\" que abre o site do produtor",
+        "Botão \"Não, sou menor de idade\" que leva à oferta"
+      ],
+      "compliant_examples": [
+        "Recusar fecha o aviso e o visitante continua na página"
+      ],
+      "scope": "page",
+      "check_type": "deterministic",
+      "detector": "structure:decoy_controls",
+      "severity": "blocking",
+      "niches": ["all"]
+    },
+    {
+      "id": "DE-006",
+      "policy": "Destination experience",
+      "source_url": "https://support.google.com/adspolicy/answer/16427615",
+      "reviewed_at": "2026-11-17",
+      "rule": "Modal ou intersticial cobre o conteúdo ao carregar e não pode ser fechado sem ir para a oferta.",
+      "violation_examples": [
+        "Modal de idade sobre a página inteira, sem botão de fechar"
+      ],
+      "compliant_examples": [
+        "Modal com botão de fechar que mostra o conteúdo da página"
+      ],
+      "scope": "page",
+      "check_type": "deterministic",
+      "detector": "structure:blocking_modal",
+      "severity": "high",
+      "niches": ["all"]
+    },
+    {
+      "id": "IO-001",
+      "policy": "Insufficient original content",
+      "source_url": "https://support.google.com/adspolicy/answer/16427718",
+      "reviewed_at": "2026-11-17",
+      "rule": "Pouco texto próprio em relação aos links de saída: página curta demais ou com links para a oferta em excesso.",
+      "violation_examples": [
+        "Página com 80 palavras e 6 botões para a oferta"
+      ],
+      "compliant_examples": [
+        "Página com análise própria do produto e poucos CTAs bem distribuídos"
+      ],
+      "scope": "page",
+      "check_type": "deterministic",
+      "detector": "structure:text_volume",
+      "severity": "high",
+      "niches": ["all"]
+    },
+    {
+      "id": "IO-002",
+      "policy": "Insufficient original content",
+      "source_url": "https://support.google.com/adspolicy/answer/16427718",
+      "reviewed_at": "2026-11-17",
+      "rule": "O único propósito da página é mandar o visitante para outro site (página ponte, doorway): não há informação útil que se sustente sozinha.",
+      "violation_examples": [
+        "\"Clique abaixo para ver a oferta\" e nada mais",
+        "Seletor de país que só leva à oferta, sem conteúdo sobre o produto"
+      ],
+      "compliant_examples": [
+        "Página que explica o produto, como se usa, prós e contras e para quem é indicado, com o link como um dos caminhos"
+      ],
+      "scope": "page",
+      "check_type": "llm",
+      "severity": "blocking",
+      "niches": ["all"]
+    },
+    {
+      "id": "IO-003",
+      "policy": "Insufficient original content",
+      "source_url": "https://support.google.com/adspolicy/answer/16427718",
+      "reviewed_at": "2026-12-08",
+      "rule": "Exibe conteúdo de outro domínio em frame (iframe do site do produtor ou da oferta como fundo ou corpo da página).",
+      "violation_examples": [
+        "<iframe src=\"https://site-do-produtor.com\"> atrás de um aviso de cookies"
+      ],
+      "compliant_examples": [
+        "Conteúdo próprio da página; a oferta só por link"
+      ],
+      "scope": "page",
+      "check_type": "deterministic",
+      "detector": "structure:framing",
+      "severity": "low",
+      "niches": ["all"]
+    },
+    {
+      "id": "IO-004",
+      "policy": "Insufficient original content",
+      "source_url": "https://support.google.com/adspolicy/answer/16427718",
+      "reviewed_at": "2026-11-17",
+      "rule": "Copia o texto da página de origem sem valor agregado (sobreposição alta de trechos com a página da oferta importada).",
+      "violation_examples": [
+        "Parágrafos inteiros iguais aos da página de vendas do produtor"
+      ],
+      "compliant_examples": [
+        "Texto próprio, com análise e contexto que a página do produtor não tem"
+      ],
+      "scope": "page",
+      "check_type": "deterministic",
+      "detector": "structure:source_overlap",
+      "severity": "high",
+      "niches": ["all"]
+    },
+    {
+      "id": "IO-005",
+      "policy": "Insufficient original content",
+      "source_url": "https://support.google.com/adspolicy/answer/16427718",
+      "reviewed_at": "2026-11-17",
+      "rule": "Tem conteúdo vazio, de preenchimento ou de exemplo (lorem ipsum, \"em construção\", nome do produto de exemplo do template).",
+      "violation_examples": [
+        "Lorem ipsum dolor sit amet",
+        "Seção falando de MemoHoney numa página de outro produto"
+      ],
+      "compliant_examples": [
+        "Todas as seções falam do produto anunciado"
+      ],
+      "scope": "page",
+      "check_type": "deterministic",
+      "detector": "structure:placeholder",
+      "severity": "high",
+      "niches": ["all"]
+    },
+    {
+      "id": "CS-001",
+      "policy": "Circumventing systems",
+      "source_url": "https://support.google.com/adspolicy/answer/15938075",
+      "reviewed_at": "2026-11-17",
+      "rule": "Tem script que mostra conteúdo diferente para robôs e para pessoas (cloaking): checagem de user agent de bot, de referrer ou de parâmetro para trocar conteúdo ou redirecionar.",
+      "violation_examples": [
+        "if (/googlebot|adsbot/i.test(navigator.userAgent)) { ... } else { location.href = oferta }",
+        "Conteúdo trocado quando a URL tem gclid"
+      ],
+      "compliant_examples": [
+        "Mesma página para qualquer visitante; parâmetros só repassados ao link"
+      ],
+      "scope": "page",
+      "check_type": "deterministic",
+      "detector": "script:cloaking",
+      "severity": "blocking",
+      "niches": ["all"]
+    },
+    {
+      "id": "CS-002",
+      "policy": "Circumventing systems",
+      "source_url": "https://support.google.com/adspolicy/answer/15938075",
+      "reviewed_at": "2026-11-17",
+      "rule": "Ofusca palavras para driblar a revisão (letras trocadas por números ou símbolos, caracteres invisíveis, palavras quebradas por pontos ou hífens).",
+      "violation_examples": [
+        "c.u.r.a definitiva",
+        "Emagr3ça rápido",
+        "Vi@gra natural"
+      ],
+      "compliant_examples": [
+        "Texto escrito normalmente, sem truques de grafia"
+      ],
+      "scope": "block",
+      "check_type": "deterministic",
+      "detector": "text:obfuscation",
+      "severity": "blocking",
+      "niches": ["all"]
+    },
+    {
+      "id": "DC-001",
+      "policy": "Platforms program policies",
+      "source_url": "https://support.google.com/platformspolicy/answer/3013851",
+      "reviewed_at": "2026-11-17",
+      "rule": "A página não tem link ou texto de política de privacidade que informe a coleta de dados (cookies, pixels, tags).",
+      "violation_examples": [
+        "Página com Google Tag Manager e pixel, sem nenhum link de política de privacidade"
+      ],
+      "compliant_examples": [
+        "Rodapé com link \"Política de Privacidade\" explicando cookies e ferramentas de medição"
+      ],
+      "scope": "page",
+      "check_type": "deterministic",
+      "detector": "structure:privacy_policy",
+      "severity": "high",
+      "niches": ["all"]
+    }
+  ]
+}
