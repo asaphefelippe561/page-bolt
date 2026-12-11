@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'PAGEBOLT_VERSION', '1.7.8' );
+define( 'PAGEBOLT_VERSION', '1.7.9' );
 define( 'PAGEBOLT_PLUGIN_FILE', __FILE__ );
 define( 'PAGEBOLT_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'PAGEBOLT_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -27,7 +27,7 @@ define( 'PAGEBOLT_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
 // functions run with verify_jwt=false and need no apikey header, so no secret
 // is ever shipped to the client (PLG-10). Overridable via wp-config for staging.
 if ( ! defined( 'PAGEBOLT_LICENSE_API_BASE' ) ) {
-    define( 'PAGEBOLT_LICENSE_API_BASE', 'https://yvsdeptfzatpbkbvpzny.functions.supabase.co' );
+    define( 'PAGEBOLT_LICENSE_API_BASE', 'https://pwqxkmjcfmskuiciyobx.functions.supabase.co' );
 }
 if ( ! defined( 'PAGEBOLT_PRODUCT_SLUG' ) ) {
     define( 'PAGEBOLT_PRODUCT_SLUG', 'pagebolt-ai' );

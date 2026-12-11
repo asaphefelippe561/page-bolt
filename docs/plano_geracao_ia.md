@@ -376,7 +376,7 @@ Onde: **secret da Edge Function**, nunca no plugin, nunca no repo.
 
 ```bash
 cd /Users/lippe/Desktop/Sites/pagebolt-ai/pagebolt-backend
-supabase secrets set ANTHROPIC_API_KEY=sk-ant-... --project-ref yvsdeptfzatpbkbvpzny
+supabase secrets set ANTHROPIC_API_KEY=sk-ant-... --project-ref pwqxkmjcfmskuiciyobx
 ```
 
 A chave sai de console.anthropic.com → Settings → API keys. Já está registrada
@@ -390,7 +390,7 @@ supabase db push --linked
 
 `db push` não aceita `--project-ref` (só `secrets set` e `functions deploy`
 aceitam); ele age sobre o projeto linkado, que já é o
-`yvsdeptfzatpbkbvpzny` — o ref está em `supabase/.temp/project-ref`.
+`pwqxkmjcfmskuiciyobx` — o ref está em `supabase/.temp/project-ref`.
 
 Aplica `20260826000020_ai_generation.sql`. Confira depois que
 `plans.ai_monthly_quota` ficou com o valor que você quer (a migration põe 30
@@ -399,8 +399,8 @@ como valor provisório de dev).
 ### 8.3 Deploy das functions
 
 ```bash
-supabase functions deploy ai-generate --project-ref yvsdeptfzatpbkbvpzny
-supabase functions deploy ai-job      --project-ref yvsdeptfzatpbkbvpzny
+supabase functions deploy ai-generate --project-ref pwqxkmjcfmskuiciyobx
+supabase functions deploy ai-job      --project-ref pwqxkmjcfmskuiciyobx
 ```
 
 Ambas precisam de `verify_jwt = false` declarado em `supabase/config.toml`,
