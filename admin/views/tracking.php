@@ -4,12 +4,9 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 $tracking = PageBolt_Tracking::get_global_tracking();
 ?>
 <div class="pagebolt-wrap">
-    <div class="pagebolt-header">
-        <h1>PageBolt AI</h1>
-        <p class="pagebolt-subtitle">Rastreamento</p>
-    </div>
+    <?php PageBolt_Admin::render_header( 'Rastreamento' ); ?>
 
-    <div class="pagebolt-card">
+    <div class="pagebolt-card" data-reveal>
         <h2>IDs de Rastreamento Globais</h2>
         <p>Insira seus IDs de rastreamento abaixo. Eles serão aplicados a todas as suas páginas publicadas.</p>
 

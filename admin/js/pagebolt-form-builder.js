@@ -2,7 +2,8 @@
  * PageBolt admin — dynamic form builder module.
  *
  * Builds, collects and repopulates the step-3 content fields for each template
- * (simple, cookie, age, robust, review). Loaded only on the create screen and
+ * (simple, cookie, age, robust, review). The v2 templates are built from their
+ * spec by pagebolt-form-v2.js and only dispatched from here. Loaded only on the create screen and
  * consumed by pagebolt-create.js. Extends the shared PageBoltAdmin namespace.
  */
 (function($) {
@@ -125,6 +126,11 @@
         },
 
         getTemplateFields: function(template) {
+            // v2 templates render from their spec (pagebolt-form-v2.js).
+            if (this.isV2 && this.isV2(template)) {
+                return this.buildV2Fields(template, this._loadedContent);
+            }
+
             var aiBadge = '<span class="pagebolt-ai-badge" title="Este campo é preenchido pela importação com IA">IA</span>';
             var html = '';
 
@@ -155,6 +161,10 @@
                     html += this.buildSection('Contras', 'cons', 'textarea', 'Um contra por linha', aiBadge);
                     html += this.buildSection('Comparação com Alternativas', 'comparison', 'textarea', 'Como se compara a produtos similares', aiBadge);
                     html += this.buildSection('Preço e Garantia', 'price_guarantee', 'textarea', 'Detalhes de preço e informações de garantia', aiBadge);
+                    // The seal prints the window as a number, read off the
+                    // source by the import. 0 or empty: a seal without a number.
+                    html += this.buildSection('Garantia — prazo em dias', 'guarantee_days', 'number', 'ex: 30 (deixe vazio se a oferta não diz)', aiBadge);
+                    html += this.buildSection('Garantia — texto da seção', 'guarantee_text', 'textarea', 'Como a garantia funciona. Vazio + sem prazo = a página não mostra a seção', aiBadge);
                     html += this.buildSection('FAQ', 'faq', 'textarea', 'Insira FAQ no formato: P: pergunta | R: resposta (uma por linha)', aiBadge);
                     html += this.buildSection('Texto do CTA', 'cta_text', 'input', 'ex: Ver Preço Oficial', aiBadge);
                     html += this.buildSection('Aviso de Afiliado', 'disclosure', 'textarea', 'ex: Esta página contém links de afiliados...', aiBadge);
@@ -216,8 +226,10 @@
             html += '<div class="pagebolt-field-group' + (se.cta === false ? ' section-disabled' : '') + '" data-section-name="cta">';
             html += '<div class="pagebolt-group-header">' + sectionToggle('cta') + '<span class="pagebolt-group-toggle">▾</span> Botão CTA</div>';
             html += '<div class="pagebolt-group-body">';
+            html += '<div class="pagebolt-field-cols pagebolt-field-cols-2">';
             html += '<div class="pagebolt-form-group"><label>Texto do botão</label><input type="text" data-section="cta" data-key="text" value="' + esc(d.cta && d.cta.text) + '" class="pagebolt-content-field" placeholder="Click here now to access"></div>';
-            html += '<div class="pagebolt-form-group"><label>Link do botão (deixe vazio para usar link de afiliado)</label><input type="url" data-section="cta" data-key="link" value="' + esc(d.cta && d.cta.link) + '" class="pagebolt-content-field" placeholder="https://..."></div>';
+            html += '<div class="pagebolt-form-group"><label>Link do botão</label><input type="url" data-section="cta" data-key="link" value="' + esc(d.cta && d.cta.link) + '" class="pagebolt-content-field" placeholder="Vazio = link de afiliado"></div>';
+            html += '</div>';
             html += '</div></div>';
 
             // Trust Badges
@@ -287,9 +299,11 @@
             html += '<div class="pagebolt-field-group' + (se.buttons === false ? ' section-disabled' : '') + '" data-section-name="buttons">';
             html += '<div class="pagebolt-group-header">' + sectionToggle('buttons') + '<span class="pagebolt-group-toggle">▾</span> Botões</div>';
             html += '<div class="pagebolt-group-body">';
-            html += '<div class="pagebolt-form-group"><label>Texto do botão aceitar</label><input type="text" data-section="accept_text" data-key="_value" value="' + esc(d.accept_text) + '" class="pagebolt-content-field" placeholder="Aceitar Todos os Cookies"></div>';
-            html += '<div class="pagebolt-form-group"><label>Texto do botão recusar</label><input type="text" data-section="decline_text" data-key="_value" value="' + esc(d.decline_text) + '" class="pagebolt-content-field" placeholder="Recusar"></div>';
-            html += '<div class="pagebolt-form-group"><label>Texto de gerenciar preferências (deixe vazio para ocultar)</label><input type="text" data-section="manage_text" data-key="_value" value="' + esc(d.manage_text) + '" class="pagebolt-content-field" placeholder="Gerenciar Preferências"></div>';
+            html += '<div class="pagebolt-field-cols pagebolt-field-cols-3">';
+            html += '<div class="pagebolt-form-group"><label>Botão aceitar</label><input type="text" data-section="accept_text" data-key="_value" value="' + esc(d.accept_text) + '" class="pagebolt-content-field" placeholder="Aceitar Todos os Cookies"></div>';
+            html += '<div class="pagebolt-form-group"><label>Botão recusar</label><input type="text" data-section="decline_text" data-key="_value" value="' + esc(d.decline_text) + '" class="pagebolt-content-field" placeholder="Recusar"></div>';
+            html += '<div class="pagebolt-form-group"><label>Botão gerenciar (vazio = oculto)</label><input type="text" data-section="manage_text" data-key="_value" value="' + esc(d.manage_text) + '" class="pagebolt-content-field" placeholder="Gerenciar Preferências"></div>';
+            html += '</div>';
             html += '</div></div>';
 
             // Cookie Policy Link
@@ -354,8 +368,10 @@
             html += '<div class="pagebolt-field-group' + (se.buttons === false ? ' section-disabled' : '') + '" data-section-name="buttons">';
             html += '<div class="pagebolt-group-header">' + sectionToggle('buttons') + '<span class="pagebolt-group-toggle">▾</span> Botões</div>';
             html += '<div class="pagebolt-group-body">';
-            html += '<div class="pagebolt-form-group"><label>Texto do botão confirmar</label><input type="text" data-section="confirm_text" data-key="_value" value="' + esc(d.confirm_text) + '" class="pagebolt-content-field" placeholder="Sim, tenho 18+"></div>';
-            html += '<div class="pagebolt-form-group"><label>Texto do botão recusar</label><input type="text" data-section="decline_text" data-key="_value" value="' + esc(d.decline_text) + '" class="pagebolt-content-field" placeholder="Não"></div>';
+            html += '<div class="pagebolt-field-cols pagebolt-field-cols-2">';
+            html += '<div class="pagebolt-form-group"><label>Botão confirmar</label><input type="text" data-section="confirm_text" data-key="_value" value="' + esc(d.confirm_text) + '" class="pagebolt-content-field" placeholder="Sim, tenho 18+"></div>';
+            html += '<div class="pagebolt-form-group"><label>Botão recusar</label><input type="text" data-section="decline_text" data-key="_value" value="' + esc(d.decline_text) + '" class="pagebolt-content-field" placeholder="Não"></div>';
+            html += '</div>';
             html += '</div></div>';
 
             // Terms Notice
@@ -488,7 +504,10 @@
             html += '<div class="pagebolt-group-header">' + sectionToggle('bonuses') + '<span class="pagebolt-group-toggle">▾</span> Bônus</div>';
             html += '<div class="pagebolt-group-body">';
             html += '<div class="pagebolt-form-group"><label>Título da seção</label><input type="text" data-section="bonuses" data-key="headline" value="' + esc(d.bonuses && d.bonuses.headline) + '" class="pagebolt-content-field"></div>';
-            html += '<div class="pagebolt-form-group pagebolt-form-row"><label>Rótulo do preço</label><input type="text" data-section="bonuses" data-key="rrp_label" value="' + esc(d.bonuses && d.bonuses.rrp_label) + '" class="pagebolt-content-field" placeholder="RRP" style="max-width:120px"><label>Rótulo grátis</label><input type="text" data-section="bonuses" data-key="free_label" value="' + esc(d.bonuses && d.bonuses.free_label) + '" class="pagebolt-content-field" placeholder="FREE" style="max-width:120px"></div>';
+            html += '<div class="pagebolt-field-cols pagebolt-field-cols-2">';
+            html += '<div class="pagebolt-form-group"><label>Rótulo do preço</label><input type="text" data-section="bonuses" data-key="rrp_label" value="' + esc(d.bonuses && d.bonuses.rrp_label) + '" class="pagebolt-content-field" placeholder="RRP"></div>';
+            html += '<div class="pagebolt-form-group"><label>Rótulo grátis</label><input type="text" data-section="bonuses" data-key="free_label" value="' + esc(d.bonuses && d.bonuses.free_label) + '" class="pagebolt-content-field" placeholder="FREE"></div>';
+            html += '</div>';
             html += '<div class="pagebolt-repeat-wrapper" data-section="bonuses" data-key="items">';
             html += '<div class="pagebolt-repeat-list">';
             for (var b = 0; b < bonusItems.length; b++) {
@@ -535,8 +554,16 @@
             html += '<div class="pagebolt-group-header">' + sectionToggle('pricing') + '<span class="pagebolt-group-toggle">▾</span> Pricing</div>';
             html += '<div class="pagebolt-group-body">';
             html += '<div class="pagebolt-form-group"><label>Section headline</label><input type="text" data-section="pricing" data-key="headline" value="' + esc(d.pricing && d.pricing.headline) + '" class="pagebolt-content-field"></div>';
-            html += '<div class="pagebolt-form-group pagebolt-form-row"><label>Currency</label><input type="text" data-section="pricing" data-key="currency" value="' + esc(d.pricing && d.pricing.currency) + '" class="pagebolt-content-field" placeholder="$" style="max-width:80px"><label>Unit label</label><input type="text" data-section="pricing" data-key="per_unit_label" value="' + esc(d.pricing && d.pricing.per_unit_label) + '" class="pagebolt-content-field" placeholder="/bottle" style="max-width:120px"><label>Supply label</label><input type="text" data-section="pricing" data-key="supply_label" value="' + esc(d.pricing && d.pricing.supply_label) + '" class="pagebolt-content-field" placeholder="Day Supply" style="max-width:140px"><label>Total label</label><input type="text" data-section="pricing" data-key="total_label" value="' + esc(d.pricing && d.pricing.total_label) + '" class="pagebolt-content-field" placeholder="Total:" style="max-width:120px"></div>';
-            html += '<div class="pagebolt-form-group pagebolt-form-row"><label>Best Value badge</label><input type="text" data-section="pricing" data-key="best_value_badge" value="' + esc(d.pricing && d.pricing.best_value_badge) + '" class="pagebolt-content-field" placeholder="Best Value" style="max-width:160px"><label>Popular badge</label><input type="text" data-section="pricing" data-key="popular_badge" value="' + esc(d.pricing && d.pricing.popular_badge) + '" class="pagebolt-content-field" placeholder="Most Popular" style="max-width:160px"></div>';
+            // Six short labels, three per row: at six across each column would be
+            // ~110px and "Most Popular" would not fit in its own field.
+            html += '<div class="pagebolt-field-cols pagebolt-field-cols-3">';
+            html += '<div class="pagebolt-form-group"><label>Currency</label><input type="text" data-section="pricing" data-key="currency" value="' + esc(d.pricing && d.pricing.currency) + '" class="pagebolt-content-field" placeholder="$"></div>';
+            html += '<div class="pagebolt-form-group"><label>Unit label</label><input type="text" data-section="pricing" data-key="per_unit_label" value="' + esc(d.pricing && d.pricing.per_unit_label) + '" class="pagebolt-content-field" placeholder="/bottle"></div>';
+            html += '<div class="pagebolt-form-group"><label>Supply label</label><input type="text" data-section="pricing" data-key="supply_label" value="' + esc(d.pricing && d.pricing.supply_label) + '" class="pagebolt-content-field" placeholder="Day Supply"></div>';
+            html += '<div class="pagebolt-form-group"><label>Total label</label><input type="text" data-section="pricing" data-key="total_label" value="' + esc(d.pricing && d.pricing.total_label) + '" class="pagebolt-content-field" placeholder="Total:"></div>';
+            html += '<div class="pagebolt-form-group"><label>Best Value badge</label><input type="text" data-section="pricing" data-key="best_value_badge" value="' + esc(d.pricing && d.pricing.best_value_badge) + '" class="pagebolt-content-field" placeholder="Best Value"></div>';
+            html += '<div class="pagebolt-form-group"><label>Popular badge</label><input type="text" data-section="pricing" data-key="popular_badge" value="' + esc(d.pricing && d.pricing.popular_badge) + '" class="pagebolt-content-field" placeholder="Most Popular"></div>';
+            html += '</div>';
             html += '<div class="pagebolt-repeat-wrapper" data-section="pricing" data-key="options">';
             html += '<div class="pagebolt-repeat-list">';
             for (var p = 0; p < priceItems.length; p++) {
@@ -626,6 +653,8 @@
 
             if (type === 'input') {
                 html += '<input type="text" name="content_' + name + '" placeholder="' + placeholder + '" class="pagebolt-content-field">';
+            } else if (type === 'number') {
+                html += '<input type="number" min="0" step="1" name="content_' + name + '" placeholder="' + placeholder + '" class="pagebolt-content-field">';
             } else if (type === 'textarea') {
                 html += '<textarea name="content_' + name + '" placeholder="' + placeholder + '" class="pagebolt-content-field" rows="4"></textarea>';
             } else if (type === 'benefits') {
@@ -707,6 +736,11 @@
         // Populate step 3 fields after they are rendered
         populateContentFields: function(content) {
             if (!content || typeof content !== 'object') return;
+
+            if (this.isV2 && this.isV2(this.selectedTemplate)) {
+                this.populateV2Fields(content);
+                return;
+            }
 
             if (this.selectedTemplate === 'robust' || this.selectedTemplate === 'simple' || this.selectedTemplate === 'cookie' || this.selectedTemplate === 'age') {
                 this.populateRobustFields(content);

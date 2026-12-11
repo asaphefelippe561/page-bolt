@@ -6,12 +6,9 @@ $total_draft     = wp_count_posts( 'pagebolt_presell' )->draft ?? 0;
 $total_pages     = $total_published + $total_draft;
 ?>
 <div class="pagebolt-wrap">
-    <div class="pagebolt-header">
-        <h1>PageBolt AI</h1>
-        <p class="pagebolt-subtitle">Painel</p>
-    </div>
+    <?php PageBolt_Admin::render_header( 'Painel' ); ?>
 
-    <div class="pagebolt-stats-grid">
+    <div class="pagebolt-stats-grid" data-reveal>
         <div class="pagebolt-stat-card">
             <span class="pagebolt-stat-number"><?php echo esc_html( $total_pages ); ?></span>
             <span class="pagebolt-stat-label">Total de Páginas</span>
@@ -26,23 +23,23 @@ $total_pages     = $total_published + $total_draft;
         </div>
     </div>
 
-    <div class="pagebolt-quick-actions">
+    <div class="pagebolt-quick-actions" data-reveal>
         <h2>Ações Rápidas</h2>
         <div class="pagebolt-actions-grid">
             <a href="<?php echo esc_url( admin_url( 'admin.php?page=pagebolt-create' ) ); ?>" class="pagebolt-action-card">
-                <span class="pagebolt-action-icon">+</span>
+                <span class="pagebolt-action-icon"><?php echo PageBolt_Admin::icon( 'plus', 21 ); ?></span>
                 <span class="pagebolt-action-label">Criar Nova Página</span>
             </a>
             <a href="<?php echo esc_url( admin_url( 'admin.php?page=pagebolt-pages' ) ); ?>" class="pagebolt-action-card">
-                <span class="pagebolt-action-icon">&#9776;</span>
+                <span class="pagebolt-action-icon"><?php echo PageBolt_Admin::icon( 'layers', 21 ); ?></span>
                 <span class="pagebolt-action-label">Minhas Páginas</span>
             </a>
             <a href="<?php echo esc_url( admin_url( 'admin.php?page=pagebolt-templates' ) ); ?>" class="pagebolt-action-card">
-                <span class="pagebolt-action-icon">&#9998;</span>
+                <span class="pagebolt-action-icon"><?php echo PageBolt_Admin::icon( 'layout', 21 ); ?></span>
                 <span class="pagebolt-action-label">Templates</span>
             </a>
             <a href="<?php echo esc_url( admin_url( 'admin.php?page=pagebolt-tracking' ) ); ?>" class="pagebolt-action-card">
-                <span class="pagebolt-action-icon">&#9673;</span>
+                <span class="pagebolt-action-icon"><?php echo PageBolt_Admin::icon( 'target', 21 ); ?></span>
                 <span class="pagebolt-action-label">Rastreamento</span>
             </a>
         </div>

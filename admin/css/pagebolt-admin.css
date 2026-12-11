@@ -1,220 +1,485 @@
-/* PageBolt AI - Admin Styles */
+/**
+ * PageBolt AI — Admin Styles
+ *
+ * Light panel: white surfaces on a light grey page, near-black text, grey
+ * for everything secondary. Orange is reserved for what must stand out —
+ * the primary action, the current wizard step, a selected template, the
+ * focus ring and the logo. Manrope for interface text, JetBrains Mono for
+ * kickers.
+ *
+ * Two deliberate departures from the marketing-site version of the system:
+ *
+ * 1. The type scale is a panel scale, not a landing-page scale. The system's
+ *    66px H1 is a hero; a screen the operator works in all day gets the same
+ *    weights and tracking at sizes a form can live with.
+ * 2. The system has no state colours because a landing page has no states.
+ *    A panel does, so --pb-ok and --pb-danger exist. Orange stays the only
+ *    accent; these two never carry a call to action.
+ *
+ * This file is enqueued only on PageBolt screens, so the wp-admin overrides
+ * below cannot leak into the rest of the dashboard.
+ */
 
-/* Reset & Base */
+:root {
+    /* Surfaces — a light grey page under white cards. */
+    --pb-bg: #f4f4f5;
+    --pb-surface: #ffffff;
+    --pb-surface-alt: #fafafa;
+    --pb-elevated: #f4f4f5;
+    --pb-ghost: #f4f4f5;
+
+    /* Text — #71717a is the lightest grey that still reads at AA on white. */
+    --pb-text: #18181b;
+    --pb-text-strong: #09090b;
+    --pb-text-2: #52525b;
+    --pb-text-3: #71717a;
+    --pb-placeholder: #a1a1aa;
+
+    /* Accent — orange only where something must stand out.
+       --pb-accent marks (borders, rings, the logo); --pb-accent-strong is the
+       fill that carries white text (4.6:1, AA); --pb-accent-text is orange
+       type on white (5.2:1). */
+    --pb-accent: #ea580c;
+    --pb-accent-strong: #c94d0a;
+    --pb-accent-hover: #b5440a;
+    --pb-accent-text: #c2410c;
+    --pb-accent-ring: rgba(234, 88, 12, .2);
+
+    /* Borders */
+    --pb-border: #e4e4e7;
+    --pb-border-strong: #d4d4d8;
+    --pb-border-hover: #a1a1aa;
+
+    /* State — never a call to action, only a report. */
+    --pb-ok: #15803d;
+    --pb-ok-wash: #f0fdf4;
+    --pb-ok-border: #bbf7d0;
+    --pb-danger: #dc2626;
+    --pb-danger-wash: #fef2f2;
+    --pb-danger-border: #fecaca;
+    /* Amber: the middle of the compliance scale (warn / 70–89). #b45309 is
+       5:1 on white, so it carries text too. */
+    --pb-warn: #b45309;
+    --pb-warn-wash: #fffbeb;
+    --pb-warn-border: #fde68a;
+
+    /* Shadows — quiet, just enough to lift a card off the grey page. */
+    --pb-shadow-card: 0 1px 2px rgba(24, 24, 27, .05);
+    --pb-shadow-raised: 0 8px 24px rgba(24, 24, 27, .08);
+    --pb-shadow-btn: 0 1px 2px rgba(24, 24, 27, .12);
+
+    /* Radii */
+    --pb-r-card: 16px;
+    --pb-r-panel: 18px;
+    --pb-r-btn: 12px;
+    --pb-r-input: 10px;
+    --pb-r-chip: 11px;
+    --pb-r-pill: 999px;
+
+    /* Type */
+    --pb-font: 'Manrope', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --pb-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   wp-admin chrome
+   The content column is ours; the admin menu and admin bar are
+   not, and are left as WordPress ships them.
+   ───────────────────────────────────────────────────────────── */
+
+body[class*="_page_pagebolt"] #wpcontent,
+body[class*="_page_pagebolt"] #wpbody-content,
+body[class*="_page_pagebolt"].wp-admin {
+    background: var(--pb-bg);
+}
+
+body[class*="_page_pagebolt"] #wpbody-content {
+    padding-bottom: 40px;
+}
+
+body[class*="_page_pagebolt"] #wpfooter {
+    background: var(--pb-bg);
+    border-top: 1px solid var(--pb-border);
+    color: var(--pb-text-3);
+}
+
+body[class*="_page_pagebolt"] #wpfooter a {
+    color: var(--pb-text-2);
+}
+
+/* WordPress notices land in our column, so they get our surface. */
+body[class*="_page_pagebolt"] .notice,
+body[class*="_page_pagebolt"] div.updated,
+body[class*="_page_pagebolt"] div.error {
+    background: var(--pb-surface);
+    border: 1px solid var(--pb-border);
+    border-left-width: 4px;
+    border-radius: var(--pb-r-btn);
+    color: var(--pb-text-2);
+    box-shadow: none;
+}
+
+body[class*="_page_pagebolt"] .notice strong {
+    color: var(--pb-text);
+}
+
+body[class*="_page_pagebolt"] .notice-warning {
+    border-left-color: var(--pb-accent);
+}
+
+body[class*="_page_pagebolt"] .notice-error {
+    border-left-color: var(--pb-danger);
+}
+
+body[class*="_page_pagebolt"] .notice-success {
+    border-left-color: var(--pb-ok);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Wrap
+   ───────────────────────────────────────────────────────────── */
+
 .pagebolt-wrap {
-    max-width: 1200px;
+    position: relative;
+    max-width: 1280px;
     margin: 20px auto;
-    padding: 0 20px;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
+    padding: 0 24px 48px;
+    font-family: var(--pb-font);
+    color: var(--pb-text);
+    -webkit-font-smoothing: antialiased;
 }
 
 .pagebolt-wrap * {
     box-sizing: border-box;
 }
 
-/* Header */
+.pagebolt-wrap > * {
+    position: relative;
+    z-index: 2;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Header
+   ───────────────────────────────────────────────────────────── */
+
 .pagebolt-header {
     display: flex;
     align-items: center;
-    gap: 16px;
-    margin-bottom: 30px;
+    gap: 14px;
+    margin: 0 0 32px;
+    padding-top: 16px;
     flex-wrap: wrap;
 }
 
+.pagebolt-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.pagebolt-logo-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: var(--pb-r-chip);
+    background: var(--pb-accent);
+    color: #fff;
+    flex-shrink: 0;
+}
+
 .pagebolt-header h1 {
-    font-size: 28px;
-    font-weight: 700;
-    color: #1e293b;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -.03em;
+    line-height: 1.1;
+    color: var(--pb-text);
     margin: 0;
     padding: 0;
 }
 
-.pagebolt-subtitle {
-    font-size: 16px;
-    color: #64748b;
-    margin: 0;
-    padding: 4px 12px;
-    background: #f1f5f9;
-    border-radius: 6px;
+.pagebolt-header h1 em {
+    font-style: normal;
+    color: var(--pb-accent-text);
 }
 
-/* Buttons */
+/* The screen name, as a mono kicker pill. */
+.pagebolt-subtitle {
+    font-family: var(--pb-mono);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--pb-text-2);
+    background: var(--pb-surface);
+    border: 1px solid var(--pb-border);
+    border-radius: var(--pb-r-pill);
+    margin: 0;
+    padding: 5px 12px;
+}
+
+.pagebolt-header .pagebolt-btn {
+    margin-left: auto;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Shared type
+   ───────────────────────────────────────────────────────────── */
+
+.pagebolt-wrap h2 {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -.02em;
+    color: var(--pb-text);
+}
+
+.pagebolt-wrap h3 {
+    font-weight: 700;
+    letter-spacing: -.01em;
+    color: var(--pb-text);
+}
+
+.pagebolt-wrap p {
+    color: var(--pb-text-2);
+}
+
+/* Plain text links only: buttons and cards are anchors too, and this
+   selector would outrank their own colour. */
+.pagebolt-wrap a:not([class]) {
+    color: var(--pb-text);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.pagebolt-wrap code {
+    font-family: var(--pb-mono);
+    font-size: 12px;
+    background: var(--pb-elevated);
+    border: 1px solid var(--pb-border);
+    border-radius: 5px;
+    padding: 1px 5px;
+    color: var(--pb-text-2);
+}
+
+/* A kicker above a block, per the design system. */
+.pagebolt-kicker {
+    font-family: var(--pb-mono);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--pb-text-3);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Buttons
+   ───────────────────────────────────────────────────────────── */
+
 .pagebolt-btn {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 10px 20px;
-    border-radius: 8px;
+    justify-content: center;
+    gap: 7px;
+    padding: 11px 22px;
+    border-radius: var(--pb-r-btn);
+    font-family: var(--pb-font);
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 700;
+    letter-spacing: -.01em;
     cursor: pointer;
-    border: none;
+    border: 1px solid transparent;
     text-decoration: none;
-    transition: all 0.15s ease;
+    transition: transform .2s ease, box-shadow .2s ease, background .2s ease, border-color .2s ease;
     line-height: 1.4;
 }
 
-.pagebolt-btn-primary {
-    background: #2563eb;
-    color: #fff;
+.pagebolt-btn svg {
+    flex-shrink: 0;
 }
 
-.pagebolt-btn-primary:hover {
-    background: #1d4ed8;
+.pagebolt-wrap .pagebolt-btn-primary {
+    background: var(--pb-accent-strong);
     color: #fff;
+    box-shadow: var(--pb-shadow-btn);
 }
 
-.pagebolt-btn-secondary {
-    background: #f1f5f9;
-    color: #334155;
-    border: 1px solid #e2e8f0;
+.pagebolt-wrap .pagebolt-btn-primary:hover,
+.pagebolt-wrap .pagebolt-btn-primary:focus {
+    background: var(--pb-accent-hover);
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+.pagebolt-btn:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--pb-accent-ring);
+}
+
+.pagebolt-btn-secondary,
+.pagebolt-btn:not(.pagebolt-btn-primary):not(.pagebolt-btn-danger) {
+    background: var(--pb-surface);
+    color: var(--pb-text);
+    border-color: var(--pb-border-strong);
+}
+
+.pagebolt-btn-secondary:hover,
+.pagebolt-btn:not(.pagebolt-btn-primary):not(.pagebolt-btn-danger):hover {
+    background: var(--pb-elevated);
+    border-color: var(--pb-border-hover);
+    color: var(--pb-text);
 }
 
 .pagebolt-btn-danger {
-    background: #fee2e2;
-    color: #b91c1c;
-    border: 1px solid #fecaca;
+    background: var(--pb-danger-wash);
+    color: var(--pb-danger);
+    border-color: var(--pb-danger-border);
 }
 
 .pagebolt-btn-danger:hover {
-    background: #fecaca;
-    color: #991b1b;
-}
-
-/* License status badge (Licença screen) */
-.pagebolt-license-badge {
-    display: inline-block;
-    padding: 3px 10px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 600;
-    background: #f1f5f9;
-    color: #334155;
-}
-
-.pagebolt-license-badge.is-ok {
-    background: #dcfce7;
-    color: #15803d;
-}
-
-.pagebolt-license-badge.is-bad {
     background: #fee2e2;
-    color: #b91c1c;
-}
-
-.pagebolt-btn-secondary:hover {
-    background: #e2e8f0;
-    color: #1e293b;
+    color: var(--pb-danger);
 }
 
 .pagebolt-btn:disabled {
-    opacity: 0.5;
+    opacity: .45;
     cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
 }
 
-/* Stats Grid */
+/* ─────────────────────────────────────────────────────────────
+   Dashboard: stats & quick actions
+   ───────────────────────────────────────────────────────────── */
+
 .pagebolt-stats-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-    gap: 16px;
-    margin-bottom: 30px;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 18px;
+    margin-bottom: 36px;
 }
 
 .pagebolt-stat-card {
-    background: #fff;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    padding: 20px;
+    background: var(--pb-surface);
+    border: 1px solid var(--pb-border);
+    border-radius: var(--pb-r-card);
+    padding: 24px 20px;
     text-align: center;
+    box-shadow: var(--pb-shadow-card);
 }
 
 .pagebolt-stat-number {
     display: block;
-    font-size: 32px;
-    font-weight: 700;
-    color: #1e293b;
-    line-height: 1.2;
+    font-size: 40px;
+    font-weight: 800;
+    letter-spacing: -.035em;
+    color: var(--pb-text-strong);
+    line-height: 1.05;
 }
 
 .pagebolt-stat-label {
     display: block;
-    font-size: 13px;
-    color: #64748b;
-    margin-top: 4px;
+    font-family: var(--pb-mono);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--pb-text-3);
+    margin-top: 8px;
 }
 
-/* Quick Actions */
 .pagebolt-quick-actions h2 {
-    font-size: 18px;
-    font-weight: 600;
-    color: #1e293b;
-    margin-bottom: 16px;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -.02em;
+    margin: 0 0 18px;
 }
 
 .pagebolt-actions-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 18px;
 }
 
 .pagebolt-action-card {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 8px;
+    align-items: flex-start;
+    gap: 14px;
     padding: 24px;
-    background: #fff;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
+    background: var(--pb-surface);
+    border: 1px solid var(--pb-border);
+    border-radius: var(--pb-r-card);
     text-decoration: none;
-    transition: all 0.15s ease;
+    transition: transform .2s ease, border-color .2s ease;
 }
 
 .pagebolt-action-card:hover {
-    border-color: #2563eb;
-    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.1);
+    border-color: var(--pb-border-hover);
+    box-shadow: var(--pb-shadow-raised);
+    transform: translateY(-3px);
 }
 
-.pagebolt-action-icon {
-    font-size: 28px;
-    color: #2563eb;
+/* The icon chip from the design system: 42px, accent wash, line icon. */
+.pagebolt-action-icon,
+.pagebolt-icon-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: var(--pb-r-chip);
+    background: var(--pb-elevated);
+    border: 1px solid var(--pb-border);
+    color: var(--pb-text);
+    flex-shrink: 0;
 }
 
 .pagebolt-action-label {
-    font-size: 14px;
-    font-weight: 600;
-    color: #334155;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+    color: var(--pb-text);
 }
 
-/* Card */
+/* ─────────────────────────────────────────────────────────────
+   Card
+   ───────────────────────────────────────────────────────────── */
+
 .pagebolt-card {
-    background: #fff;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    padding: 24px;
+    background: var(--pb-surface);
+    border: 1px solid var(--pb-border);
+    border-radius: var(--pb-r-panel);
+    padding: 28px;
     margin-bottom: 20px;
+    box-shadow: var(--pb-shadow-card);
 }
 
 .pagebolt-card h2 {
-    font-size: 18px;
-    font-weight: 600;
-    color: #1e293b;
-    margin: 0 0 4px;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -.02em;
+    margin: 0 0 6px;
 }
 
 .pagebolt-card > p {
-    color: #64748b;
-    font-size: 14px;
-    margin: 0 0 20px;
+    color: var(--pb-text-2);
+    font-size: 14.5px;
+    line-height: 1.6;
+    margin: 0 0 22px;
 }
 
-/* Steps Bar */
+/* ─────────────────────────────────────────────────────────────
+   Wizard steps bar
+   ───────────────────────────────────────────────────────────── */
+
 .pagebolt-steps-bar {
     display: flex;
     gap: 4px;
-    margin-bottom: 30px;
-    background: #f1f5f9;
-    border-radius: 12px;
+    margin-bottom: 32px;
+    background: var(--pb-surface-alt);
+    border: 1px solid var(--pb-border);
+    border-radius: var(--pb-r-card);
     padding: 6px;
 }
 
@@ -222,20 +487,18 @@
     flex: 1;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     padding: 12px 16px;
-    border-radius: 8px;
+    border-radius: var(--pb-r-btn);
     cursor: default;
-    transition: all 0.15s ease;
+    border: 1px solid transparent;
+    transition: background .2s ease, border-color .2s ease;
 }
 
 .pagebolt-step.active {
-    background: #fff;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-}
-
-.pagebolt-step.completed {
-    opacity: 0.7;
+    background: var(--pb-surface);
+    border-color: var(--pb-border);
+    box-shadow: var(--pb-shadow-card);
 }
 
 .pagebolt-step-number {
@@ -245,35 +508,41 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 13px;
+    font-family: var(--pb-mono);
+    font-size: 12px;
     font-weight: 700;
-    background: #e2e8f0;
-    color: #64748b;
+    background: var(--pb-border);
+    color: var(--pb-text-2);
     flex-shrink: 0;
+    transition: background .2s ease, color .2s ease;
 }
 
 .pagebolt-step.active .pagebolt-step-number {
-    background: #2563eb;
+    background: var(--pb-accent-strong);
     color: #fff;
 }
 
 .pagebolt-step.completed .pagebolt-step-number {
-    background: #16a34a;
+    background: var(--pb-text);
     color: #fff;
 }
 
 .pagebolt-step-label {
     font-size: 14px;
-    font-weight: 500;
-    color: #64748b;
+    font-weight: 600;
+    color: var(--pb-text-3);
 }
 
 .pagebolt-step.active .pagebolt-step-label {
-    color: #1e293b;
-    font-weight: 600;
+    color: var(--pb-text);
+    font-weight: 700;
 }
 
-/* Step Content */
+.pagebolt-step.completed .pagebolt-step-label {
+    color: var(--pb-text-2);
+}
+
+/* Step content */
 .pagebolt-step-content {
     display: none;
 }
@@ -283,102 +552,148 @@
 }
 
 .pagebolt-step-content h2 {
-    font-size: 22px;
-    font-weight: 600;
-    color: #1e293b;
-    margin: 0 0 4px;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -.03em;
+    line-height: 1.12;
+    margin: 0 0 6px;
 }
 
 .pagebolt-step-content > p {
-    color: #64748b;
-    font-size: 14px;
-    margin: 0 0 24px;
+    color: var(--pb-text-2);
+    font-size: 15px;
+    line-height: 1.6;
+    margin: 0 0 26px;
 }
 
-/* Templates Grid */
+/* ─────────────────────────────────────────────────────────────
+   Template cards
+   ───────────────────────────────────────────────────────────── */
+
 .pagebolt-templates-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 20px;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 18px;
 }
 
 .pagebolt-template-card {
-    background: #fff;
-    border: 2px solid #e2e8f0;
-    border-radius: 12px;
-    padding: 20px;
-    text-align: center;
-    transition: all 0.15s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: var(--pb-surface);
+    border: 1px solid var(--pb-border);
+    border-radius: var(--pb-r-card);
+    padding: 24px;
+    transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
     cursor: pointer;
 }
 
-.pagebolt-template-card:hover,
-.pagebolt-template-card.selected {
-    border-color: #2563eb;
-    box-shadow: 0 2px 12px rgba(37, 99, 235, 0.12);
+.pagebolt-template-card:hover {
+    border-color: var(--pb-border-hover);
+    transform: translateY(-3px);
 }
 
+/* Selection is one of the few places orange earns: a 2px accent border. */
 .pagebolt-template-card.selected {
-    background: #eff6ff;
+    border-color: var(--pb-accent);
+    box-shadow: 0 0 0 1px var(--pb-accent), var(--pb-shadow-raised);
 }
 
 .pagebolt-template-preview {
-    height: 100px;
+    height: 96px;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #f8fafc;
-    border-radius: 8px;
-    margin-bottom: 16px;
+    background: var(--pb-surface-alt);
+    border: 1px solid var(--pb-border);
+    border-radius: var(--pb-r-btn);
+    margin-bottom: 4px;
 }
 
 .pagebolt-template-icon {
-    font-size: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    border-radius: var(--pb-r-chip);
+    background: var(--pb-surface);
+    border: 1px solid var(--pb-border);
+    color: var(--pb-text);
 }
 
 .pagebolt-template-card h3 {
-    font-size: 16px;
-    font-weight: 600;
-    color: #1e293b;
-    margin: 0 0 8px;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+    margin: 0;
 }
 
 .pagebolt-template-card p {
-    font-size: 13px;
-    color: #64748b;
-    margin: 0 0 16px;
-    line-height: 1.5;
+    font-size: 13.5px;
+    color: var(--pb-text-2);
+    margin: 0;
+    line-height: 1.6;
+    flex: 1;
 }
 
-/* Form */
+.pagebolt-template-card .pagebolt-btn {
+    margin-top: auto;
+    width: 100%;
+}
+
+/* A grid of identical orange buttons is a wall of accent, not a highlight:
+   the cards' buttons are near-black, and only the selected card's turns
+   orange. */
+.pagebolt-wrap .pagebolt-template-card:not(.selected) .pagebolt-btn-primary {
+    background: var(--pb-text);
+    box-shadow: none;
+}
+
+.pagebolt-wrap .pagebolt-template-card:not(.selected) .pagebolt-btn-primary:hover,
+.pagebolt-wrap .pagebolt-template-card:not(.selected) .pagebolt-btn-primary:focus {
+    background: #3f3f46;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Forms
+   ───────────────────────────────────────────────────────────── */
+
 .pagebolt-form-highlight {
-    background: #eff6ff;
-    border: 2px solid #bfdbfe;
-    border-radius: 12px;
-    padding: 20px;
-    margin-bottom: 24px;
+    background: var(--pb-surface);
+    border: 1px solid var(--pb-border);
+    box-shadow: var(--pb-shadow-card);
+    border-radius: var(--pb-r-card);
+    padding: 22px;
+    margin-bottom: 26px;
 }
 
 .pagebolt-form-highlight label {
     display: block;
     font-size: 16px;
     font-weight: 700;
-    color: #1e293b;
-    margin-bottom: 8px;
+    letter-spacing: -.01em;
+    color: var(--pb-text);
+    margin-bottom: 10px;
 }
 
-.pagebolt-form-highlight input {
+/* Wrap-qualified so it outranks the generic input skin below. */
+.pagebolt-wrap .pagebolt-form-highlight input {
     width: 100%;
-    padding: 12px 16px;
+    padding: 13px 16px;
+    font-family: var(--pb-font);
     font-size: 15px;
-    border: 2px solid #93c5fd;
-    border-radius: 8px;
+    color: var(--pb-text);
+    background: var(--pb-surface);
+    border: 1px solid var(--pb-border-strong);
+    border-radius: var(--pb-r-input);
     outline: none;
-    transition: border-color 0.15s ease;
+    transition: border-color .2s ease, box-shadow .2s ease;
 }
 
-.pagebolt-form-highlight input:focus {
-    border-color: #2563eb;
+.pagebolt-wrap .pagebolt-form-highlight input:focus {
+    border-color: var(--pb-accent);
+    box-shadow: 0 0 0 3px var(--pb-accent-ring);
 }
 
 .pagebolt-form-grid {
@@ -397,59 +712,173 @@
 }
 
 .pagebolt-form-group label {
-    font-size: 14px;
-    font-weight: 600;
-    color: #334155;
-    margin-bottom: 6px;
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+    color: var(--pb-text);
+    margin-bottom: 7px;
 }
 
 .pagebolt-optional {
-    font-weight: 400;
-    color: #94a3b8;
+    font-weight: 500;
+    color: var(--pb-text-3);
 }
 
 /* Hint under a field, for settings whose reach is not obvious from the label. */
 .pagebolt-field-hint {
     display: block;
-    margin-top: 6px;
+    margin-top: 7px;
     font-size: 12px;
-    line-height: 1.4;
-    color: #64748b;
+    line-height: 1.5;
+    color: var(--pb-text-3);
 }
 
-.pagebolt-form-group input[type="text"],
-.pagebolt-form-group input[type="url"],
-.pagebolt-form-group select,
-.pagebolt-form-group textarea {
-    padding: 10px 12px;
+/* Every text control in the panel shares one skin. */
+.pagebolt-wrap input[type="text"],
+.pagebolt-wrap input[type="url"],
+.pagebolt-wrap input[type="number"],
+.pagebolt-wrap input[type="email"],
+.pagebolt-wrap select,
+.pagebolt-wrap textarea {
+    padding: 11px 13px;
+    font-family: var(--pb-font);
     font-size: 14px;
-    border: 1px solid #d1d5db;
-    border-radius: 8px;
+    color: var(--pb-text);
+    background: var(--pb-surface);
+    border: 1px solid var(--pb-border-strong);
+    border-radius: var(--pb-r-input);
     outline: none;
-    transition: border-color 0.15s ease;
-    background: #fff;
+    box-shadow: none;
+    transition: border-color .2s ease, box-shadow .2s ease;
     width: 100%;
+    min-height: 0;
+    line-height: 1.5;
 }
 
-.pagebolt-form-group input:focus,
-.pagebolt-form-group select:focus,
-.pagebolt-form-group textarea:focus {
-    border-color: #2563eb;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+.pagebolt-wrap input::placeholder,
+.pagebolt-wrap textarea::placeholder {
+    color: var(--pb-placeholder);
 }
 
-.pagebolt-form-group textarea {
+.pagebolt-wrap input[type="text"]:focus,
+.pagebolt-wrap input[type="url"]:focus,
+.pagebolt-wrap input[type="number"]:focus,
+.pagebolt-wrap input[type="email"]:focus,
+.pagebolt-wrap select:focus,
+.pagebolt-wrap textarea:focus {
+    border-color: var(--pb-accent);
+    box-shadow: 0 0 0 3px var(--pb-accent-ring);
+    color: var(--pb-text);
+}
+
+/* Our own arrow, so the select matches the other fields. */
+.pagebolt-wrap select {
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2371717a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 36px;
+}
+
+.pagebolt-wrap select option {
+    background: var(--pb-surface);
+    color: var(--pb-text);
+}
+
+.pagebolt-wrap textarea {
     min-height: 100px;
     resize: vertical;
 }
 
-.pagebolt-form-group input[type="color"] {
-    width: 50px;
+.pagebolt-wrap input[type="color"] {
+    width: 56px;
     height: 40px;
-    padding: 2px;
-    border: 1px solid #d1d5db;
-    border-radius: 8px;
+    padding: 3px;
+    background: var(--pb-surface);
+    border: 1px solid var(--pb-border-strong);
+    border-radius: var(--pb-r-input);
     cursor: pointer;
+}
+
+.pagebolt-wrap input[type="checkbox"] {
+    accent-color: var(--pb-text);
+}
+
+/* Ready-made colour palettes (step 2) */
+.pagebolt-palettes-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+}
+
+.pagebolt-palettes-list[hidden] {
+    display: none;
+}
+
+.pagebolt-palette {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 6px 6px 8px;
+    background: var(--pb-surface);
+    border: 1px solid var(--pb-border);
+    border-radius: var(--pb-r-input);
+    cursor: pointer;
+    font-family: inherit;
+    transition: border-color .15s, box-shadow .15s;
+}
+
+.pagebolt-palette:hover {
+    border-color: var(--pb-border-hover);
+}
+
+.pagebolt-palette:focus-visible,
+.pagebolt-palette.active {
+    border-color: var(--pb-accent);
+    box-shadow: 0 0 0 3px var(--pb-accent-ring);
+    outline: none;
+}
+
+.pagebolt-palette-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    height: 58px;
+    padding: 9px 8px;
+    border-radius: 6px;
+    border: 1px solid rgba(24, 24, 27, .08);
+    box-sizing: border-box;
+}
+
+.pagebolt-palette-line {
+    display: block;
+    height: 4px;
+    width: 80%;
+    border-radius: 2px;
+    opacity: .85;
+}
+
+.pagebolt-palette-line-short {
+    width: 50%;
+}
+
+.pagebolt-palette-cta {
+    margin-top: auto;
+    align-self: flex-start;
+    padding: 1px 8px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 14px;
+}
+
+.pagebolt-palette-name {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--pb-text-2);
+    text-align: center;
 }
 
 .pagebolt-upload-field {
@@ -459,55 +888,88 @@
 }
 
 .pagebolt-upload-preview img {
+    display: block;
     max-height: 40px;
-    border-radius: 4px;
+    border-radius: 6px;
+    border: 1px solid var(--pb-border);
+}
+
+/* A favicon is 16–32px at heart; showing it at 40 only shows the upscale. */
+#pagebolt-favicon-preview img {
+    max-height: 24px;
 }
 
 .pagebolt-form-actions {
     display: flex;
     gap: 12px;
-    margin-top: 24px;
+    margin-top: 28px;
     justify-content: flex-end;
 }
 
-/* Slug Field */
+/* Slug field */
 .pagebolt-slug-field {
     display: flex;
     align-items: center;
-    border: 1px solid #d1d5db;
-    border-radius: 8px;
+    background: var(--pb-surface);
+    border: 1px solid var(--pb-border-strong);
+    border-radius: var(--pb-r-input);
     overflow: hidden;
 }
 
-.pagebolt-slug-prefix {
-    padding: 10px 12px;
-    background: #f1f5f9;
-    color: #64748b;
-    font-size: 13px;
-    white-space: nowrap;
-    border-right: 1px solid #d1d5db;
+.pagebolt-slug-field:focus-within {
+    border-color: var(--pb-accent);
+    box-shadow: 0 0 0 3px var(--pb-accent-ring);
 }
 
-.pagebolt-slug-field input {
+.pagebolt-slug-prefix {
+    padding: 11px 13px;
+    background: var(--pb-elevated);
+    color: var(--pb-text-3);
+    font-family: var(--pb-mono);
+    font-size: 12.5px;
+    white-space: nowrap;
+    border-right: 1px solid var(--pb-border-strong);
+}
+
+.pagebolt-wrap .pagebolt-slug-field input {
     border: none !important;
     border-radius: 0 !important;
     box-shadow: none !important;
+    background: transparent;
+    font-family: var(--pb-mono);
+    font-size: 13px;
 }
 
-/* Checklist */
+/* Read-only field for values the AI fills in (detected language) */
+.pagebolt-detected-field {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 10px 14px;
+    border: 1px dashed var(--pb-border-strong);
+    border-radius: var(--pb-r-input);
+    background: var(--pb-surface-alt);
+    font-size: 14px;
+    color: var(--pb-text-3);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Checklist
+   ───────────────────────────────────────────────────────────── */
+
 .pagebolt-checklist {
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    padding: 20px;
-    margin-top: 20px;
+    background: var(--pb-surface-alt);
+    border: 1px solid var(--pb-border);
+    border-radius: var(--pb-r-card);
+    padding: 22px;
+    margin-top: 24px;
 }
 
 .pagebolt-checklist h3 {
     font-size: 16px;
-    font-weight: 600;
-    color: #1e293b;
-    margin: 0 0 12px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+    margin: 0 0 14px;
 }
 
 .pagebolt-checklist ul {
@@ -519,22 +981,39 @@
 .pagebolt-checklist li {
     padding: 8px 0;
     font-size: 14px;
-    color: #334155;
+    color: var(--pb-text-2);
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
 }
 
 .pagebolt-check-icon {
-    font-size: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: var(--pb-danger-wash);
+    color: var(--pb-danger);
 }
 
-/* Table */
+.pagebolt-check-icon.is-pass {
+    background: var(--pb-ok-wash);
+    color: var(--pb-ok);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Table
+   ───────────────────────────────────────────────────────────── */
+
 .pagebolt-table-wrap {
-    background: #fff;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
+    background: var(--pb-surface);
+    border: 1px solid var(--pb-border);
+    border-radius: var(--pb-r-card);
     overflow: hidden;
+    box-shadow: var(--pb-shadow-card);
 }
 
 .pagebolt-table {
@@ -543,22 +1022,23 @@
 }
 
 .pagebolt-table thead th {
-    background: #f8fafc;
-    padding: 12px 16px;
+    background: var(--pb-surface-alt);
+    padding: 13px 18px;
     text-align: left;
-    font-size: 13px;
-    font-weight: 600;
-    color: #64748b;
+    font-family: var(--pb-mono);
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--pb-text-3);
     text-transform: uppercase;
-    letter-spacing: 0.05em;
-    border-bottom: 1px solid #e2e8f0;
+    letter-spacing: .08em;
+    border-bottom: 1px solid var(--pb-border);
 }
 
 .pagebolt-table tbody td {
-    padding: 14px 16px;
+    padding: 15px 18px;
     font-size: 14px;
-    color: #334155;
-    border-bottom: 1px solid #f1f5f9;
+    color: var(--pb-text-2);
+    border-bottom: 1px solid var(--pb-border);
     vertical-align: middle;
 }
 
@@ -567,112 +1047,132 @@
 }
 
 .pagebolt-table tbody tr:hover {
-    background: #f8fafc;
+    background: var(--pb-surface-alt);
 }
 
 .pagebolt-table td strong {
-    color: #1e293b;
+    color: var(--pb-text-strong);
+    font-weight: 700;
 }
 
 .pagebolt-table td small {
-    color: #94a3b8;
-    font-size: 12px;
+    font-family: var(--pb-mono);
+    color: var(--pb-text-3);
+    font-size: 11.5px;
 }
 
-/* Status Badge */
+/* Status badge — a live page reports as OK; a draft stays neutral. */
 .pagebolt-status {
     display: inline-block;
-    padding: 4px 10px;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: 600;
+    padding: 4px 11px;
+    border-radius: var(--pb-r-pill);
+    font-family: var(--pb-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: .06em;
+    text-transform: uppercase;
 }
 
 .pagebolt-status-publish {
-    background: #dcfce7;
-    color: #16a34a;
+    background: var(--pb-ok-wash);
+    color: var(--pb-ok);
+    border: 1px solid var(--pb-ok-border);
 }
 
 .pagebolt-status-draft {
-    background: #fef3c7;
-    color: #d97706;
+    background: var(--pb-elevated);
+    color: var(--pb-text-3);
+    border: 1px solid var(--pb-border);
 }
 
-/* Actions */
+/* Row actions */
 .pagebolt-actions {
     display: flex;
-    gap: 8px;
+    gap: 6px;
     flex-wrap: wrap;
 }
 
 .pagebolt-action-link {
     background: none;
-    border: none;
-    padding: 4px 8px;
+    border: 1px solid transparent;
+    padding: 5px 10px;
+    font-family: var(--pb-font);
     font-size: 13px;
-    color: #2563eb;
+    color: var(--pb-text-2);
     cursor: pointer;
-    border-radius: 4px;
+    border-radius: 8px;
     text-decoration: none;
-    font-weight: 500;
+    font-weight: 600;
+    transition: background .2s ease, color .2s ease, border-color .2s ease;
 }
 
 .pagebolt-action-link:hover {
-    background: #eff6ff;
-    color: #1d4ed8;
+    background: var(--pb-elevated);
+    border-color: var(--pb-border);
+    color: var(--pb-text);
 }
 
 .pagebolt-delete-btn {
-    color: #dc2626 !important;
+    color: var(--pb-text-3) !important;
 }
 
 .pagebolt-delete-btn:hover {
-    background: #fef2f2 !important;
-    color: #b91c1c !important;
+    background: var(--pb-danger-wash) !important;
+    border-color: var(--pb-danger-border) !important;
+    color: var(--pb-danger) !important;
 }
 
-/* Empty State */
+/* Empty state */
 .pagebolt-empty-state {
     text-align: center;
-    padding: 60px 20px;
-    background: #fff;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
+    padding: 64px 24px;
+    background: var(--pb-surface);
+    border: 1px solid var(--pb-border);
+    border-radius: var(--pb-r-panel);
+    box-shadow: var(--pb-shadow-card);
 }
 
 .pagebolt-empty-state p {
     font-size: 16px;
-    color: #64748b;
-    margin-bottom: 20px;
+    color: var(--pb-text-2);
+    margin-bottom: 22px;
 }
 
-/* Content Fields (Step 3) */
+/* ─────────────────────────────────────────────────────────────
+   Content fields (step 3)
+   ───────────────────────────────────────────────────────────── */
+
 .pagebolt-content-section {
-    background: #fff;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    padding: 20px;
+    background: var(--pb-surface);
+    border: 1px solid var(--pb-border);
+    border-radius: var(--pb-r-card);
+    padding: 22px;
     margin-bottom: 16px;
+    box-shadow: var(--pb-shadow-card);
 }
 
 .pagebolt-content-section h3 {
     font-size: 15px;
-    font-weight: 600;
-    color: #1e293b;
-    margin: 0 0 12px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+    margin: 0 0 14px;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
 }
 
-.pagebolt-content-section .pagebolt-ai-badge {
-    font-size: 11px;
-    font-weight: 600;
-    background: #f1f5f9;
-    color: #94a3b8;
-    padding: 2px 8px;
-    border-radius: 4px;
-    cursor: not-allowed;
+/* The "IA" badge: mono, neutral chip — it marks what the import fills. */
+.pagebolt-ai-badge {
+    font-family: var(--pb-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    background: var(--pb-elevated);
+    border: 1px solid var(--pb-border);
+    color: var(--pb-text-2);
+    padding: 2px 7px;
+    border-radius: 6px;
+    cursor: default;
 }
 
 .pagebolt-benefits-list {
@@ -691,69 +1191,82 @@
     flex: 1;
 }
 
-.pagebolt-benefit-remove {
+.pagebolt-benefit-remove,
+.pagebolt-repeat-remove {
     background: none;
-    border: none;
-    color: #dc2626;
+    border: 1px solid transparent;
+    color: var(--pb-text-3);
     cursor: pointer;
     font-size: 18px;
-    padding: 4px;
+    line-height: 1;
+    padding: 4px 8px;
+    border-radius: 8px;
+    transition: background .2s ease, color .2s ease;
+}
+
+.pagebolt-benefit-remove:hover,
+.pagebolt-repeat-remove:hover {
+    background: var(--pb-danger-wash);
+    color: var(--pb-danger);
 }
 
 .pagebolt-add-benefit {
-    margin-top: 8px;
+    margin-top: 10px;
     font-size: 13px;
 }
 
-/* Collapsible Field Groups (Step 3 - Robust) */
+/* Collapsible field groups */
 .pagebolt-field-group {
-    background: #fff;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
+    background: var(--pb-surface);
+    border: 1px solid var(--pb-border);
+    border-radius: var(--pb-r-card);
     margin-bottom: 12px;
     overflow: hidden;
+    transition: border-color .2s ease;
+    box-shadow: var(--pb-shadow-card);
+}
+
+.pagebolt-field-group:hover {
+    border-color: var(--pb-border-strong);
 }
 
 .pagebolt-group-header {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 14px 20px;
-    background: #f8fafc;
-    border-bottom: 1px solid #e2e8f0;
+    gap: 10px;
+    padding: 15px 20px;
+    background: var(--pb-surface-alt);
+    border-bottom: 1px solid var(--pb-border);
     cursor: pointer;
     font-size: 15px;
-    font-weight: 600;
-    color: #1e293b;
+    font-weight: 700;
+    letter-spacing: -.01em;
+    color: var(--pb-text);
     user-select: none;
-    transition: background 0.15s ease;
+    transition: background .2s ease;
 }
 
 .pagebolt-group-header:hover {
-    background: #f1f5f9;
-}
-
-.pagebolt-group-header .pagebolt-ai-badge {
-    font-size: 11px;
-    font-weight: 600;
-    background: #e2e8f0;
-    color: #94a3b8;
-    padding: 2px 8px;
-    border-radius: 4px;
-    cursor: not-allowed;
+    background: var(--pb-ghost);
 }
 
 .pagebolt-group-toggle {
     font-size: 12px;
-    color: #94a3b8;
-    transition: transform 0.2s ease;
+    color: var(--pb-text-3);
+    transition: transform .2s ease;
+    margin-left: auto;
 }
 
 .pagebolt-field-group.collapsed .pagebolt-group-toggle {
     transform: rotate(-90deg);
 }
 
-/* Section visibility toggle switch */
+.pagebolt-field-group.collapsed .pagebolt-group-header {
+    border-bottom-color: transparent;
+}
+
+/* Section visibility switch — on is near-black: there are dozens per screen,
+   too many to spend the accent on. */
 .pagebolt-section-toggle {
     position: relative;
     display: inline-block;
@@ -763,18 +1276,21 @@
     flex-shrink: 0;
     cursor: pointer;
 }
+
 .pagebolt-section-toggle input {
     opacity: 0;
     width: 0;
     height: 0;
 }
+
 .pagebolt-toggle-slider {
     position: absolute;
     inset: 0;
-    background: #cbd5e1;
-    border-radius: 20px;
-    transition: background 0.2s;
+    background: var(--pb-border-strong);
+    border-radius: var(--pb-r-pill);
+    transition: background .2s;
 }
+
 .pagebolt-toggle-slider::before {
     content: '';
     position: absolute;
@@ -784,24 +1300,27 @@
     bottom: 3px;
     background: #fff;
     border-radius: 50%;
-    transition: transform 0.2s;
+    transition: transform .2s;
 }
+
 .pagebolt-section-toggle input:checked + .pagebolt-toggle-slider {
-    background: #22c55e;
+    background: var(--pb-text);
 }
+
 .pagebolt-section-toggle input:checked + .pagebolt-toggle-slider::before {
     transform: translateX(16px);
 }
+
 .pagebolt-field-group.section-disabled {
-    opacity: 0.5;
+    opacity: .45;
 }
+
 .pagebolt-field-group.section-disabled .pagebolt-group-header {
-    background: #f1f5f9;
+    background: var(--pb-elevated);
 }
 
 .pagebolt-group-body {
-    padding: 16px 20px;
-    transition: max-height 0.3s ease;
+    padding: 18px 20px;
 }
 
 .pagebolt-field-group.collapsed .pagebolt-group-body {
@@ -819,40 +1338,16 @@
 .pagebolt-field-group .pagebolt-form-group label {
     font-size: 13px;
     font-weight: 600;
-    color: #475569;
-    margin-bottom: 4px;
+    color: var(--pb-text-2);
+    margin-bottom: 5px;
     display: block;
 }
 
-.pagebolt-field-group input[type="text"],
-.pagebolt-field-group input[type="url"],
-.pagebolt-field-group input[type="number"],
-.pagebolt-field-group select,
-.pagebolt-field-group textarea {
-    padding: 9px 12px;
-    font-size: 14px;
-    border: 1px solid #d1d5db;
-    border-radius: 8px;
-    outline: none;
-    transition: border-color 0.15s ease;
-    background: #fff;
-    width: 100%;
-    font-family: inherit;
+.pagebolt-wrap .pagebolt-field-group textarea {
+    min-height: 62px;
 }
 
-.pagebolt-field-group input:focus,
-.pagebolt-field-group select:focus,
-.pagebolt-field-group textarea:focus {
-    border-color: #2563eb;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
-}
-
-.pagebolt-field-group textarea {
-    min-height: 60px;
-    resize: vertical;
-}
-
-/* Repeatable Items */
+/* Repeatable items */
 .pagebolt-repeat-wrapper {
     margin-bottom: 12px;
 }
@@ -865,37 +1360,26 @@
 }
 
 .pagebolt-repeat-item {
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    padding: 14px;
+    background: var(--pb-surface-alt);
+    border: 1px solid var(--pb-border);
+    border-radius: var(--pb-r-btn);
+    padding: 16px;
 }
 
 .pagebolt-repeat-item-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
 }
 
 .pagebolt-repeat-item-header strong {
-    font-size: 13px;
-    color: #475569;
-}
-
-.pagebolt-repeat-remove {
-    background: none;
-    border: none;
-    color: #dc2626;
-    cursor: pointer;
-    font-size: 20px;
-    padding: 2px 6px;
-    border-radius: 4px;
-    line-height: 1;
-}
-
-.pagebolt-repeat-remove:hover {
-    background: #fef2f2;
+    font-family: var(--pb-mono);
+    font-size: 11.5px;
+    font-weight: 500;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--pb-text-3);
 }
 
 .pagebolt-repeat-item input,
@@ -930,27 +1414,50 @@
     font-size: 13px;
 }
 
-/* Inline form row */
-.pagebolt-form-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
+/* Short fields side by side (button labels, price labels).
+   Each cell is a normal form-group — label over input — so a filled field
+   still says what it is. The old inline row put bare labels and inputs in
+   one flex line, and inherited flex-direction: column from .pagebolt-form-group,
+   which is why it rendered stacked. Cells align on the input, so a label that
+   wraps to two lines does not push its field out of line with its neighbours. */
+.pagebolt-field-cols {
+    display: grid;
+    gap: 12px 14px;
+    align-items: end;
+    margin-bottom: 14px;
 }
 
-.pagebolt-form-row label {
-    font-size: 12px;
-    font-weight: 600;
-    color: #64748b;
-    margin: 0;
-    white-space: nowrap;
+.pagebolt-field-cols:last-child {
+    margin-bottom: 0;
 }
 
-.pagebolt-form-row input {
-    flex: 0 1 auto;
+.pagebolt-field-cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-/* Content Image Upload */
+.pagebolt-field-cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.pagebolt-field-group .pagebolt-field-cols .pagebolt-form-group {
+    margin-bottom: 0;
+    min-width: 0;
+}
+
+@media (max-width: 782px) {
+    .pagebolt-field-cols-3 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 480px) {
+    .pagebolt-field-cols-2,
+    .pagebolt-field-cols-3 {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Content image upload */
 .pagebolt-image-upload {
     display: flex;
     align-items: center;
@@ -961,59 +1468,66 @@
 .pagebolt-image-thumb {
     width: 64px;
     height: 64px;
-    border: 2px dashed #cbd5e1;
-    border-radius: 8px;
+    border: 1px dashed var(--pb-border-strong);
+    border-radius: var(--pb-r-input);
     display: flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
     flex-shrink: 0;
-    background: #f8fafc;
+    background: var(--pb-surface-alt);
 }
 
 .pagebolt-image-thumb img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    border-radius: 6px;
 }
 
 .pagebolt-upload-img-btn {
     font-size: 13px !important;
-    padding: 6px 14px !important;
+    padding: 7px 14px !important;
 }
 
 .pagebolt-remove-img-btn {
     background: none;
-    border: none;
-    color: #ef4444;
+    border: 1px solid transparent;
+    color: var(--pb-text-3);
     cursor: pointer;
     font-size: 13px;
-    padding: 4px 8px;
-    border-radius: 4px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    transition: background .2s ease, color .2s ease;
 }
 
 .pagebolt-remove-img-btn:hover {
-    background: #fef2f2;
-    color: #dc2626;
+    background: var(--pb-danger-wash);
+    color: var(--pb-danger);
 }
 
-/* Notification Toast */
+/* ─────────────────────────────────────────────────────────────
+   Toast
+   ───────────────────────────────────────────────────────────── */
+
 .pagebolt-toast {
     position: fixed;
     bottom: 30px;
     right: 30px;
-    background: #1e293b;
-    color: #fff;
-    padding: 14px 24px;
-    border-radius: 10px;
+    background: var(--pb-surface);
+    border: 1px solid var(--pb-border-strong);
+    border-left: 3px solid var(--pb-text);
+    color: var(--pb-text);
+    font-family: var(--pb-font);
+    padding: 15px 24px;
+    border-radius: var(--pb-r-btn);
     font-size: 14px;
-    font-weight: 500;
+    font-weight: 600;
     z-index: 99999;
     transform: translateY(100px);
     opacity: 0;
-    transition: all 0.3s ease;
+    transition: transform .3s cubic-bezier(.2, .7, .3, 1), opacity .3s ease;
     max-width: 400px;
+    box-shadow: var(--pb-shadow-raised);
 }
 
 .pagebolt-toast.show {
@@ -1022,15 +1536,632 @@
 }
 
 .pagebolt-toast.success {
-    background: #16a34a;
+    border-left-color: var(--pb-ok);
 }
 
 .pagebolt-toast.error {
-    background: #dc2626;
+    border-left-color: var(--pb-danger);
 }
 
-/* Responsive */
+/* ─────────────────────────────────────────────────────────────
+   AI import block (AI-12)
+   The screen's entry point: a white card; its button carries the orange.
+   ───────────────────────────────────────────────────────────── */
+
+.pagebolt-ai-import {
+    position: relative;
+    background: var(--pb-surface);
+    border: 1px solid var(--pb-border);
+    border-radius: var(--pb-r-panel);
+    box-shadow: var(--pb-shadow-card);
+    padding: 24px;
+    margin-bottom: 26px;
+}
+
+.pagebolt-ai-import-header {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    margin-bottom: 18px;
+}
+
+.pagebolt-ai-import-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: var(--pb-r-chip);
+    background: var(--pb-elevated);
+    border: 1px solid var(--pb-border);
+    color: var(--pb-text);
+    flex-shrink: 0;
+}
+
+.pagebolt-ai-import-header h3 {
+    margin: 0 0 5px;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -.02em;
+    color: var(--pb-text);
+}
+
+.pagebolt-ai-import-header p {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--pb-text-2);
+}
+
+.pagebolt-ai-import-fields {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.pagebolt-wrap .pagebolt-ai-import-fields input[type="url"] {
+    flex: 1 1 320px;
+    min-width: 240px;
+    padding: 12px 14px;
+    background: var(--pb-surface);
+}
+
+.pagebolt-ai-status {
+    margin: 16px 0 0;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+    color: var(--pb-text);
+}
+
+/* Pulse while a job is running, so a 60s wait does not look frozen. */
+.pagebolt-ai-import[data-state="running"] .pagebolt-ai-status {
+    animation: pagebolt-ai-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes pagebolt-ai-pulse {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: .55; }
+}
+
+.pagebolt-ai-import[data-state="done"] .pagebolt-ai-status {
+    color: var(--pb-ok);
+}
+
+.pagebolt-ai-import[data-state="failed"] .pagebolt-ai-status {
+    color: var(--pb-danger);
+}
+
+/* Import tabs: paste (primary) and URL. */
+.pagebolt-ai-tabs {
+    display: flex;
+    gap: 0;
+    border-bottom: 2px solid var(--pb-border);
+    margin-bottom: 18px;
+}
+
+.pagebolt-ai-tab {
+    position: relative;
+    background: none;
+    border: none;
+    padding: 10px 20px;
+    font-family: var(--pb-font);
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--pb-text-3);
+    cursor: pointer;
+    transition: color .15s;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+}
+
+.pagebolt-ai-tab:hover {
+    color: var(--pb-text);
+}
+
+.pagebolt-ai-tab.is-active {
+    color: var(--pb-accent-strong);
+    border-bottom-color: var(--pb-accent-strong);
+}
+
+.pagebolt-ai-tab-panel {
+    display: none;
+}
+
+.pagebolt-ai-tab-panel.is-active {
+    display: block;
+}
+
+/* Paste block. */
+.pagebolt-ai-paste-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.pagebolt-ai-paste-hint {
+    margin: 0;
+    font-size: 13px;
+    color: var(--pb-text-2);
+    flex: 1;
+}
+
+.pagebolt-ai-paste-hint kbd {
+    display: inline-block;
+    padding: 1px 6px;
+    font-family: var(--pb-mono);
+    font-size: 11.5px;
+    background: var(--pb-surface-alt);
+    border: 1px solid var(--pb-border);
+    border-radius: 4px;
+}
+
+.pagebolt-ai-help-btn {
+    flex-shrink: 0;
+    background: none;
+    border: 1px solid var(--pb-border);
+    border-radius: var(--pb-r-btn);
+    padding: 5px 12px;
+    font-family: var(--pb-font);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--pb-accent-strong);
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+}
+
+.pagebolt-ai-help-btn:hover {
+    background: var(--pb-accent-ring);
+    border-color: var(--pb-accent);
+}
+
+.pagebolt-ai-paste-area {
+    min-height: 200px;
+    max-height: 400px;
+    overflow-y: auto;
+    padding: 16px 18px;
+    background: var(--pb-surface);
+    border: 2px dashed var(--pb-accent);
+    border-radius: var(--pb-r-btn);
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--pb-text);
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+}
+
+.pagebolt-ai-paste-area:focus {
+    border-color: var(--pb-accent-strong);
+    box-shadow: 0 0 0 3px var(--pb-accent-ring);
+}
+
+.pagebolt-ai-paste-area:empty::before {
+    content: attr(data-placeholder);
+    color: var(--pb-text-3);
+    pointer-events: none;
+}
+
+.pagebolt-ai-paste-area img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 4px;
+    margin: 6px 0;
+}
+
+.pagebolt-ai-paste-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.pagebolt-ai-paste-status {
+    font-size: 12.5px;
+    color: var(--pb-text-2);
+}
+
+/* URL tab hint. */
+.pagebolt-ai-url-hint {
+    margin: 10px 0 0;
+    font-size: 12.5px;
+    color: var(--pb-text-3);
+}
+
+/* Generate bar: shared across tabs. */
+.pagebolt-ai-generate-bar {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+/* Help modal. */
+.pagebolt-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, .45);
+}
+
+.pagebolt-modal-overlay[hidden] {
+    display: none;
+}
+
+.pagebolt-modal {
+    background: var(--pb-surface);
+    border-radius: var(--pb-r-panel);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .2);
+    width: 520px;
+    max-width: 92vw;
+    max-height: 85vh;
+    overflow-y: auto;
+}
+
+.pagebolt-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px 0;
+}
+
+.pagebolt-modal-header h3 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--pb-text);
+}
+
+.pagebolt-modal-close {
+    background: none;
+    border: none;
+    font-size: 22px;
+    color: var(--pb-text-3);
+    cursor: pointer;
+    padding: 4px 8px;
+    line-height: 1;
+}
+
+.pagebolt-modal-close:hover {
+    color: var(--pb-text);
+}
+
+.pagebolt-modal-body {
+    padding: 20px 24px 24px;
+}
+
+.pagebolt-help-steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: help-step;
+}
+
+.pagebolt-help-steps li {
+    counter-increment: help-step;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 14px 0 14px 44px;
+    position: relative;
+    border-bottom: 1px solid var(--pb-border);
+}
+
+.pagebolt-help-steps li:last-child {
+    border-bottom: none;
+}
+
+.pagebolt-help-steps li::before {
+    content: counter(help-step);
+    position: absolute;
+    left: 0;
+    top: 14px;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--pb-accent-strong);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.pagebolt-help-steps strong {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--pb-text);
+}
+
+.pagebolt-help-steps span {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--pb-text-2);
+}
+
+.pagebolt-help-steps kbd {
+    display: inline-block;
+    padding: 1px 6px;
+    font-family: var(--pb-mono);
+    font-size: 11.5px;
+    background: var(--pb-surface-alt);
+    border: 1px solid var(--pb-border);
+    border-radius: 4px;
+}
+
+/* Step log (AI-15): the run narrated, so a stall names its own phase. */
+.pagebolt-ai-log-bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 12px;
+}
+
+.pagebolt-ai-log-toggle {
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: var(--pb-font);
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--pb-text-2);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.pagebolt-ai-log-toggle:hover {
+    color: var(--pb-text);
+}
+
+.pagebolt-ai-job-id {
+    font-family: var(--pb-mono);
+    font-size: 11px;
+    color: var(--pb-text-3);
+}
+
+.pagebolt-ai-log {
+    margin-top: 12px;
+    padding: 14px 16px;
+    max-height: 260px;
+    overflow-y: auto;
+    background: var(--pb-surface-alt);
+    border: 1px solid var(--pb-border);
+    border-radius: var(--pb-r-btn);
+}
+
+.pagebolt-ai-log-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.pagebolt-ai-log-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px;
+    padding: 5px 0;
+    font-size: 12px;
+    line-height: 1.5;
+    border-bottom: 1px solid var(--pb-border);
+}
+
+.pagebolt-ai-log-list li:last-child {
+    border-bottom: none;
+}
+
+.pagebolt-ai-log-time {
+    flex: 0 0 52px;
+    font-family: var(--pb-mono);
+    color: var(--pb-text-3);
+    text-align: right;
+}
+
+.pagebolt-ai-log-label {
+    font-weight: 700;
+    color: var(--pb-text-2);
+}
+
+.pagebolt-ai-log-list li.is-error .pagebolt-ai-log-label {
+    color: var(--pb-danger);
+}
+
+.pagebolt-ai-log-list li.is-ok .pagebolt-ai-log-label {
+    color: var(--pb-ok);
+}
+
+/* Detail is diagnostics, not copy: it wraps and stays quiet. */
+.pagebolt-ai-log-detail {
+    flex: 1 1 100%;
+    padding-left: 60px;
+    font-family: var(--pb-mono);
+    font-size: 11px;
+    color: var(--pb-text-3);
+    word-break: break-all;
+}
+
+.pagebolt-ai-quota {
+    margin: 10px 0 0;
+    font-family: var(--pb-mono);
+    font-size: 11.5px;
+    color: var(--pb-text-3);
+}
+
+.pagebolt-ai-note {
+    margin: 14px 0 0;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--pb-text-3);
+}
+
+/* AI: what to generate */
+.pagebolt-ai-options {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+}
+
+.pagebolt-ai-options label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--pb-text);
+    cursor: pointer;
+}
+
+.pagebolt-ai-options-hint {
+    font-size: 12px;
+    color: var(--pb-text-3);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Custom scripts block (per-page pixels/tags)
+   ───────────────────────────────────────────────────────────── */
+
+.pagebolt-scripts-block {
+    background: var(--pb-surface-alt);
+    border: 1px solid var(--pb-border);
+    border-radius: var(--pb-r-card);
+    padding: 22px;
+    margin: 26px 0;
+}
+
+.pagebolt-scripts-block h3 {
+    margin: 0 0 5px;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+}
+
+.pagebolt-scripts-hint {
+    margin: 0 0 18px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--pb-text-2);
+}
+
+.pagebolt-wrap .pagebolt-scripts-block textarea {
+    background: var(--pb-surface);
+    font-family: var(--pb-mono);
+    font-size: 12.5px;
+    line-height: 1.6;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   License screen
+   ───────────────────────────────────────────────────────────── */
+
+.pagebolt-license-badge {
+    display: inline-block;
+    padding: 4px 11px;
+    border-radius: var(--pb-r-pill);
+    font-family: var(--pb-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    background: var(--pb-elevated);
+    border: 1px solid var(--pb-border);
+    color: var(--pb-text-2);
+}
+
+.pagebolt-license-badge.is-ok {
+    background: var(--pb-ok-wash);
+    border-color: var(--pb-ok-border);
+    color: var(--pb-ok);
+}
+
+.pagebolt-license-badge.is-bad {
+    background: var(--pb-danger-wash);
+    border-color: var(--pb-danger-border);
+    color: var(--pb-danger);
+}
+
+.pagebolt-license-details {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.pagebolt-license-details th {
+    width: 220px;
+    text-align: left;
+    padding: 10px 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--pb-text-3);
+    border-bottom: 1px solid var(--pb-border);
+}
+
+.pagebolt-license-details td {
+    padding: 10px 0;
+    font-size: 14px;
+    color: var(--pb-text);
+    border-bottom: 1px solid var(--pb-border);
+}
+
+.pagebolt-license-details tr:last-child th,
+.pagebolt-license-details tr:last-child td {
+    border-bottom: none;
+}
+
+.pagebolt-license-details .is-mono {
+    font-family: var(--pb-mono);
+    letter-spacing: .04em;
+}
+
+/* A licence key is a technical string, not prose. */
+.pagebolt-wrap #pagebolt-license-key {
+    font-family: var(--pb-mono);
+    font-size: 13.5px;
+    letter-spacing: .04em;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Motion — data-reveal blocks, per the design system.
+   Honours a reduced-motion preference.
+   ───────────────────────────────────────────────────────────── */
+
+.pagebolt-wrap [data-reveal] {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity .7s cubic-bezier(.2, .7, .3, 1), transform .7s cubic-bezier(.2, .7, .3, 1);
+}
+
+.pagebolt-wrap [data-reveal].is-revealed {
+    opacity: 1;
+    transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pagebolt-wrap [data-reveal] {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+
+    .pagebolt-wrap * {
+        animation-duration: .001ms !important;
+        transition-duration: .001ms !important;
+    }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Responsive
+   ───────────────────────────────────────────────────────────── */
+
 @media (max-width: 782px) {
+    .pagebolt-wrap {
+        padding: 0 16px 40px;
+    }
+
     .pagebolt-form-grid {
         grid-template-columns: 1fr;
     }
@@ -1051,271 +2182,577 @@
         flex-direction: column;
         align-items: flex-start;
     }
+
+    .pagebolt-header .pagebolt-btn {
+        margin-left: 0;
+    }
+
+    .pagebolt-form-actions {
+        flex-direction: column-reverse;
+    }
+
+    .pagebolt-form-actions .pagebolt-btn {
+        width: 100%;
+    }
 }
 
-/* AI Import block (AI-12) */
-.pagebolt-ai-import {
-    background: linear-gradient(135deg, #faf5ff 0%, #eff6ff 100%);
-    border: 2px solid #ddd6fe;
-    border-radius: 12px;
-    padding: 20px;
-    margin-bottom: 24px;
+/* ─────────────────────────────────────────────────────────────
+   Failed AI import — follows the operator into the content step
+   ───────────────────────────────────────────────────────────── */
+
+.pagebolt-ai-failed-notice {
+    margin: 0 0 20px;
+    padding: 14px 16px;
+    background: var(--pb-danger-wash);
+    border: 1px solid var(--pb-danger-border);
+    border-left: 4px solid var(--pb-danger);
+    border-radius: var(--pb-r-btn);
+    color: var(--pb-text-2);
+    line-height: 1.55;
 }
 
-.pagebolt-ai-import-header {
-    display: flex;
-    gap: 14px;
-    align-items: flex-start;
-    margin-bottom: 16px;
+.pagebolt-ai-failed-notice strong {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--pb-text);
 }
 
-.pagebolt-ai-import-icon {
-    font-size: 24px;
-    line-height: 1.2;
+.pagebolt-ai-failed-reason,
+.pagebolt-ai-failed-retry {
+    display: block;
+    margin-top: 6px;
 }
 
-.pagebolt-ai-import-header h3 {
-    margin: 0 0 4px;
-    font-size: 17px;
-    font-weight: 700;
-    color: #1e293b;
+.pagebolt-ai-failed-reason:empty {
+    display: none;
 }
 
-.pagebolt-ai-import-header p {
-    margin: 0;
-    font-size: 13px;
-    color: #64748b;
-}
+/* ── v2 templates ── */
 
-.pagebolt-ai-import-fields {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-}
-
-.pagebolt-ai-import-fields input[type="url"] {
-    flex: 1 1 320px;
-    min-width: 240px;
-    padding: 11px 14px;
-    font-size: 14px;
-    border: 2px solid #e2e8f0;
-    border-radius: 8px;
-    background: #fff;
-}
-
-.pagebolt-ai-import-fields input[type="url"]:focus {
-    border-color: #8b5cf6;
-    outline: none;
-}
-
-.pagebolt-ai-import-fields select {
-    padding: 10px 12px;
-    font-size: 14px;
-    border: 2px solid #e2e8f0;
-    border-radius: 8px;
-    background: #fff;
-}
-
-.pagebolt-ai-status {
-    margin: 14px 0 0;
-    font-size: 14px;
-    font-weight: 600;
-    color: #6d28d9;
-}
-
-/* Pulse while a job is running, so a 60s wait does not look frozen. */
-.pagebolt-ai-import[data-state="running"] .pagebolt-ai-status {
-    animation: pagebolt-ai-pulse 1.6s ease-in-out infinite;
-}
-
-@keyframes pagebolt-ai-pulse {
-    0%, 100% { opacity: 1; }
-    50%      { opacity: 0.55; }
-}
-
-.pagebolt-ai-import[data-state="done"] .pagebolt-ai-status {
-    color: #15803d;
-}
-
-.pagebolt-ai-import[data-state="failed"] .pagebolt-ai-status {
-    color: #b91c1c;
-}
-
-/* Step log (AI-15): the run narrated, so a stall names its own phase. */
-.pagebolt-ai-log-bar {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-top: 10px;
-}
-
-.pagebolt-ai-log-toggle {
-    background: none;
-    border: none;
-    padding: 0;
-    font-size: 12px;
-    font-weight: 600;
-    color: #6d28d9;
-    text-decoration: underline;
-    cursor: pointer;
-}
-
-.pagebolt-ai-log-toggle:hover {
-    color: #4c1d95;
-}
-
-.pagebolt-ai-job-id {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 11px;
-    color: #94a3b8;
-}
-
-.pagebolt-ai-log {
-    margin-top: 10px;
+/* Step 3: what the text fields accept, once at the top of the form. */
+.pagebolt-v2-tip {
+    margin: 0 0 18px;
     padding: 12px 14px;
-    max-height: 260px;
-    overflow-y: auto;
-    background: #fff;
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
+    background: var(--pb-surface-alt);
+    border: 1px solid var(--pb-border);
+    border-radius: var(--pb-r-btn);
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--pb-text-2);
 }
 
-.pagebolt-ai-log-list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.pagebolt-ai-log-list li {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 8px;
-    padding: 4px 0;
+.pagebolt-v2-tip code {
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--pb-border);
+    color: var(--pb-text);
     font-size: 12px;
-    line-height: 1.5;
-    border-bottom: 1px solid #f1f5f9;
 }
 
-.pagebolt-ai-log-list li:last-child {
-    border-bottom: none;
-}
-
-.pagebolt-ai-log-time {
-    flex: 0 0 52px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    color: #94a3b8;
-    text-align: right;
-}
-
-.pagebolt-ai-log-label {
-    font-weight: 600;
-    color: #334155;
-}
-
-.pagebolt-ai-log-list li.is-error .pagebolt-ai-log-label {
-    color: #b91c1c;
-}
-
-.pagebolt-ai-log-list li.is-ok .pagebolt-ai-log-label {
-    color: #15803d;
-}
-
-/* Detail is diagnostics, not copy: it wraps and stays quiet. */
-.pagebolt-ai-log-detail {
-    flex: 1 1 100%;
-    padding-left: 60px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 11px;
-    color: #64748b;
-    word-break: break-all;
-}
-
-.pagebolt-ai-quota {
-    margin: 8px 0 0;
-    font-size: 12px;
-    color: #64748b;
-}
-
-.pagebolt-ai-note {
-    margin: 12px 0 0;
-    font-size: 12px;
-    color: #7c3aed;
-    opacity: 0.85;
-}
-
-/* Custom scripts block (per-page pixels/tags) */
-.pagebolt-scripts-block {
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    padding: 20px;
-    margin: 24px 0;
-}
-
-.pagebolt-scripts-block h3 {
-    margin: 0 0 4px;
-    font-size: 16px;
-    font-weight: 700;
-    color: #1e293b;
-}
-
-.pagebolt-scripts-hint {
+/* A section's own note (e.g. "these packages also appear further down"). */
+.pagebolt-section-hint {
     margin: 0 0 16px;
-    font-size: 13px;
-    color: #64748b;
 }
 
-.pagebolt-scripts-block textarea {
-    width: 100%;
-    padding: 12px 14px;
-    border: 2px solid #e2e8f0;
-    border-radius: 8px;
-    background: #fff;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 12.5px;
-    line-height: 1.5;
-    resize: vertical;
-}
 
-.pagebolt-scripts-block textarea:focus {
-    border-color: #2563eb;
-    outline: none;
-}
+/* ── Conformidade screen ──────────────────────────────────────────────── */
 
-/* AI: what to generate */
-.pagebolt-ai-options {
+.pagebolt-compliance-switch-row {
     display: flex;
     align-items: center;
-    gap: 18px;
-    flex-wrap: wrap;
-    margin-top: 14px;
+    gap: 10px;
+    margin: 4px 0 20px;
 }
 
-.pagebolt-ai-options label {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 13px;
+.pagebolt-compliance-switch-label {
     font-weight: 600;
-    color: #4c1d95;
+    color: var(--pb-text-strong);
+}
+
+.pagebolt-compliance-hint {
+    display: block;
+    margin-top: 6px;
+    color: var(--pb-text-3);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.pagebolt-compliance-label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 20px;
+    padding: 14px 16px;
+    border: 1px solid var(--pb-border);
+    border-radius: var(--pb-r-input);
+    background: var(--pb-surface-alt);
+    font-size: 13px;
+}
+
+.pagebolt-compliance-label strong {
+    color: var(--pb-text-strong);
+}
+
+.pagebolt-compliance-meta {
+    color: var(--pb-text-3);
+    font-size: 12px;
+}
+
+.pagebolt-compliance-test-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+}
+
+.pagebolt-compliance-test-results {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.pagebolt-compliance-empty {
+    margin: 0;
+    color: var(--pb-text-3);
+}
+
+.pagebolt-compliance-issue {
+    padding: 12px 14px;
+    border: 1px solid var(--pb-border);
+    border-left-width: 4px;
+    border-radius: var(--pb-r-input);
+    background: var(--pb-surface);
+    font-size: 13px;
+}
+
+.pagebolt-compliance-issue.is-fail {
+    border-color: var(--pb-danger-border);
+    border-left-color: var(--pb-danger);
+    background: var(--pb-danger-wash);
+}
+
+.pagebolt-compliance-issue.is-warn {
+    border-color: var(--pb-warn-border);
+    border-left-color: var(--pb-warn);
+    background: var(--pb-warn-wash);
+}
+
+.pagebolt-compliance-issue p {
+    margin: 6px 0 0;
+}
+
+.pagebolt-compliance-issue blockquote {
+    margin: 8px 0 0;
+    padding: 6px 10px;
+    border-left: 2px solid var(--pb-border-strong);
+    background: var(--pb-surface);
+    font-style: italic;
+}
+
+.pagebolt-compliance-issue-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: baseline;
+}
+
+.pagebolt-compliance-status {
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 11px;
+    letter-spacing: .04em;
+}
+
+.is-fail .pagebolt-compliance-status { color: var(--pb-danger); }
+.is-warn .pagebolt-compliance-status { color: var(--pb-warn); }
+
+.pagebolt-compliance-sev {
+    color: var(--pb-text-3);
+    font-size: 12px;
+}
+
+.pagebolt-compliance-rule {
+    color: var(--pb-text-strong);
+}
+
+.pagebolt-compliance-fix {
+    font-weight: 600;
+}
+
+.pagebolt-compliance-issue a {
+    display: inline-block;
+    margin-top: 6px;
+    color: var(--pb-accent-text);
+}
+
+.pagebolt-compliance-lists {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.pagebolt-compliance-list {
+    border: 1px solid var(--pb-border);
+    border-radius: var(--pb-r-input);
+    background: var(--pb-surface);
+}
+
+.pagebolt-compliance-list > summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: baseline;
+    padding: 12px 14px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.pagebolt-compliance-list[open] > summary {
+    border-bottom: 1px solid var(--pb-border);
+}
+
+.pagebolt-compliance-list > .pagebolt-compliance-levels,
+.pagebolt-compliance-list > .pagebolt-form-group,
+.pagebolt-compliance-list > .pagebolt-form-actions {
+    padding: 14px;
+}
+
+.pagebolt-compliance-levels {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+}
+
+.pagebolt-compliance-list textarea {
+    font-family: var(--pb-mono);
+    font-size: 12px;
+}
+
+.pagebolt-compliance-list-count {
+    color: var(--pb-text-3);
+    font-weight: 400;
+    font-size: 12px;
+}
+
+.pagebolt-compliance-edited {
+    padding: 1px 8px;
+    border-radius: var(--pb-r-pill);
+    background: var(--pb-warn-wash);
+    color: var(--pb-warn);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.pagebolt-compliance-subhead {
+    margin: 28px 0 4px;
+    font-size: 15px;
+}
+
+/* ── Compliance score in the editor ───────────────────────────────────────
+   State, never a call to action: green/amber/red tokens only, no orange.
+   The red seal is the danger token on its wash (AA for 11px bold). */
+
+.pagebolt-compliance-bar {
+    margin: 0 0 20px;
+    padding: 14px 16px;
+    border: 1px solid var(--pb-border);
+    border-radius: var(--pb-r-card);
+    background: var(--pb-surface);
+}
+
+.pagebolt-compliance-bar-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+}
+
+.pagebolt-compliance-bar-title {
+    display: flex;
+    flex: 1 1 280px;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 13px;
+}
+
+.pagebolt-compliance-bar-title strong {
+    color: var(--pb-text-strong);
+}
+
+.pagebolt-compliance-bar-title span {
+    color: var(--pb-text-3);
+    font-size: 12px;
+}
+
+.pagebolt-compliance-bar-status {
+    margin: 10px 0 0;
+    color: var(--pb-text-2);
+    font-size: 12px;
+}
+
+.pagebolt-compliance-bar[data-state="error"] .pagebolt-compliance-bar-status {
+    color: var(--pb-danger);
+}
+
+.pagebolt-compliance-bar[data-state="busy"] .pagebolt-compliance-bar-status::before {
+    content: "";
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 6px;
+    border: 2px solid var(--pb-border-strong);
+    border-top-color: var(--pb-text-2);
+    border-radius: 50%;
+    vertical-align: -1px;
+    animation: pagebolt-cspin .8s linear infinite;
+}
+
+@keyframes pagebolt-cspin {
+    to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pagebolt-compliance-bar[data-state="busy"] .pagebolt-compliance-bar-status::before {
+        animation: none;
+    }
+}
+
+/* Badge */
+.pagebolt-cbadge {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    padding: 3px 10px;
+    border: 1px solid var(--pb-border);
+    border-radius: var(--pb-r-pill);
+    background: var(--pb-surface-alt);
+    color: var(--pb-text-2);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.pagebolt-cbadge.band-green  { border-color: var(--pb-ok-border);     background: var(--pb-ok-wash);     color: var(--pb-ok); }
+.pagebolt-cbadge.band-yellow { border-color: var(--pb-warn-border);   background: var(--pb-warn-wash);   color: var(--pb-warn); }
+.pagebolt-cbadge.band-red    { border-color: var(--pb-danger-border); background: var(--pb-danger-wash); color: var(--pb-danger); }
+
+.pagebolt-cbadge-score {
+    font-variant-numeric: tabular-nums;
+}
+
+.pagebolt-cbadge-seal {
+    padding: 0 8px;
+    border-radius: var(--pb-r-pill);
+    background: var(--pb-danger);
+    color: var(--pb-surface);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.pagebolt-cbadge-count,
+.pagebolt-cbadge-stale {
+    color: var(--pb-text-3);
+    font-weight: 500;
+}
+
+.pagebolt-cbadge-page {
+    padding: 0;
+    border: 0;
+    background: none;
     cursor: pointer;
 }
 
-.pagebolt-ai-options-hint {
-    font-size: 12px;
-    color: #64748b;
+.pagebolt-cbadge-page .pagebolt-cbadge {
+    padding: 5px 12px;
+    font-size: 14px;
 }
 
-/* Read-only field for values the AI fills in (detected language) */
-.pagebolt-detected-field {
+.pagebolt-cbadge-page.is-stale .pagebolt-cbadge,
+.pagebolt-cslot.is-stale .pagebolt-cbadge {
+    opacity: .7;
+    border-style: dashed;
+}
+
+/* Score right below a field: small, out of the way of the text itself. */
+.pagebolt-cslot {
+    margin: 4px 0 2px;
+}
+
+.pagebolt-cslot .pagebolt-cbadge {
+    gap: 4px;
+    padding: 0 7px;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.pagebolt-cslot .pagebolt-cbadge-seal {
+    padding: 0 6px;
+    font-size: 10px;
+}
+
+.pagebolt-cslot .pagebolt-cpanel {
+    margin-bottom: 8px;
+}
+
+.pagebolt-cslot-toggle {
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+}
+
+.pagebolt-cslot-toggle:focus-visible,
+.pagebolt-cbadge-page:focus-visible {
+    outline: 2px solid var(--pb-accent);
+    outline-offset: 2px;
+    border-radius: var(--pb-r-pill);
+}
+
+.pagebolt-cslot.is-busy {
+    opacity: .5;
+    pointer-events: none;
+}
+
+/* Panel */
+.pagebolt-cpanel {
     display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.pagebolt-cpanel[hidden] {
+    display: none;
+}
+
+.pagebolt-cpanel h4 {
+    margin: 12px 0 0;
+    font-size: 13px;
+    color: var(--pb-text-strong);
+}
+
+.pagebolt-cpanel-note,
+.pagebolt-cpanel-meta {
+    margin: 0;
+    color: var(--pb-text-3);
+    font-size: 12px;
+}
+
+.pagebolt-cpanel-summary p {
+    margin: 0 0 4px;
+    font-size: 13px;
+}
+
+.pagebolt-compliance-issue-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
     align-items: center;
-    min-height: 44px;
-    padding: 10px 14px;
-    border: 2px dashed #e2e8f0;
-    border-radius: 8px;
-    background: #f8fafc;
-    font-size: 14px;
-    color: #475569;
+    margin-top: 8px;
+}
+
+.pagebolt-compliance-issue-actions a {
+    margin-top: 0;
+}
+
+.pagebolt-compliance-issue-actions .pagebolt-btn {
+    padding: 6px 12px;
+    font-size: 12px;
+}
+
+/* Phase 6: changes the compliance pass made to the generated copy. */
+.pagebolt-cchanges {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--pb-border);
+}
+
+.pagebolt-cchanges[hidden] {
+    display: none;
+}
+
+.pagebolt-cchanges h4 {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--pb-text-strong);
+}
+
+.pagebolt-cchange {
+    padding: 10px 12px;
+    border: 1px solid var(--pb-border);
+    border-radius: var(--pb-r-input);
+    background: var(--pb-surface-alt);
+    font-size: 13px;
+}
+
+.pagebolt-cchange.is-undone {
+    opacity: .75;
+    border-style: dashed;
+}
+
+.pagebolt-cchange-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: baseline;
+}
+
+.pagebolt-cchange-diff {
+    margin: 6px 0 8px;
+    line-height: 1.55;
+}
+
+.pagebolt-cchange-k {
+    color: var(--pb-text-3);
+    font-weight: 600;
+}
+
+.pagebolt-cchange-diff a,
+.pagebolt-cchange-left a {
+    color: var(--pb-accent-text);
+}
+
+.pagebolt-cchange .pagebolt-btn {
+    padding: 6px 12px;
+    font-size: 12px;
+}
+
+.pagebolt-cchange-left {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 13px;
+}
+
+.pagebolt-compliance-table-wrap {
+    overflow-x: auto;
+}
+
+.pagebolt-compliance-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+}
+
+.pagebolt-compliance-table th,
+.pagebolt-compliance-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--pb-border);
+    text-align: right;
+    white-space: nowrap;
+}
+
+.pagebolt-compliance-table th:first-child,
+.pagebolt-compliance-table td:first-child {
+    text-align: left;
+}
+
+.pagebolt-compliance-table th {
+    color: var(--pb-text-3);
+    font-weight: 600;
 }

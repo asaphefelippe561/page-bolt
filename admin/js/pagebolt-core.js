@@ -24,7 +24,7 @@
             var attachment = mediaUploader.state().get('selection').first().toJSON();
             $('#' + targetId).val(attachment.url);
             var $preview = $('#' + targetId + '-preview');
-            $preview.html('<img src="' + attachment.url + '" alt="" style="max-height: 40px; border-radius: 4px;">');
+            $preview.html('<img src="' + attachment.url + '" alt="">');
         });
 
         mediaUploader.open();
@@ -58,12 +58,50 @@
         }, 3000);
     };
 
+    /**
+     * Scroll reveal for [data-reveal] blocks, per the design system.
+     *
+     * The stylesheet starts these at opacity 0, so this has to run — and has to
+     * keep running when it cannot. Hence two fallbacks: no IntersectionObserver
+     * reveals everything at once, and a 1.2s timer reveals whatever is left if
+     * the observer never fires (a hidden tab, a zero-height container).
+     */
+    PageBoltAdmin.initReveal = function() {
+        var $items = $('[data-reveal]');
+        if (!$items.length) return;
+
+        var revealAll = function() {
+            $items.addClass('is-revealed');
+        };
+
+        if (!('IntersectionObserver' in window)) {
+            revealAll();
+            return;
+        }
+
+        var observer = new IntersectionObserver(function(entries) {
+            entries.forEach(function(entry) {
+                if (!entry.isIntersecting) return;
+                entry.target.classList.add('is-revealed');
+                observer.unobserve(entry.target);
+            });
+        }, { threshold: 0.12 });
+
+        $items.each(function() {
+            observer.observe(this);
+        });
+
+        setTimeout(revealAll, 1200);
+    };
+
     $(document).ready(function() {
         // Media picker button — used by the create wizard and the brand kit.
         $(document).on('click', '.pagebolt-upload-btn', function(e) {
             e.preventDefault();
             PageBoltAdmin.openMediaUploader($(this).data('target'));
         });
+
+        PageBoltAdmin.initReveal();
     });
 
 })(jQuery);

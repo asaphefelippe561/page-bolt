@@ -27,6 +27,7 @@ class PageBolt_AI_Log {
 
         set_transient( self::key(), array(
             'run_id'     => $run_id,
+            'job_id'     => '',
             'started_at' => microtime( true ),
             'context'    => $context,
             'entries'    => array(),
@@ -70,6 +71,24 @@ class PageBolt_AI_Log {
         self::to_error_log( $run['run_id'], $entry );
     }
 
+    /**
+     * Ties the run to the backend job, as soon as the job exists.
+     *
+     * Kept in the run itself rather than only in the step that created it:
+     * the header of a copied log is the first thing support reads, and it
+     * used to say "job ?" for a run whose job had been created and had failed.
+     */
+    public static function set_job( $job_id ) {
+        $run = get_transient( self::key() );
+
+        if ( ! is_array( $run ) ) {
+            return;
+        }
+
+        $run['job_id'] = sanitize_text_field( (string) $job_id );
+        set_transient( self::key(), $run, self::TTL );
+    }
+
     /** Convenience for the common "step took N ms" pair. */
     public static function timed( $step, $status, $started, $detail = array() ) {
         $detail['ms'] = round( ( microtime( true ) - $started ) * 1000 );
@@ -81,11 +100,12 @@ class PageBolt_AI_Log {
         $run = get_transient( self::key() );
 
         if ( ! is_array( $run ) ) {
-            return array( 'run_id' => '', 'entries' => array() );
+            return array( 'run_id' => '', 'job_id' => '', 'entries' => array() );
         }
 
         return array(
             'run_id'  => $run['run_id'],
+            'job_id'  => isset( $run['job_id'] ) ? $run['job_id'] : '',
             'entries' => $run['entries'],
         );
     }

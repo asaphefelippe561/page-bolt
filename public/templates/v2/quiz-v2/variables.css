@@ -1,0 +1,109 @@
+/* ==========================================================================
+   Design tokens — página "quiz-robusta" (quiz de 3 perguntas + guia completo)
+   Tema escuro. Para adaptar a outro produto, normalmente basta trocar CORES.
+   ========================================================================== */
+
+:root {
+  /* ---------- CORES ---------- */
+  /* Fundos */
+  --color-bg: #201404;            /* fundo base da página */
+  --color-bg-raised: #402807;     /* topo do gradiente, opções do quiz, ícones */
+  --color-surface: #6a420c;       /* cards (quiz, ingredientes, depoimentos) */
+  --color-line: #6a420c;          /* bordas, bolinhas inativas, hover das opções */
+
+  /* Marca */
+  --color-accent: #ba801f;        /* bordas de destaque, sublinhado dos títulos */
+  --color-accent-light: #daa141;  /* palavra em destaque, rótulos, "+" do FAQ */
+  --color-gold: #ba801f;          /* subtítulo da marca, estrelas, divisória */
+  --color-on-accent: #201404;     /* texto sobre botões e selos */
+
+  /* Texto */
+  --color-ink: #f5ead4;           /* texto principal */
+  --color-soft: #d8c19a;          /* texto secundário */
+
+  /* Gradientes */
+  --gradient-page: radial-gradient(1200px 600px at 50% -10%, var(--color-bg-raised) 0%, var(--color-bg) 55%);
+  --gradient-accent: linear-gradient(180deg, var(--color-accent-light), var(--color-accent));
+
+  /* ---------- TIPOGRAFIA ---------- */
+  --font-serif: Georgia, "Times New Roman", serif;   /* títulos e corpo */
+  --font-ui: Arial, Helvetica, sans-serif;           /* rótulos, botões, rodapé */
+
+  /* Base de texto (herdada do tema WordPress da página original) */
+  --fs-body: clamp(1.125rem, 1.125rem + ((1vw - 0.2rem) * 0.392), 1.375rem);  /* 18px → 22px */
+  --fw-body: 300;          /* deixa <strong> com peso 400 */
+  --ls-body: -0.1px;
+  --fw-heading: 400;       /* títulos sem peso explícito */
+  --lh-heading-base: 1.125;
+
+  --fs-icon-xl: 40px;      /* selo da garantia */
+  --fs-icon-lg: 34px;      /* ✓ do resultado */
+  --fs-h1: 30px;
+  --fs-h1-mobile: 25px;
+  --fs-arrow: 26px;        /* seta "↓" */
+  --fs-h2: 25px;           /* títulos do guia */
+  --fs-h2-result: 23px;
+  --fs-close: 22px;        /* "+" do FAQ */
+  --fs-h3-lg: 21px;        /* título da caixa de compra */
+  --fs-question: 20px;
+  --fs-question-mobile: 18px;
+  --fs-h3: 20px;
+  --fs-brand: 20px;
+  --fs-button: 19px;
+  --fs-lg: 17px;           /* subtítulo, opções do quiz */
+  --fs-body-lg: 16.5px;    /* parágrafos do guia */
+  --fs-base: 16px;
+  --fs-quote: 15.5px;
+  --fs-md: 15px;
+  --fs-sm: 14.5px;
+  --fs-cue: 14px;
+  --fs-xs: 13px;
+  --fs-caption: 12.5px;
+  --fs-tiny: 12px;
+  --fs-legal: 11.5px;
+
+  --fw-semibold: 600;
+  --fw-bold: 700;
+  --fw-extrabold: 800;
+
+  --lh-none: 1;
+  --lh-h1: 1.22;
+  --lh-card: 1.55;
+  --lh-base: 1.6;
+
+  --ls-wide: 1px;
+  --ls-wider: 2px;
+
+  /* ---------- LAYOUT ---------- */
+  --container: 1040px;
+  --container-mobile: 560px;
+  --container-quiz: 520px;
+  --container-guide: 720px;
+  --container-lead: 460px;
+
+  /* ---------- BORDAS ---------- */
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius-button: 13px;
+  --radius-card: 14px;
+  --radius-lg: 16px;
+  --radius-xl: 18px;
+  --radius-pill: 30px;
+
+  /* ---------- SOMBRAS ---------- */
+  --shadow-quiz: 0 10px 30px rgb(0 0 0 / 0.35);
+  --shadow-check: 0 8px 22px rgb(0 0 0 / 0.5);
+  --shadow-button: 0 8px 24px rgb(0 0 0 / 0.45);
+  --shadow-button-peak: 0 8px 34px rgb(0 0 0 / 0.85);
+  --shadow-image: 0 14px 34px -20px rgb(0 0 0 / 0.55);
+
+  /* ---------- MÍDIA ----------
+     Custom properties não funcionam dentro de @media, então os breakpoints
+     ficam documentados aqui e são usados literalmente em style.css:
+
+       --bp-tablet: 900px   conteúdo encolhe para 560px
+       --bp-mobile: 560px   títulos e perguntas menores
+  */
+  --bp-tablet: 900px;
+  --bp-mobile: 560px;
+}

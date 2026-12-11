@@ -1,0 +1,656 @@
+/* ==========================================================================
+   Página "quiz-robusta" — estilos
+   Depende de: variables.css
+   ========================================================================== */
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background: var(--gradient-page);
+  color: var(--color-ink);
+  font-family: var(--font-serif);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-body);
+  letter-spacing: var(--ls-body);
+  line-height: var(--lh-base);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-weight: var(--fw-heading);
+  line-height: var(--lh-heading-base);
+}
+
+/* Quebra de linha "bonita" (evita palavra sozinha na última linha) — herdada do tema */
+blockquote, caption, figcaption, h1, h2, h3, h4, h5, h6, p {
+  text-wrap: pretty;
+}
+
+img {
+  display: block;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* ---------- Layout ---------- */
+.wrap {
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 26px 22px 40px;
+  text-align: center;
+}
+
+.stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+}
+
+.center {
+  flex: 0 1 var(--container-quiz);
+}
+
+/* ---------- Topo ---------- */
+.brand {
+  margin-bottom: 4px;
+  font-family: var(--font-ui);
+  font-size: var(--fs-brand);
+  font-weight: var(--fw-extrabold);
+  letter-spacing: var(--ls-wide);
+  color: var(--color-ink);
+}
+
+.tagline {
+  margin-bottom: 20px;
+  font-family: var(--font-ui);
+  font-size: var(--fs-md);
+  color: var(--color-gold);
+}
+
+/* ---------- Hero ---------- */
+h1 {
+  margin: 6px 0 10px;
+  font-size: var(--fs-h1);
+  line-height: var(--lh-h1);
+  color: var(--color-ink);
+}
+
+h1 em {
+  font-style: normal;
+  color: var(--color-accent-light);
+}
+
+.sub {
+  max-width: var(--container-lead);
+  margin: 0 auto 22px;
+  font-size: var(--fs-lg);
+  color: var(--color-soft);
+}
+
+/* ---------- Quiz ---------- */
+.quiz {
+  margin: 0 auto;
+  padding: 22px 20px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-quiz);
+}
+
+.step {
+  display: none;
+}
+
+.step.is-active {
+  display: block;
+  animation: fade 0.4s ease;
+}
+
+.qnum {
+  margin-bottom: 8px;
+  font-family: var(--font-ui);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--ls-wide);
+  text-transform: uppercase;
+  color: var(--color-accent-light);
+}
+
+.q {
+  margin: 0 0 18px;
+  font-size: var(--fs-question);
+  font-weight: var(--fw-bold);
+  color: var(--color-ink);
+}
+
+.opt {
+  display: block;
+  width: 100%;
+  margin: 10px 0;
+  padding: 15px 18px;
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  color: var(--color-ink);
+  font-family: inherit;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  transition:
+    transform 0.12s ease,
+    background 0.2s,
+    border-color 0.2s;
+}
+
+.opt:hover {
+  background: var(--color-line);
+  border-color: var(--color-accent);
+  transform: translateY(-2px);
+}
+
+.dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.dots i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--color-line);
+  transition: background 0.3s;
+}
+
+.dots i.on {
+  background: var(--color-accent-light);
+}
+
+/* Resultado */
+.check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 66px;
+  height: 66px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: var(--gradient-accent);
+  color: var(--color-on-accent);
+  font-size: var(--fs-icon-lg);
+  box-shadow: var(--shadow-check);
+}
+
+.result h2 {
+  margin: 2px 0 8px;
+  font-size: var(--fs-h2-result);
+  color: var(--color-ink);
+}
+
+.result p {
+  max-width: 440px;
+  margin: 0 auto 20px;
+  font-size: var(--fs-base);
+  color: var(--color-soft);
+}
+
+.sublink {
+  margin-top: 12px;
+  font-family: var(--font-ui);
+  font-size: var(--fs-xs);
+  color: var(--color-soft);
+}
+
+/* ---------- Botões de compra ---------- */
+.cta,
+.buy {
+  display: block;
+  padding: 17px 24px;
+  background: var(--gradient-accent);
+  color: var(--color-on-accent);
+  font-family: var(--font-ui);
+  font-size: var(--fs-button);
+  font-weight: var(--fw-extrabold);
+  text-decoration: none;
+  border-radius: var(--radius-button);
+  animation: pulse 2.2s infinite;
+  transition:
+    background 0.18s ease,
+    color 0.18s ease,
+    transform 0.18s ease;
+}
+
+.buy {
+  padding: 16px 24px;
+}
+
+.cta:hover,
+.cta:focus-visible,
+.buy:hover,
+.buy:focus-visible {
+  transform: translateY(-2px);
+}
+
+/* ---------- Guia ---------- */
+.scrollcue {
+  margin: 26px auto 0;
+  font-family: var(--font-ui);
+  font-size: var(--fs-cue);
+  color: var(--color-soft);
+  animation: bob 1.8s infinite;
+}
+
+.scrollcue b {
+  display: block;
+  font-size: var(--fs-arrow);
+  line-height: var(--lh-none);
+  color: var(--color-accent-light);
+}
+
+.robust {
+  max-width: var(--container-guide);
+  margin: 34px auto 0;
+  text-align: left;
+}
+
+/* Revelar ao rolar: só esconde se o JS estiver ativo */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.6s ease,
+    transform 0.6s ease;
+}
+
+.js .reveal.in {
+  opacity: 1;
+  transform: none;
+}
+
+.rdiv {
+  margin: 0 0 6px;
+  text-align: center;
+  font-family: var(--font-ui);
+  font-size: var(--fs-xs);
+  letter-spacing: var(--ls-wider);
+  text-transform: uppercase;
+  color: var(--color-gold);
+}
+
+.robust h2 {
+  margin: 34px 0 6px;
+  text-align: left;
+  font-size: var(--fs-h2);
+  color: var(--color-ink);
+}
+
+.robust h2::after {
+  content: "";
+  display: block;
+  width: 52px;
+  height: 3px;
+  margin-top: 8px;
+  border-radius: 2px;
+  background: var(--color-accent);
+}
+
+.robust p {
+  margin: 0 0 15px;
+  font-size: var(--fs-body-lg);
+  color: var(--color-ink);
+}
+
+.robust p strong {
+  color: var(--color-ink);
+}
+
+/* Ingredientes */
+.rcard {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin: 12px 0;
+  padding: 16px 18px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+}
+
+.rcard .badge {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 42px;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-raised);
+  color: var(--color-accent-light);
+  font-family: var(--font-ui);
+  font-size: var(--fs-tiny);
+  font-weight: var(--fw-extrabold);
+}
+
+.rcard h4 {
+  margin: 0 0 3px;
+  font-family: var(--font-ui);
+  font-size: var(--fs-base);
+  color: var(--color-ink);
+}
+
+.rcard p {
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-card);
+  color: var(--color-soft);
+}
+
+/* Depoimentos */
+.tcard {
+  margin: 12px 0;
+  padding: 15px 18px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+}
+
+.tcard .th {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 7px;
+}
+
+.tcard .av {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--gradient-accent);
+  color: var(--color-on-accent);
+  font-family: var(--font-ui);
+  font-size: var(--fs-base);
+  font-weight: var(--fw-extrabold);
+}
+
+.tcard p {
+  margin: 0;
+  font-size: var(--fs-quote);
+  font-style: italic;
+  color: var(--color-ink);
+}
+
+.tcard .nm {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
+  color: var(--color-ink);
+}
+
+.tcard .st {
+  font-family: var(--font-ui);
+  font-size: var(--fs-xs);
+  letter-spacing: var(--ls-wide);
+  color: var(--color-gold);
+}
+
+/* Imagem do produto */
+.social-img {
+  width: 100%;
+  max-width: 440px;
+  margin: 18px auto 6px;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-image);
+}
+
+.social-img img {
+  width: 100%;
+  height: auto;
+}
+
+/* Garantia */
+.guarantee {
+  margin: 18px 0;
+  padding: 22px;
+  text-align: center;
+  background: var(--color-surface);
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius-lg);
+}
+
+.guarantee .seal {
+  font-size: var(--fs-icon-xl);
+}
+
+.guarantee h3 {
+  margin: 6px 0;
+  font-family: var(--font-ui);
+  font-size: var(--fs-h3);
+  color: var(--color-ink);
+}
+
+.guarantee p {
+  margin: 0;
+  font-size: var(--fs-md);
+  color: var(--color-soft);
+}
+
+/* FAQ */
+.rfaq {
+  margin: 10px 0;
+  overflow: hidden;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+}
+
+.rfaq details {
+  border-bottom: 1px solid var(--color-line);
+}
+
+.rfaq details:last-child {
+  border-bottom: none;
+}
+
+.rfaq summary {
+  position: relative;
+  padding: 14px 40px 14px 18px;
+  list-style: none;
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
+  color: var(--color-ink);
+}
+
+.rfaq summary::-webkit-details-marker {
+  display: none;
+}
+
+.rfaq summary::after {
+  content: "+";
+  position: absolute;
+  top: 11px;
+  right: 16px;
+  font-size: var(--fs-close);
+  color: var(--color-accent-light);
+  transition: transform 0.2s;
+}
+
+.rfaq details[open] summary::after {
+  transform: rotate(45deg);
+}
+
+.rfaq .a {
+  padding: 0 18px 14px;
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  color: var(--color-soft);
+}
+
+/* Caixa de compra */
+.buybox {
+  margin: 20px 0;
+  padding: 22px;
+  text-align: center;
+  background: var(--color-surface);
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius-lg);
+}
+
+.buybox .pill {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 20px;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-family: var(--font-ui);
+  font-size: var(--fs-tiny);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--ls-wide);
+}
+
+.buybox h3 {
+  margin: 10px 0 4px;
+  font-family: var(--font-ui);
+  font-size: var(--fs-h3-lg);
+  color: var(--color-ink);
+}
+
+.buybox .price {
+  margin: 0 0 14px;
+  font-size: var(--fs-md);
+  color: var(--color-soft);
+}
+
+.buybox .price s {
+  color: var(--color-soft);
+}
+
+.buysmall {
+  margin-top: 10px;
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  color: var(--color-soft);
+}
+
+/* ---------- Rodapé ---------- */
+.trust {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-ui);
+  font-size: var(--fs-caption);
+  color: var(--color-soft);
+}
+
+.trust li {
+  padding: 6px 13px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+}
+
+.disclaimer {
+  max-width: var(--container-quiz);
+  margin: 26px auto 0;
+  font-family: var(--font-ui);
+  font-size: var(--fs-legal);
+  line-height: var(--lh-base);
+  color: var(--color-soft);
+}
+
+.footlinks {
+  margin-top: 14px;
+  font-family: var(--font-ui);
+  font-size: var(--fs-xs);
+  color: var(--color-soft);
+}
+
+.footlinks a {
+  margin: 0 7px;
+  color: var(--color-soft);
+  text-decoration: none;
+}
+
+/* ---------- Animações ---------- */
+@keyframes fade {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pulse {
+  0%, 100% { box-shadow: var(--shadow-button); }
+  50% { box-shadow: var(--shadow-button-peak); }
+}
+
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(7px); }
+}
+
+/* ---------- Mídia (valores de --bp-* em variables.css) ---------- */
+
+/* --bp-tablet */
+@media (max-width: 900px) {
+  .wrap { max-width: var(--container-mobile); }
+  .center {
+    flex: 1 1 100%;
+    max-width: var(--container-mobile);
+  }
+}
+
+/* --bp-mobile */
+@media (max-width: 560px) {
+  h1 { font-size: var(--fs-h1-mobile); }
+  .q { font-size: var(--fs-question-mobile); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .js .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}

@@ -2,7 +2,7 @@
 
 Especificação do que a Edge Function precisa devolver em `content` quando
 `template === 'review'`. O lado do plugin já está pronto: `ajax_start` aceita
-`review`, e `populateContentFields()` preenche os 12 campos do wizard.
+`review`, e `populateContentFields()` preenche os 14 campos do wizard.
 
 ## Campos
 
@@ -20,6 +20,8 @@ exatamente a que está na primeira coluna.
 | `cons` | `string[]` | textarea | uma por linha |
 | `comparison` | `string` | textarea | comparação com alternativas |
 | `price_guarantee` | `string` | textarea | preço e garantia |
+| `guarantee_text` | `string` | textarea | texto da seção de garantia; `''` quando a origem não oferece garantia |
+| `guarantee_days` | `number` | input numérico | prazo da garantia — **não** está no schema da copy: vem do `guarantee_days` do brief via `withBriefFacts()`; `0` = sem prazo declarado |
 | `faq` | `{question, answer}[]` | textarea | vira `P: … \| R: …` por linha |
 | `cta_text` | `string` | input | também preenche o CTA do Step 2 |
 | `disclosure` | `string` | textarea | aviso de afiliado |
@@ -124,9 +126,17 @@ JSON.stringify(buildCopySchema('review')).length
 3. `sections_off` não se aplica ao review (não há toggles). Se o schema for
    compartilhado entre templates, exclua a propriedade nesse ramo — é
    orçamento de grammar gasto à toa.
-4. O review não tem slots de imagem no wizard hoje, então a chamada B2 não tem
-   onde entregar. Ou pule B2 para `review`, ou aceite que o resultado é
-   descartado.
+4. Imagens: o review tem `brand_logo` e `main` (a foto do produto, impressa
+   acima dos benefícios). `TEMPLATE_SLOTS.review` e `imageFields('review')`
+   listam os dois; o mapper aplica a mesma whitelist do `main` do robust, então
+   selo nunca vira a foto do produto.
+
+### Garantia
+
+O template só imprime a seção quando há `guarantee_text` ou `guarantee_days`.
+Com prazo, o selo SVG (`pagebolt_guarantee_seal()`) mostra o número; sem prazo,
+mostra "satisfação garantida" com um check — nunca um número inventado. Sem
+nenhum dos dois a origem não ofereceu garantia, e a página não promete uma.
 
 ### Campo sem informação fica vazio
 

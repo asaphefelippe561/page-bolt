@@ -16,3 +16,6 @@ node_modules/
 
 # Logs
 *.log
+
+# Calibration output (tests/calibrate.php) — regenerated on every run.
+tests/fixtures/calibration-report.json

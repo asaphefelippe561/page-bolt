@@ -10,11 +10,11 @@ $presells = get_posts( array(
 ) );
 ?>
 <div class="pagebolt-wrap">
-    <div class="pagebolt-header">
-        <h1>PageBolt AI</h1>
-        <p class="pagebolt-subtitle">Minhas Páginas</p>
-        <a href="<?php echo esc_url( admin_url( 'admin.php?page=pagebolt-create' ) ); ?>" class="pagebolt-btn pagebolt-btn-primary">+ Criar Nova Página</a>
-    </div>
+    <?php PageBolt_Admin::render_header( 'Minhas Páginas', array(
+        'url'   => admin_url( 'admin.php?page=pagebolt-create' ),
+        'label' => 'Criar Nova Página',
+        'icon'  => 'plus',
+    ) ); ?>
 
     <?php if ( empty( $presells ) ) : ?>
         <div class="pagebolt-empty-state">
@@ -33,24 +33,19 @@ $presells = get_posts( array(
                     </tr>
                 </thead>
                 <tbody>
-                    <?php foreach ( $presells as $presell ) :
+                    <?php
+                    $catalog = PageBolt_Admin::templates_catalog();
+
+                    foreach ( $presells as $presell ) :
                         $template = get_post_meta( $presell->ID, '_pagebolt_template', true );
                         $status   = $presell->post_status;
-
-                        $template_labels = array(
-                            'simple' => 'Simples',
-                            'cookie' => 'Consentimento de Cookies',
-                            'age'    => 'Verificação de Idade',
-                            'robust' => 'Robusta',
-                            'review' => 'Review',
-                        );
                     ?>
                         <tr data-post-id="<?php echo esc_attr( $presell->ID ); ?>">
                             <td>
                                 <strong><?php echo esc_html( $presell->post_title ); ?></strong>
                                 <br><small><?php echo esc_html( get_permalink( $presell->ID ) ); ?></small>
                             </td>
-                            <td><?php echo esc_html( $template_labels[ $template ] ?? $template ); ?></td>
+                            <td><?php echo esc_html( $catalog[ $template ]['name'] ?? $template ); ?></td>
                             <td>
                                 <span class="pagebolt-status pagebolt-status-<?php echo esc_attr( $status ); ?>">
                                     <?php echo $status === 'publish' ? 'Publicada' : 'Rascunho'; ?>

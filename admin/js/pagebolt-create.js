@@ -35,6 +35,7 @@
                 PageBoltAdmin.selectedTemplate = card.data('template');
                 $('.pagebolt-template-card').removeClass('selected');
                 card.addClass('selected');
+                PageBoltAdmin.applyTemplateColors(PageBoltAdmin.selectedTemplate);
                 PageBoltAdmin.goToStep(2);
             });
 
@@ -46,6 +47,33 @@
 
             $(document).on('click', '.pagebolt-prev-step', function() {
                 PageBoltAdmin.goToStep(PageBoltAdmin.currentStep - 1);
+            });
+
+            // Once the operator picks a colour, choosing another template no
+            // longer resets the four colours to that template's design.
+            $(document).on('input change', '#pagebolt-offer-form input[type="color"]', function(e) {
+                if (e.originalEvent) PageBoltAdmin._colorsTouched = true;
+                PageBoltAdmin.markActivePalette();
+            });
+
+            // Ready-made palettes: the button opens the list, a click on a
+            // palette fills the four colours (and counts as a manual choice).
+            $(document).on('click', '#pagebolt-palettes-toggle', function() {
+                var $list = $('#pagebolt-palettes-list');
+                var open = $list.prop('hidden');
+                $list.prop('hidden', !open);
+                $(this).attr('aria-expanded', open ? 'true' : 'false');
+                if (open) PageBoltAdmin.markActivePalette();
+            });
+
+            $(document).on('click', '.pagebolt-palette', function() {
+                var $p = $(this);
+                $('#pagebolt-color-button').val($p.data('button'));
+                $('#pagebolt-color-button-text').val($p.data('button-text'));
+                $('#pagebolt-color-background').val($p.data('background'));
+                $('#pagebolt-color-text').val($p.data('text'));
+                PageBoltAdmin._colorsTouched = true;
+                $('#pagebolt-offer-form input[type="color"]').trigger('change');
             });
 
             $(document).on('click', '#pagebolt-save-draft', function() {
@@ -141,6 +169,38 @@
             });
         },
 
+        /**
+         * Pre-fills the four colours with the ones the template was designed in.
+         *
+         * The quiz is a dark page; opening it on the wizard's white default
+         * would show the operator a page nobody designed. Only for a new page,
+         * and only until the operator picks a colour by hand.
+         */
+        applyTemplateColors: function(template) {
+            if (this.postId || this._colorsTouched) return;
+            var colors = (pagebolt.template_colors && pagebolt.template_colors[template]) || pagebolt.template_colors._default;
+            if (!colors) return;
+            $('#pagebolt-color-button').val(colors.button);
+            $('#pagebolt-color-button-text').val(colors.button_text);
+            $('#pagebolt-color-background').val(colors.background);
+            $('#pagebolt-color-text').val(colors.text);
+        },
+
+        /** Highlights the palette that matches the four current colours, if any. */
+        markActivePalette: function() {
+            var current = [
+                $('#pagebolt-color-button').val(),
+                $('#pagebolt-color-button-text').val(),
+                $('#pagebolt-color-background').val(),
+                $('#pagebolt-color-text').val()
+            ].join('|').toLowerCase();
+            $('.pagebolt-palette').each(function() {
+                var $p = $(this);
+                var colors = [$p.data('button'), $p.data('button-text'), $p.data('background'), $p.data('text')].join('|').toLowerCase();
+                $p.toggleClass('active', colors === current).attr('aria-pressed', colors === current ? 'true' : 'false');
+            });
+        },
+
         checkUrlParams: function() {
             var urlParams = new URLSearchParams(window.location.search);
             var template = urlParams.get('template');
@@ -148,6 +208,7 @@
 
             if (template) {
                 this.selectedTemplate = template;
+                if (!editId) this.applyTemplateColors(template);
                 this.goToStep(2);
             }
 
@@ -224,6 +285,13 @@
 
             var disclosureField = $('[data-section="disclosure"]');
             if (!disclosureField.length) disclosureField = $('[name="content_disclosure"]');
+            // v2: each template names the field that carries its disclosure.
+            var v2Disclosure = pagebolt.v2_disclosure && pagebolt.v2_disclosure[this.selectedTemplate];
+            if (v2Disclosure) {
+                var parts = v2Disclosure.split('.');
+                disclosureField = $('[data-section="' + parts[0] + '"][data-key="' + parts[1] + '"]');
+                if ($('[data-toggle-section="' + parts[0] + '"]').prop('checked') === false) disclosureField = $();
+            }
             var hasDisclosure = disclosureField.length && disclosureField.val();
 
             this.setCheckItem('check-affiliate-link', !!link);
@@ -231,16 +299,29 @@
             this.setCheckItem('check-disclosure', !!hasDisclosure);
         },
 
-        setCheckItem: function(id, passed) {
-            var $item = $('#' + id);
-            $item.find('.pagebolt-check-icon').html(passed ? '&#9989;' : '&#10060;');
+        // Line icons, not emojis: the design system rules those out, and an
+        // emoji check renders as a different colour on every platform.
+        checkIcons: {
+            pass: '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
+            fail: '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>'
         },
 
-        savePresell: function(status) {
+        setCheckItem: function(id, passed) {
+            $('#' + id).find('.pagebolt-check-icon')
+                .toggleClass('is-pass', !!passed)
+                .html(passed ? this.checkIcons.pass : this.checkIcons.fail);
+        },
+
+        /**
+         * Everything the wizard would save, read from the screen. The save and
+         * the compliance check send the same fields, so the page evaluated is
+         * the page that would be saved.
+         */
+        presellPayload: function(status) {
             var self = this;
             var contentData;
 
-            if (self.selectedTemplate === 'robust' || self.selectedTemplate === 'simple' || self.selectedTemplate === 'cookie' || self.selectedTemplate === 'age') {
+            if (self.selectedTemplate === 'robust' || self.selectedTemplate === 'simple' || self.selectedTemplate === 'cookie' || self.selectedTemplate === 'age' || self.isV2(self.selectedTemplate)) {
                 contentData = self.collectRobustContent();
             } else {
                 contentData = {};
@@ -288,6 +369,24 @@
                 // pagebolt_merge_content() in the template helpers.
                 content_source: this._contentFromAi ? 'ai' : 'manual',
             };
+
+            // Only on screen when the compliance check is on.
+            if ($('#pagebolt-niche').length) {
+                data.niche = $('#pagebolt-niche').val();
+            }
+            // Phase 6 change list ("origem → trocado por"), kept with the page.
+            if (self._complianceChanges) {
+                data.compliance_changes = JSON.stringify(self._complianceChanges);
+            }
+
+            return { data: data, content: contentData };
+        },
+
+        savePresell: function(status) {
+            var self = this;
+            var payload = self.presellPayload(status);
+            var data = payload.data;
+            var contentData = payload.content;
 
             $.post(pagebolt.ajax_url, data, function(response) {
                 if (response.success) {
@@ -342,11 +441,11 @@
                 $('#pagebolt-brand-name').val(d.brand_name || '');
                 $('#pagebolt-brand-logo').val(d.brand_logo || '');
                 if (d.brand_logo) {
-                    $('#pagebolt-brand-logo-preview').html('<img src="' + d.brand_logo + '" alt="" style="max-height: 40px; border-radius: 4px;">');
+                    $('#pagebolt-brand-logo-preview').html('<img src="' + d.brand_logo + '" alt="">');
                 }
                 $('#pagebolt-favicon').val(d.favicon || '');
                 if (d.favicon) {
-                    $('#pagebolt-favicon-preview').html('<img src="' + d.favicon + '" alt="" style="max-height: 24px; border-radius: 4px;">');
+                    $('#pagebolt-favicon-preview').html('<img src="' + d.favicon + '" alt="">');
                 }
                 $('#pagebolt-color-button').val(d.color_button || '#16a34a');
                 $('#pagebolt-color-background').val(d.color_background || '#ffffff');
@@ -358,9 +457,11 @@
                 $('#pagebolt-cta-text').val(d.cta_text || '');
                 $('#pagebolt-main-image').val(d.main_image || '');
                 if (d.main_image) {
-                    $('#pagebolt-main-image-preview').html('<img src="' + d.main_image + '" alt="" style="max-height: 40px; border-radius: 4px;">');
+                    $('#pagebolt-main-image-preview').html('<img src="' + d.main_image + '" alt="">');
                 }
 
+                $('#pagebolt-niche').val(d.niche || '');
+                self._complianceChanges = d.compliance_changes || null;
                 $('#pagebolt-custom-script-head').val(d.custom_script_head || '');
                 $('#pagebolt-custom-script-body').val(d.custom_script_body || '');
 
@@ -370,7 +471,13 @@
                 // edits: reverting it to 'manual' would let the sample copy
                 // back in behind the operator.
                 self._contentFromAi = ( d.content_source === 'ai' );
+                // A saved page is what it is: the warning about a failed import
+                // belonged to the run that just ended, not to this page.
+                if (self.setAiFailureNotice) self.setAiFailureNotice(false);
                 self._loadedContent = d.content;
+
+                // Other modules (the compliance badges) pick up the saved page here.
+                $(document).trigger('pagebolt:presell-loaded', [d]);
 
                 // Go to step 2 (user can navigate from there)
                 self.goToStep(2);

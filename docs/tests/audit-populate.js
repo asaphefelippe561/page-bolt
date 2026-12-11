@@ -64,7 +64,8 @@ const reviewContent = {
   headline:'AI:headline', intro:'AI:intro', methodology:'AI:methodology',
   target_audience:'AI:target', benefits:['b1','b2','b3'], pros:['p1','p2'], cons:['c1'],
   comparison:'AI:comparison', price_guarantee:'AI:price', cta_text:'AI:cta',
-  disclosure:'AI:disclosure', faq:[{question:'q',answer:'a'}]
+  disclosure:'AI:disclosure', faq:[{question:'q',answer:'a'}],
+  guarantee_days:42, guarantee_text:'AI:guarantee'
 };
 
 let totalFail = 0;
@@ -132,4 +133,106 @@ for (const tpl of ['simple','robust','cookie','age','review']) {
   console.log(`${ok?'OK   ':'FALHA'} ${tpl.padEnd(7)} ${String(fields.size-vazios.length).padStart(2)}/${String(fields.size).padStart(2)} campos` +
               ` + ${nRep} lista(s)` + (ok ? '' : `\n        FALTOU: ${problemas.join(', ')}`));
 }
+// ---------- v2: build → collect devolve o mesmo conteúdo ----------
+//
+// Os templates v2 montam o formulário a partir da spec (pagebolt-form-v2.js)
+// e o populate É o build com os valores salvos. O que pode quebrar é o
+// contrato com collectRobustContent(): um data-section/data-key errado faz o
+// campo aparecer na tela e sumir no save. Aqui cada campo recebe um marcador,
+// o HTML é lido pelas mesmas regras do collect, e o conteúdo tem de voltar
+// idêntico — campo a campo, item a item.
+const specs = defaults.__v2_specs || {};
+global.pagebolt.v2_specs = specs;
+global.$.isArray = Array.isArray;
+const $extend = (deep, ...objs) => {
+  if (deep !== true) return Object.assign(deep, ...objs);
+  return JSON.parse(JSON.stringify(Object.assign(Array.isArray(objs[0]) ? [] : {}, ...objs.slice(1))));
+};
+global.$.extend = $extend;
+global.PageBoltAdmin.repeatTemplates = {};
+require(path.join(ROOT, 'admin/js/pagebolt-form-v2.js'));
+
+const unesc = v => v.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+const attr = (tag, name) => { const m = new RegExp(name + '="([^"]*)"').exec(tag); return m ? unesc(m[1]) : null; };
+
+// Lê o HTML como collectRobustContent() lê o DOM.
+function collect(html) {
+  const out = { sections_enabled: {} };
+  const re = /<div class="pagebolt-repeat-wrapper"[^>]*>|<div class="pagebolt-repeat-item">|<button type="button" class="pagebolt-btn pagebolt-btn-secondary pagebolt-repeat-add"|<input[^>]*>|<textarea[^>]*>([\s\S]*?)<\/textarea>|<select[^>]*>([\s\S]*?)<\/select>/g;
+  let m, wrap = null, item = null;
+  while ((m = re.exec(html))) {
+    const tag = m[0];
+    if (tag.startsWith('<div class="pagebolt-repeat-wrapper"')) {
+      wrap = { section: attr(tag, 'data-section'), key: attr(tag, 'data-key'), items: [] };
+      out[wrap.section] = out[wrap.section] || {};
+      out[wrap.section][wrap.key] = wrap.items;
+      continue;
+    }
+    if (tag.startsWith('<div class="pagebolt-repeat-item">')) { item = {}; wrap.items.push(item); continue; }
+    if (tag.startsWith('<button')) { wrap = null; item = null; continue; }
+    if (/data-toggle-section/.test(tag)) { out.sections_enabled[attr(tag, 'data-toggle-section')] = /\schecked/.test(tag); continue; }
+    const key = attr(tag, 'data-key');
+    if (key === null) continue;
+    let val;
+    if (tag.startsWith('<textarea')) val = unesc(m[1]);
+    else if (tag.startsWith('<select')) { const sel = /<option value="([^"]*)" selected>/.exec(m[2]); val = sel ? unesc(sel[1]) : (/<option value="([^"]*)"/.exec(m[2]) || [])[1]; }
+    else val = attr(tag, 'value') || '';
+    const section = attr(tag, 'data-section');
+    if (section) { out[section] = out[section] || {}; out[section][key] = val; }
+    else if (item) item[key] = val;
+  }
+  return out;
+}
+
+// Duas passadas por template: página feita à mão (todo campo) e página vinda da
+// IA (sem imagem nem link, que o backend não gera, e sem a copy de exemplo).
+for (const [tpl, fromAi] of Object.keys(specs).flatMap(t => [[t, false], [t, true]])) {
+  let n = 0;
+  const content = { sections_enabled: {} };
+  const generated = f => !fromAi || (f.type !== 'image' && f.type !== 'url');
+  const fieldValue = f => f.type === 'select' ? Object.keys(f.options).pop() : 'AI' + (++n) + ' <b>&"x</b>';
+  for (const section of specs[tpl]) {
+    content[section.name] = {};
+    // Alterna ligado/desligado para provar que o toggle também volta.
+    content.sections_enabled[section.name] = n % 2 === 0;
+    for (const f of section.fields.filter(generated)) {
+      content[section.name][f.key] = f.type === 'repeat'
+        ? [0, 1, 2].map(() => Object.fromEntries(f.fields.filter(generated).map(sub => [sub.key, fieldValue(sub)])))
+        : fieldValue(f);
+    }
+  }
+
+  PageBoltAdmin.selectedTemplate = tpl;
+  PageBoltAdmin._contentFromAi = fromAi;
+  const html = PageBoltAdmin.buildV2Fields(tpl, content);
+  const back = collect(html);
+
+  const problems = [];
+  const walk = (a, b, p) => {
+    if (Array.isArray(a)) {
+      if (!Array.isArray(b) || a.length !== b.length) { problems.push(p + ' (lista)'); return; }
+      a.forEach((x, i) => walk(x, b[i], p + '[' + i + ']'));
+    } else if (a && typeof a === 'object') {
+      for (const k of Object.keys(a)) walk(a[k], b ? b[k] : undefined, p ? p + '.' + k : k);
+    } else if (String(a) !== String(b)) problems.push(p);
+  };
+  walk(content, back, '');
+
+  // Toda linha nova (+ adicionar) tem o mesmo formato das existentes.
+  for (const section of specs[tpl]) for (const f of section.fields) {
+    if (f.type !== 'repeat') continue;
+    const key = 'v2|' + tpl + '|' + section.name + '|' + f.key;
+    const row = PageBoltAdmin.repeatTemplates[key];
+    if (!row) { problems.push(section.name + '.' + f.key + ' (+ adicionar sem template)'); continue; }
+    const keys = (row(0).match(/data-key="([^"]+)"/g) || []).map(s => s.slice(10, -1));
+    if (keys.join() !== f.fields.map(x => x.key).join()) problems.push(section.name + '.' + f.key + ' (+ adicionar com campos diferentes)');
+  }
+
+  if (fromAi && /MemoHoney|Memohoney/.test(html)) problems.push('copy de exemplo no formulário da IA');
+  const nFields = specs[tpl].reduce((t, s) => t + s.fields.length, 0);
+  const ok = problems.length === 0;
+  if (!ok) totalFail++;
+  console.log(`${ok && !problems.length ? 'OK   ' : 'FALHA'} ${(tpl + (fromAi ? ' (IA)' : '')).padEnd(25)} ${String(nFields).padStart(3)} campos, ${n} valores ida e volta` + (ok ? '' : `\n        FALTOU: ${problems.slice(0, 20).join(', ')}`));
+}
+
 process.exit(totalFail ? 1 : 0);

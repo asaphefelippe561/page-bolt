@@ -86,6 +86,35 @@ class PageBolt_Ajax {
             update_post_meta( $post_id, '_pagebolt_' . $key, $value );
         }
 
+        // Compliance niche: only a known value is stored; anything else is
+        // dropped rather than guessed (the default niche then applies).
+        if ( isset( $_POST['niche'] ) && class_exists( 'PageBolt_Compliance_Rules' ) ) {
+            $niche = sanitize_key( wp_unslash( $_POST['niche'] ) );
+            if ( in_array( $niche, PageBolt_Compliance_Rules::load()->niches(), true ) ) {
+                update_post_meta( $post_id, '_pagebolt_niche', $niche );
+            } elseif ( '' === $niche ) {
+                delete_post_meta( $post_id, '_pagebolt_niche' );
+            }
+        }
+
+        // Phase 6: what the compliance pass changed in the generated copy
+        // (shown in the editor as "origem → trocado por"), and the hashes of
+        // the page it was imported from (rule IO-004, copied content).
+        if ( class_exists( 'PageBolt_Compliance' ) && PageBolt_Compliance::enabled() ) {
+            if ( isset( $_POST['compliance_changes'] ) ) {
+                $changes = json_decode( wp_unslash( $_POST['compliance_changes'] ), true );
+                if ( is_array( $changes ) ) {
+                    update_post_meta( $post_id, '_pagebolt_compliance_changes', PageBolt_Compliance::clean_changes( $changes ) );
+                }
+            }
+            $shingles_key = 'pagebolt_src_shingles_' . get_current_user_id();
+            $shingles     = get_transient( $shingles_key );
+            if ( is_array( $shingles ) && $shingles && 'ai' === ( $_POST['content_source'] ?? '' ) ) {
+                update_post_meta( $post_id, '_pagebolt_source_shingles', array_map( 'intval', $shingles ) );
+                delete_transient( $shingles_key );
+            }
+        }
+
         // Which merge base the templates use at render time: 'ai' pages start
         // from a blank skeleton so no sample copy can reach them, hand-built
         // ones keep the sample defaults. See pagebolt_merge_content().
@@ -278,6 +307,14 @@ class PageBolt_Ajax {
             'utm_passthrough' => $meta['utm_passthrough'],
             'content'        => $meta['content'],
             'content_source' => $meta['content_source'],
+            'niche'          => $meta['niche'],
+            'compliance_changes' => class_exists( 'PageBolt_Compliance' ) && PageBolt_Compliance::enabled()
+                ? ( get_post_meta( $post_id, '_pagebolt_compliance_changes', true ) ?: null )
+                : null,
+            // Last compliance report, so the editor shows it on load.
+            'compliance_report' => class_exists( 'PageBolt_Compliance' ) && PageBolt_Compliance::enabled()
+                ? ( get_post_meta( $post_id, '_pagebolt_compliance_report', true ) ?: null )
+                : null,
             // Only returned to users who could have written them in the first
             // place — the wizard hides the fields for everyone else.
             'custom_script_head' => current_user_can( 'unfiltered_html' ) ? $meta['custom_script_head'] : '',

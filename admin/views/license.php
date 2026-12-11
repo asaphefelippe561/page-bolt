@@ -36,10 +36,7 @@ $expires_label    = $state['expires_at'] ? $fmt_date( $state['expires_at'] ) : '
 $last_check_label = $state['last_check'] ? $fmt_date( $state['last_check'] ) : '—';
 ?>
 <div class="pagebolt-wrap">
-    <div class="pagebolt-header">
-        <h1>PageBolt AI</h1>
-        <p class="pagebolt-subtitle">Licença</p>
-    </div>
+    <?php PageBolt_Admin::render_header( 'Licença' ); ?>
 
     <?php if ( $activated && ! $can_premium ) : ?>
         <div class="notice notice-warning" style="margin-bottom:16px;">
@@ -66,38 +63,38 @@ $last_check_label = $state['last_check'] ? $fmt_date( $state['last_check'] ) : '
             </form>
         <?php else : ?>
             <h2>Status da licença</h2>
-            <table class="pagebolt-license-details" style="width:100%;border-collapse:collapse;">
+            <table class="pagebolt-license-details">
                 <tbody>
                     <tr>
-                        <th style="text-align:left;padding:8px 0;width:220px;">Status</th>
-                        <td style="padding:8px 0;">
+                        <th>Status</th>
+                        <td>
                             <span class="pagebolt-license-badge<?php echo $can_premium ? ' is-ok' : ' is-bad'; ?>"><?php echo esc_html( $status_label ); ?></span>
                         </td>
                     </tr>
                     <tr>
-                        <th style="text-align:left;padding:8px 0;">Plano</th>
-                        <td style="padding:8px 0;"><?php echo esc_html( $state['plan'] ?: '—' ); ?></td>
+                        <th>Plano</th>
+                        <td><?php echo esc_html( $state['plan'] ?: '—' ); ?></td>
                     </tr>
                     <tr>
-                        <th style="text-align:left;padding:8px 0;">Validade</th>
-                        <td style="padding:8px 0;"><?php echo esc_html( $expires_label ); ?></td>
+                        <th>Validade</th>
+                        <td><?php echo esc_html( $expires_label ); ?></td>
                     </tr>
                     <tr>
-                        <th style="text-align:left;padding:8px 0;">Domínio ativado</th>
-                        <td style="padding:8px 0;"><?php echo esc_html( $state['domain'] ?: PageBolt_License::get_domain() ); ?></td>
+                        <th>Domínio ativado</th>
+                        <td><?php echo esc_html( $state['domain'] ?: PageBolt_License::get_domain() ); ?></td>
                     </tr>
                     <tr>
-                        <th style="text-align:left;padding:8px 0;">Chave</th>
-                        <td style="padding:8px 0;">•••• •••• <?php echo esc_html( $state['key_last_four'] ?: '••••' ); ?></td>
+                        <th>Chave</th>
+                        <td class="is-mono">•••• •••• <?php echo esc_html( $state['key_last_four'] ?: '••••' ); ?></td>
                     </tr>
                     <tr>
-                        <th style="text-align:left;padding:8px 0;">Última verificação</th>
-                        <td style="padding:8px 0;"><?php echo esc_html( $last_check_label ); ?></td>
+                        <th>Última verificação</th>
+                        <td><?php echo esc_html( $last_check_label ); ?></td>
                     </tr>
                 </tbody>
             </table>
 
-            <div class="pagebolt-form-actions" style="display:flex;gap:8px;margin-top:16px;">
+            <div class="pagebolt-form-actions">
                 <button type="button" class="pagebolt-btn" id="pagebolt-license-refresh">Verificar agora</button>
                 <button type="button" class="pagebolt-btn pagebolt-btn-danger" id="pagebolt-license-deactivate">Desativar neste site</button>
             </div>

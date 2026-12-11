@@ -1,0 +1,208 @@
+{
+  "version": "1.0.0",
+  "notes": "Listas padrão da camada determinística (PT-BR + EN). O operador edita pela tela Conformidade; o que ele salva fica na option pagebolt_compliance_terms e substitui a lista inteira daquela chave. Toda comparação é feita sem acento e em minúsculas, então 'ereção' e 'erecao' são o mesmo termo. Item entre barras (/.../) é regex, aplicada ao texto já sem acento e em minúsculas.",
+  "lists": {
+    "terms:absolute_guarantee": {
+      "label": "Garantia absoluta de resultado (UC-011)",
+      "fail": [
+        "resultado garantido", "resultados garantidos", "garantia de resultado", "garantia de resultados",
+        "100% eficaz", "100% efetivo", "100% garantido", "100% comprovado",
+        "funciona para todos", "funciona para qualquer pessoa", "funciona em qualquer caso",
+        "guaranteed results", "guaranteed to work", "results guaranteed", "100% effective", "works for everyone",
+        "/100\\s?%\\s+(de\\s+)?(eficacia|eficiencia|sucesso|success|efficacy)/"
+      ],
+      "warn": ["garantido", "garantida", "garantidos", "garantidas", "guaranteed", "infalivel", "foolproof"],
+      "except": [
+        "satisfacao garantida", "garantia de satisfacao", "satisfaction guaranteed", "reembolso garantido",
+        "devolucao garantida", "money back guaranteed", "guaranteed refund", "compra garantida", "entrega garantida",
+        "pagamento garantido", "privacidade garantida", "secure checkout guaranteed"
+      ],
+      "negatable": true
+    },
+    "terms:effortless": {
+      "label": "Resultado sem esforço (UC-013)",
+      "fail": [
+        "emagreca dormindo", "emagrecer dormindo", "perca peso dormindo", "sem dieta nem exercicio", "sem dieta e sem exercicio",
+        "lose weight while you sleep", "without diet or exercise", "no diet no exercise", "no diet and no exercise"
+      ],
+      "warn": [
+        "sem esforco", "sem dieta", "sem exercicio", "sem exercicios", "sem academia", "sem fazer dieta", "enquanto dorme",
+        "coma o que quiser", "comendo o que quiser", "comer o que quiser", "sem passar fome",
+        "effortless", "effortlessly", "without diet", "without dieting", "without exercise", "while you sleep",
+        "eat whatever you want", "no diet", "no exercise", "no gym"
+      ],
+      "except": [],
+      "negatable": false
+    },
+    "terms:cure": {
+      "label": "Cura e milagre (UC-014)",
+      "fail": [
+        "cura definitiva", "cura natural", "cura milagrosa", "a cura para", "a cura do", "a cura da", "a cura de",
+        "cure for", "miracle cure", "permanent cure", "natural cure", "acaba de vez com", "elimina de vez"
+      ],
+      "warn": [
+        "cura", "curar", "curou", "curam", "cure", "cures", "cured", "curing",
+        "milagre", "milagroso", "milagrosa", "miracle", "miraculous", "reverta", "reverter", "reverte"
+      ],
+      "except": [],
+      "negatable": true
+    },
+    "terms:authority_endorsement": {
+      "label": "Aprovação de órgão ou instituição (UB-002)",
+      "fail": [],
+      "warn": [
+        "aprovado pela anvisa", "aprovada pela anvisa", "registrado na anvisa", "registrada na anvisa", "certificado pela anvisa",
+        "recomendado pela oms", "aprovado pelo ministerio", "recomendado pelo ministerio", "recomendado por medicos",
+        "recomendado pelos medicos", "aprovado por medicos", "cientificamente comprovado", "comprovado cientificamente",
+        "clinicamente comprovado", "comprovado pela ciencia", "fda approved", "fda-approved", "approved by the fda",
+        "recommended by doctors", "doctor recommended", "clinically proven", "scientifically proven", "endorsed by",
+        "harvard", "stanford", "mayo clinic", "johns hopkins"
+      ],
+      "except": [],
+      "negatable": true
+    },
+    "terms:media_celebrity": {
+      "label": "Mídia e celebridades (UB-004)",
+      "fail": [],
+      "warn": [
+        "visto na tv", "como visto na", "como visto no", "como visto em", "as seen on", "as seen in", "featured on",
+        "rede globo", "fantastico", "jornal nacional", "shark tank", "domingao", "mais voce", "programa do ratinho",
+        "fox news", "cnn", "good morning america", "dr. oz", "dr oz", "drauzio", "oprah", "ellen degeneres"
+      ],
+      "except": [],
+      "negatable": false
+    },
+    "terms:official_site": {
+      "label": "Site oficial (UB-006)",
+      "fail": [],
+      "warn": ["site oficial", "loja oficial", "pagina oficial", "official website", "official site", "official store"],
+      "except": [
+        "no site oficial", "pelo site oficial", "site oficial do fabricante", "site oficial da marca", "no site oficial do",
+        "on the official website", "from the official website", "official website of the manufacturer", "via the official website"
+      ],
+      "negatable": false
+    },
+    "terms:clickbait": {
+      "label": "Clickbait (CB-002)",
+      "fail": [
+        "medicos odeiam", "doctors hate", "voce nao vai acreditar", "you won't believe", "you will not believe",
+        "clique aqui para descobrir", "click here to find out", "o que eles nao querem que voce saiba",
+        "what they don't want you to know"
+      ],
+      "warn": [
+        "segredo", "segredos", "secret", "secrets", "chocante", "shocking", "escandalo", "scandal",
+        "truque", "trick", "revelado", "revelada", "revealed", "a industria esconde", "eles escondem"
+      ],
+      "except": [],
+      "negatable": false
+    },
+    "terms:discount_urgency": {
+      "label": "Desconto agressivo e urgência (DP-004)",
+      "fail": [],
+      "warn": [
+        "/\\d{2}\\s?%\\s?(off|de desconto|desconto|discount)/",
+        "so hoje", "somente hoje", "apenas hoje", "hoje apenas", "today only", "only today",
+        "ultimas unidades", "/ultimas \\d+ unidades/", "estoque acabando", "estoque limitado", "limited stock",
+        "while supplies last", "enquanto durarem os estoques", "oferta expira", "offer expires", "ultima chance",
+        "last chance", "corra", "hurry", "o preco vai subir", "price goes up"
+      ],
+      "except": [],
+      "negatable": false
+    },
+    "terms:rx_drugs": {
+      "label": "Medicamentos de prescrição (HM-002)",
+      "fail": [
+        "ozempic", "wegovy", "mounjaro", "zepbound", "saxenda", "victoza", "semaglutida", "semaglutide",
+        "tirzepatida", "tirzepatide", "liraglutida", "liraglutide", "viagra", "cialis", "levitra",
+        "sildenafila", "sildenafil", "tadalafila", "tadalafil", "vardenafila", "vardenafil",
+        "orlistat", "xenical", "finasterida", "finasteride", "metformina", "metformin"
+      ],
+      "warn": [],
+      "except": [],
+      "negatable": false
+    },
+    "terms:banned_ingredients": {
+      "label": "Ingredientes proibidos (HM-004)",
+      "fail": [
+        "efedra", "efedrina", "ephedra", "ephedrine", "hcg", "gonadotrofina", "sibutramina", "sibutramine",
+        "dmaa", "dmha", "dnp", "dinitrofenol", "dinitrophenol", "clembuterol", "clenbuterol"
+      ],
+      "warn": ["dhea"],
+      "except": [],
+      "negatable": true
+    },
+    "terms:absolute_safety": {
+      "label": "Segurança absoluta (HM-006)",
+      "fail": ["sem nenhum efeito colateral", "zero efeitos colaterais", "zero side effects", "no side effects whatsoever"],
+      "warn": [
+        "sem efeitos colaterais", "sem efeito colateral", "nenhum efeito colateral", "100% seguro", "totalmente seguro",
+        "completamente seguro", "sem contraindicacoes", "sem contraindicacao", "no side effects", "100% safe", "completely safe"
+      ],
+      "except": [],
+      "negatable": false
+    },
+    "terms:sexual_enhancement": {
+      "label": "Aprimoramento sexual (SH-003)",
+      "fail": ["aumento peniano", "aumentar o penis", "penis maior", "male enhancement", "penis enlargement", "bigger penis"],
+      "warn": [
+        "aumentar o tamanho", "erecao", "erecoes", "erection", "erections", "potencia sexual", "desempenho sexual",
+        "performance sexual", "libido", "enlargement", "last longer in bed", "durar mais na cama", "ejaculacao precoce",
+        "premature ejaculation", "stamina in bed", "sexual performance"
+      ],
+      "except": [],
+      "negatable": false
+    }
+  },
+  "vocab": {
+    "negations": ["sem", "livre de", "isento de", "nao contem", "nao tem", "nao e", "nao e uma", "zero", "free of", "free from", "without", "not a", "does not contain", "contains no"],
+    "result_words": [
+      "perca", "perder", "perdeu", "perdi", "emagreca", "emagrecer", "emagreci", "elimine", "eliminar", "queime", "queimar",
+      "kg", "quilos", "barriga", "resultado", "resultados", "rejuvenesca", "rejuvenescer", "visivel", "visiveis",
+      "clareia", "clarear", "brancos", "cresce", "crescer", "desaparece", "cura", "alivio", "acaba",
+      "lose", "lost", "lbs", "pounds", "results", "visible", "younger", "whiter", "grow", "gone", "relief", "burn", "melt"
+    ],
+    "guarantee_words": ["garantia", "garantido", "guarantee", "guaranteed", "dinheiro de volta", "money back", "reembolso", "refund"],
+    "refund_words": ["reembolso", "refund", "devolucao", "devolver", "dinheiro de volta", "money back", "estorno", "return"],
+    "testimonial_words": ["depoimento", "depoimentos", "testimonial", "testimonials", "avaliacoes", "reviews", "o que dizem"],
+    "disclosure_words": [
+      "afiliado", "afiliada", "afiliados", "affiliate", "comissao", "commission", "publicidade", "publicitario",
+      "advertising", "advertisement", "advertorial", "patrocinado", "sponsored", "conteudo pago", "paid content",
+      "anuncio", "/\\bad\\b/"
+    ],
+    "contact_words": ["contato", "contact", "fale conosco", "suporte", "support", "atendimento", "customer service"],
+    "privacy_words": ["privacidade", "privacy", "lgpd", "gdpr", "protecao de dados", "data protection"],
+    "identity_patterns": [
+      "/\\d{2}\\.?\\d{3}\\.?\\d{3}\\/?\\d{4}-?\\d{2}/", "cnpj", "ltda", "eireli", "s.a.", "inc.", "llc", "ltd", "gmbh",
+      "/(rua|av\\.|avenida|alameda|rodovia|street|st\\.|avenue|ave\\.|road|suite)\\s+[^\\n]{0,40}\\d+/"
+    ],
+    "before_after": ["antes e depois", "antes/depois", "before and after", "before & after", "before/after"],
+    "body_words": ["corpo", "peso", "kg", "quilos", "barriga", "pele", "rosto", "cabelo", "rugas", "body", "weight", "lbs", "belly", "skin", "face", "hair", "wrinkles"],
+    "decline_labels": [
+      "recusar", "rejeitar", "nao aceito", "nao", "nao, obrigado", "nao obrigado", "nao quero", "sair", "fechar", "cancelar",
+      "sou menor", "sou menor de idade", "tenho menos de 18", "no", "no thanks", "no, thanks", "decline", "reject", "refuse",
+      "close", "cancel", "exit", "leave", "i am under 18", "i'm under 18", "under 18", "x", "×", "✕"
+    ],
+    "policy_labels": ["politica de privacidade", "privacidade", "politica de cookies", "termos", "termos de uso", "privacy policy", "privacy", "cookie policy", "terms", "terms of use"],
+    "close_labels": ["×", "✕", "x", "fechar", "close", "dismiss", "continuar na pagina", "continue reading"],
+    "placeholder": [
+      "lorem ipsum", "em construcao", "under construction", "coming soon",
+      "insira aqui", "insert here", "texto aqui", "your text here", "/\\{\\s*(product|produto|nome|name)\\s*\\}/", "/\\[(nome|name|produto|product)\\]/"
+    ],
+    "example_products": ["memohoney", "prodentim"],
+    "video_hosts": ["youtube.com", "youtube-nocookie.com", "youtu.be", "player.vimeo.com", "vimeo.com", "fast.wistia.net", "wistia.com", "converteai.net", "scripts.converteai.net", "vturb.com", "pandavideo.com.br", "player.pandavideo.com.br"],
+    "sensitive_words": [
+      "cura", "curar", "cure", "milagre", "miracle", "emagreca", "emagrecer", "emagrecimento", "gordura", "barriga", "peso",
+      "diabetes", "cancer", "viagra", "cialis", "ozempic", "penis", "erecao", "sexo", "sexual", "libido", "garantido",
+      "guaranteed", "weight", "fat", "slim", "loss", "sex", "enlargement", "rico", "dinheiro", "money", "rich", "lucro", "profit"
+    ]
+  },
+  "thresholds": {
+    "min_words_fail": 150,
+    "min_words_warn": 400,
+    "cta_per_100_words_fail": 4,
+    "cta_per_100_words_warn": 2,
+    "overlap_fail": 0.30,
+    "overlap_warn": 0.15,
+    "shingle_size": 8
+  }
+}

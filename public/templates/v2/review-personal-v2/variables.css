@@ -1,0 +1,122 @@
+/* ==========================================================================
+   Design tokens — página "review-terceira-pessoa" (review em 1ª pessoa, blog)
+   Para adaptar a outro produto, normalmente basta trocar a seção CORES.
+   ========================================================================== */
+
+:root {
+  /* ---------- CORES ---------- */
+  /* Marca */
+  --color-primary: #201404;        /* topo, títulos, fundo do veredito e da barra fixa */
+  --color-primary-2: #402807;      /* destaques em negrito, links, gradiente do veredito */
+  --color-accent: #ba801f;         /* barra de leitura, sublinhado dos títulos, estrelas */
+  --color-accent-light: #daa141;   /* topo do gradiente dos botões, iniciais dos ingredientes */
+  --color-cta-text: #0f2035;       /* texto dos botões dourados */
+
+  /* Neutros */
+  --color-bg: #ffffff;             /* área do artigo */
+  --color-page: #f7ecd9;           /* fundo fora do artigo, tabelas, cards */
+  --color-surface: #ffffff;
+  --color-ink: #26313f;            /* texto base */
+  --color-muted: #6b7480;
+  --color-strike: #a9afb8;         /* preço riscado */
+  --color-line: #e9e6df;
+  --color-track: #e6e1d6;          /* trilho das barras de nota */
+  --color-on-dark: #ffffff;
+  --color-on-dark-soft: #dce3ee;   /* texto do veredito */
+  --color-on-dark-faint: #cdd6e4;  /* "/5" do veredito */
+
+  /* Estado */
+  --color-success: #1f7a4d;        /* prós, selo "Verified", botões BUY NOW */
+  --color-danger: #b23b3b;         /* contras */
+  --color-alert-bg: #fdf3f2;
+  --color-alert-line: #e8c4c0;
+  --color-alert-text: #7a3b36;
+
+  /* Avatares dos depoimentos */
+  --gradient-avatar-1: linear-gradient(135deg, #1b3352, #0f2035);
+  --gradient-avatar-2: linear-gradient(135deg, #1f7a4d, #0e4a2e);
+  --gradient-avatar-3: linear-gradient(135deg, #c8962b, #8a6418);
+
+  --gradient-cta: linear-gradient(180deg, var(--color-accent-light), var(--color-accent));
+  --gradient-verdict: linear-gradient(135deg, var(--color-primary), var(--color-primary-2));
+
+  /* ---------- TIPOGRAFIA ---------- */
+  --font-serif: Georgia, "Times New Roman", serif;   /* corpo e títulos */
+  --font-ui: Arial, Helvetica, sans-serif;           /* rótulos, tabelas, botões */
+
+  /* Base de texto (peso e espaçamento herdados do tema WordPress da página original) */
+  --fs-body: 18px;
+  --fs-body-mobile: 17px;
+  --fw-body: 300;
+  --ls-body: -0.1px;
+  --fw-heading: 400;
+  --lh-heading-base: 1.125;
+
+  --fs-score: 44px;        /* nota do veredito */
+  --fs-h1: 38px;
+  --fs-h1-mobile: 29px;
+  --fs-h2: 25px;
+  --fs-h2-mobile: 21px;
+  --fs-price: 24px;
+  --fs-close: 22px;        /* "+" do FAQ */
+  --fs-stars-lg: 20px;
+  --fs-cta: 18px;
+  --fs-qty: 17px;
+  --fs-sticky: 17px;
+  --fs-base: 16px;
+  --fs-md: 15px;
+  --fs-sm: 14px;
+  --fs-xs: 13px;
+  --fs-caption: 12.5px;
+  --fs-tiny: 12px;
+  --fs-micro: 11px;
+
+  --fw-semibold: 600;
+  --fw-bold: 700;
+  --fw-extrabold: 800;
+
+  --lh-none: 1;
+  --lh-h1: 1.2;
+  --lh-card: 1.6;
+  --lh-legal: 1.7;
+  --lh-base: 1.75;
+
+  /* ---------- LAYOUT ---------- */
+  --container: 760px;
+  --container-cta: 520px;
+  --gutter: 22px;
+
+  /* ---------- BORDAS ---------- */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-icon: 9px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 14px;
+  --radius-pill: 20px;
+  --radius-chip: 30px;
+
+  /* ---------- SOMBRAS ---------- */
+  --glow-a: rgb(200 150 43 / 0.3);    /* pulso dos botões (mínimo) */
+  --glow-b: rgb(200 150 43 / 0.6);    /* pulso dos botões (máximo) */
+  --shadow-cta-hover: inset 0 0 0 999px rgb(255 255 255 / 0.34), 0 10px 24px rgb(0 0 0 / 0.22);
+  --shadow-pack-hover: 0 12px 26px rgb(15 32 53 / 0.14);
+  --shadow-sticky: 0 -4px 14px rgb(0 0 0 / 0.25);
+  --shadow-product: drop-shadow(0 10px 22px rgb(0 0 0 / 0.18));
+
+  /* ---------- CAMADAS ---------- */
+  --z-sticky: 70;
+  --z-progress: 100;
+
+  /* ---------- MÍDIA ----------
+     Custom properties não funcionam dentro de @media, então os breakpoints
+     ficam documentados aqui e são usados literalmente em style.css:
+
+       --bp-wide:   860px   pacotes deixam de "vazar" para fora da coluna
+       --bp-packs:  680px   pacotes empilhados
+       --bp-mobile: 600px   tipografia menor
+  */
+  --bp-wide: 860px;
+  --bp-packs: 680px;
+  --bp-mobile: 600px;
+}

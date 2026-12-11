@@ -155,7 +155,24 @@ class PageBolt_AI_Fetch {
         // last thing it could cut.
         $favicon = self::favicon( $html, $final_url );
 
-        return self::result( self::clean( $html ), $final_url, 'plugin_ok', '', $code, $depth, $favicon );
+        $cleaned = self::clean( $html );
+
+        // JS-rendered page: the HTML came back but carries almost no visible
+        // text (Svelte, React, Framer shells). Try a rendering service that
+        // executes the page's scripts and returns the visible content.
+        if ( self::visible_text_length( $cleaned ) < self::MIN_TEXT ) {
+            $render_result = self::fetch_rendered( $final_url );
+            if ( '' !== $render_result['html'] ) {
+                $r = self::result( $render_result['html'], $final_url, 'plugin_ok', '', $code, $depth, $favicon );
+                $r['render_debug'] = $render_result['debug'];
+                return $r;
+            }
+            $r = self::result( $cleaned, $final_url, 'plugin_ok', '', $code, $depth, $favicon );
+            $r['render_debug'] = $render_result['debug'];
+            return $r;
+        }
+
+        return self::result( $cleaned, $final_url, 'plugin_ok', '', $code, $depth, $favicon );
     }
 
     /**
@@ -167,7 +184,7 @@ class PageBolt_AI_Fetch {
             '#<script\b[^>]*>.*?</script>#is',
             '#<style\b[^>]*>.*?</style>#is',
             '#<svg\b[^>]*>.*?</svg>#is',
-            '#<!--(?!\[if).*?-->#s',
+            '#<!--.*?-->#s',
         );
 
         $cleaned = preg_replace( $patterns, '', $html );
@@ -380,6 +397,170 @@ class PageBolt_AI_Fetch {
         $text = trim( (string) $text );
 
         return ( mb_strlen( $text ) > $limit ) ? mb_substr( $text, 0, $limit ) . '…' : $text;
+    }
+
+    /**
+     * Rendering fallback for JS-only pages (Svelte, React, Framer, etc.).
+     *
+     * Uses Jina Reader to load the page in a headless browser, wait for the
+     * DOM to settle, and return the rendered content as markdown, which is
+     * then converted to minimal HTML. Runs from the customer's hosting —
+     * not the backend — so the entire fetch-to-generate pipeline sees good
+     * HTML from the start, with no extra phases or timing pressure.
+     *
+     * @param string $url The page URL to render.
+     * @return string HTML with the rendered content, or '' on failure.
+     */
+    private static function fetch_rendered( $url ) {
+        $headers = array(
+            'X-Timeout' => '15',
+        );
+
+        if ( defined( 'PAGEBOLT_JINA_API_KEY' ) && PAGEBOLT_JINA_API_KEY ) {
+            $headers['Authorization'] = 'Bearer ' . PAGEBOLT_JINA_API_KEY;
+        }
+
+        // Encode the target URL's query string so it stays as part of the
+        // Jina Reader path rather than being parsed as r.jina.ai's own query.
+        $jina_url = 'https://r.jina.ai/' . self::encode_nested_url( $url );
+
+        $response = wp_remote_get( $jina_url, array(
+            'timeout'    => 45,
+            'user-agent' => self::USER_AGENT,
+            'headers'    => $headers,
+        ) );
+
+        if ( is_wp_error( $response ) ) {
+            return array(
+                'html'  => '',
+                'debug' => 'wp_error:' . $response->get_error_message(),
+            );
+        }
+
+        $code = (int) wp_remote_retrieve_response_code( $response );
+        if ( 200 !== $code ) {
+            return array(
+                'html'  => '',
+                'debug' => 'http_' . $code,
+            );
+        }
+
+        $markdown = wp_remote_retrieve_body( $response );
+        if ( ! $markdown ) {
+            return array(
+                'html'  => '',
+                'debug' => 'empty_body',
+            );
+        }
+
+        $html = self::markdown_to_html( $markdown, $url );
+        return array(
+            'html'  => $html,
+            'debug' => 'ok:md=' . strlen( $markdown ) . ',html=' . strlen( $html ),
+        );
+    }
+
+    /**
+     * Encodes a target URL so its query string stays in the path component
+     * when wrapped inside another URL (e.g. https://r.jina.ai/<target>).
+     *
+     * Without this, PHP's parse_url (used by wp_remote_get) treats the
+     * target's ?params as belonging to the outer URL.
+     */
+    private static function encode_nested_url( $url ) {
+        $pos = strpos( $url, '?' );
+        if ( false === $pos ) {
+            return $url;
+        }
+        // Encode ? and & in the query portion so they stay in the path.
+        $base  = substr( $url, 0, $pos );
+        $query = substr( $url, $pos );
+        return $base . str_replace(
+            array( '?', '&', '=' ),
+            array( '%3F', '%26', '%3D' ),
+            $query
+        );
+    }
+
+    /**
+     * Converts Jina Reader markdown into minimal HTML that the backend
+     * extractor can process: headings, images, paragraphs, lists and links.
+     *
+     * @param string $md      Jina Reader output.
+     * @param string $base_url Page URL for resolving relative image paths.
+     * @return string HTML document.
+     */
+    private static function markdown_to_html( $md, $base_url ) {
+        // Strip the Jina header lines.
+        $start = strpos( $md, 'Markdown Content:' );
+        $body  = ( false !== $start ) ? trim( substr( $md, $start + 17 ) ) : trim( $md );
+
+        // Extract title from the header.
+        $title = '';
+        if ( preg_match( '/^Title:\s*(.+)/m', $md, $m ) ) {
+            $title = trim( $m[1] );
+        }
+
+        $lines = explode( "\n", $body );
+        $out   = array();
+
+        foreach ( $lines as $raw ) {
+            $line = rtrim( $raw );
+
+            // Headings: ## Text
+            if ( preg_match( '/^(#{1,6})\s+(.+)/', $line, $m ) ) {
+                $level = strlen( $m[1] );
+                $out[] = '<h' . $level . '>' . esc_html( $m[2] ) . '</h' . $level . '>';
+                continue;
+            }
+
+            // Images: ![alt](url)
+            if ( preg_match( '/^!\[([^\]]*)\]\(([^)]+)\)/', $line, $m ) ) {
+                $src = self::resolve_url( $m[2], $base_url );
+                $out[] = '<img src="' . esc_attr( $src ) . '" alt="' . esc_attr( $m[1] ) . '">';
+                continue;
+            }
+
+            // List items: * text, - text, 1. text
+            if ( preg_match( '/^[\*\-]\s+(.+)/', $line, $m ) ) {
+                $out[] = '<li>' . esc_html( $m[1] ) . '</li>';
+                continue;
+            }
+            if ( preg_match( '/^\d+[.)]\s+(.+)/', $line, $m ) ) {
+                $out[] = '<li>' . esc_html( $m[1] ) . '</li>';
+                continue;
+            }
+
+            // Blank line.
+            if ( '' === trim( $line ) ) {
+                continue;
+            }
+
+            // Everything else is a paragraph.
+            $out[] = '<p>' . esc_html( $line ) . '</p>';
+        }
+
+        return '<html><head><title>' . esc_html( $title ) . '</title></head><body>'
+            . implode( "\n", $out )
+            . '</body></html>';
+    }
+
+    /**
+     * Resolves a URL against a base. Absolute URLs pass through unchanged.
+     */
+    private static function resolve_url( $url, $base_url ) {
+        if ( preg_match( '#^https?://#i', $url ) ) {
+            return $url;
+        }
+        $parts = wp_parse_url( $base_url );
+        if ( ! $parts || empty( $parts['scheme'] ) || empty( $parts['host'] ) ) {
+            return $url;
+        }
+        $root = $parts['scheme'] . '://' . $parts['host'];
+        if ( 0 === strpos( $url, '/' ) ) {
+            return $root . $url;
+        }
+        return $root . '/' . ltrim( $url, '/' );
     }
 
     private static function result( $html, $final_url, $status, $error, $http = 0, $hops = 0, $favicon = '', $retryable = true ) {

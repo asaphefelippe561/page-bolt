@@ -20,23 +20,31 @@
 
     var POLL_INTERVAL     = 3000;
     var POLL_INTERVAL_MAX = 10000;  // Backoff ceiling after a rejected poll.
-    var POLL_TIMEOUT      = 420000; // Hard ceiling; the per-phase limits fire first.
+    var POLL_TIMEOUT      = 600000; // Hard ceiling (10 min); the per-phase limits fire first.
 
     // How long a single phase may sit still before the run is declared dead.
     // The whole pipeline runs in well under three minutes when it is healthy,
     // so anything past these numbers is a job nobody is working on any more.
+    // mapping is the heaviest: vision API + image downloads + scoring can take
+    // a while on pages with many images or slow CDNs.
     var PHASE_STALL = {
-        queued:  75000,
-        extract: 90000,
-        brief:   210000,
-        mapping: 240000
+        queued:  90000,
+        extract: 120000,
+        // JS-rendered pages: plain fetch retry (20s) + headless browser (30s) + processing.
+        rendering: 150000,
+        brief:   300000,
+        mapping: 480000,
+        // Phase 6: evaluate every block, rewrite the failing ones, twice at most.
+        compliance: 300000
     };
 
     var PHASE_LABELS = {
         queued:  'Na fila do servidor…',
         extract: 'Lendo a página da oferta…',
+        rendering: 'Renderizando página com JavaScript (pode demorar um pouco)…',
         brief:   'Entendendo a oferta (produto, preços, provas)…',
         mapping: 'Escrevendo a copy da sua página…',
+        compliance: 'Revisando a copy contra as políticas do Google Ads…',
         done:    'Finalizando…'
     };
 
@@ -53,6 +61,8 @@
         'job.error':      'A geração terminou com erro',
         'media.ok':       'Imagens importadas',
         'media.error':    'Falha ao importar imagens',
+        'compliance.ok':    'Copy revisada contra o checklist de conformidade',
+        'compliance.error': 'A revisão de conformidade não terminou (a copy segue como foi gerada)',
         'client.info':    'Aguardando o servidor',
         'client.error':   'Interrompido pelo plugin'
     };
@@ -61,6 +71,11 @@
 
         aiJobId: null,
         aiRunId: null,
+        // Whether a run is being watched. Kept apart from aiJobId on purpose:
+        // stopping the poll used to clear the id, so a failed run's copied log
+        // said "job ?" for a job that existed and was the one thing support
+        // needed to look up.
+        aiPolling: false,
         aiPollTimer: null,
         aiPollInterval: POLL_INTERVAL,
         aiStartedAt: 0,
@@ -102,6 +117,181 @@
                     if (link) $(this).val(link);
                 }
             });
+
+            // Import tabs: paste (primary) vs URL.
+            $(document).on('click', '.pagebolt-ai-tab', function(e) {
+                e.preventDefault();
+                var tab = $(this).data('tab');
+                $('.pagebolt-ai-tab').removeClass('is-active');
+                $(this).addClass('is-active');
+                $('.pagebolt-ai-tab-panel').removeClass('is-active');
+                $('.pagebolt-ai-tab-panel[data-tab="' + tab + '"]').addClass('is-active');
+
+                // Paste rarely carries useful color info — uncheck by default.
+                // URL fetch extracts colors from CSS, so keep it checked there.
+                $('.pagebolt-ai-part[value="colors"]').prop('checked', tab !== 'paste');
+            });
+
+            $(document).on('click', '#pagebolt-ai-paste-clear', function(e) {
+                e.preventDefault();
+                $('#pagebolt-ai-paste-area').empty();
+                $('#pagebolt-ai-paste-status').text('');
+            });
+
+            // Update status after paste.
+            $(document).on('input', '#pagebolt-ai-paste-area', function() {
+                PageBoltAdmin.updatePasteStatus();
+            });
+
+            // Help modal.
+            $(document).on('click', '#pagebolt-ai-help-btn', function(e) {
+                e.preventDefault();
+                $('#pagebolt-ai-help-modal').prop('hidden', false);
+            });
+            $(document).on('click', '#pagebolt-ai-help-close, .pagebolt-modal-overlay', function(e) {
+                if (e.target === this) {
+                    $('#pagebolt-ai-help-modal').prop('hidden', true);
+                }
+            });
+        },
+
+        /** Shows how much content is in the paste area. */
+        updatePasteStatus: function() {
+            var $area = $('#pagebolt-ai-paste-area');
+            var text = ($area.text() || '').replace(/\s+/g, ' ').trim();
+            var images = $area.find('img').length;
+            var $status = $('#pagebolt-ai-paste-status');
+
+            if (!text.length && !images) {
+                $status.text('');
+                return;
+            }
+
+            var parts = [];
+            if (text.length) parts.push(text.length + ' caracteres');
+            if (images) parts.push(images + (images === 1 ? ' imagem' : ' imagens'));
+            $status.text(parts.join(', '));
+        },
+
+        /** Returns the cleaned HTML from the paste area, or '' if empty. */
+        getPastedHtml: function() {
+            var $area = $('#pagebolt-ai-paste-area');
+            if (!$area.length) return '';
+
+            // Only read the paste area when the paste tab is active.
+            if (!$area.closest('.pagebolt-ai-tab-panel').hasClass('is-active')) return '';
+
+            var html = $area.html() || '';
+            // A paste area with only whitespace or <br> is empty.
+            if (!html.replace(/<br\s*\/?>/gi, '').replace(/&nbsp;/gi, ' ').trim()) return '';
+            return this.cleanPastedHtml(html);
+        },
+
+        /**
+         * Strips the heavy parts of pasted HTML before sending it.
+         *
+         * A Ctrl+A copy of a large page carries data-URIs, inline styles,
+         * iframes, forms, nav/footer chrome, and attributes the backend
+         * never reads. Cleaning here keeps the POST within PHP limits and
+         * makes the generation faster.
+         *
+         * Order matters: lazy-image promotion runs BEFORE data-* stripping,
+         * and form/button unwrapping runs BEFORE element removal.
+         */
+        cleanPastedHtml: function(html) {
+            // 1. Promote lazy-loaded images — must run before data-* attributes
+            //    are stripped. Many pages set src to a placeholder and the real
+            //    URL in data-src / data-lazy-src / data-original.
+            html = html.replace(/<img\b([^>]*?)>/gi, function(match, attrs) {
+                var hasSrc = /\bsrc=["'][^"']+["']/i.test(attrs) && !/\bsrc=["']data:/i.test(attrs);
+                if (hasSrc) return match;
+
+                var lazy = attrs.match(/\bdata-(?:src|lazy-src|original|lazy)=["']([^"']+)["']/i);
+                if (lazy) {
+                    if (/\bsrc=/i.test(attrs)) {
+                        attrs = attrs.replace(/\bsrc=["'][^"']*["']/i, 'src="' + lazy[1] + '"');
+                    } else {
+                        attrs += ' src="' + lazy[1] + '"';
+                    }
+                    return '<img' + attrs + '>';
+                }
+
+                // Fallback: pick the best srcset candidate.
+                var srcset = attrs.match(/\bsrcset=["']([^"']+)["']/i);
+                if (srcset) {
+                    var best = PageBoltAdmin.bestSrcsetUrl(srcset[1]);
+                    if (best) {
+                        if (/\bsrc=/i.test(attrs)) {
+                            attrs = attrs.replace(/\bsrc=["'][^"']*["']/i, 'src="' + best + '"');
+                        } else {
+                            attrs += ' src="' + best + '"';
+                        }
+                        return '<img' + attrs + '>';
+                    }
+                }
+                return match;
+            });
+
+            // 2. Remove data-URI images (base64 blobs can be MBs each).
+            html = html.replace(/<img\b[^>]*\bsrc=["']data:[^"']*["'][^>]*>/gi, '');
+
+            // 3. Unwrap forms — keep inner content (CTAs and pricing live there).
+            html = html.replace(/<\/?form\b[^>]*>/gi, '');
+
+            // 4. Convert buttons to plain text so CTA copy survives.
+            html = html.replace(/<button\b[^>]*>([\s\S]*?)<\/button>/gi, function(m, inner) {
+                var text = inner.replace(/<[^>]+>/g, '').trim();
+                return text ? ' ' + text + ' ' : '';
+            });
+
+            // 5. Remove elements the backend never reads.
+            var junk = [
+                /<script\b[^>]*>[\s\S]*?<\/script>/gi,
+                /<style\b[^>]*>[\s\S]*?<\/style>/gi,
+                /<noscript\b[^>]*>[\s\S]*?<\/noscript>/gi,
+                /<iframe\b[^>]*>[\s\S]*?<\/iframe>/gi,
+                /<svg\b[^>]*>[\s\S]*?<\/svg>/gi,
+                /<nav\b[^>]*>[\s\S]*?<\/nav>/gi,
+                /<footer\b[^>]*>[\s\S]*?<\/footer>/gi,
+                /<header\b[^>]*>[\s\S]*?<\/header>/gi,
+                /<!--[\s\S]*?-->/g
+            ];
+            for (var i = 0; i < junk.length; i++) {
+                html = html.replace(junk[i], '');
+            }
+
+            // 6. Strip heavy attributes (style, class, data-*, onclick, etc).
+            html = html.replace(/\s+(style|class|data-[\w-]+|on\w+|aria-[\w-]+|role|tabindex|id|name)="[^"]*"/gi, '');
+            html = html.replace(/\s+(style|class|data-[\w-]+|on\w+|aria-[\w-]+|role|tabindex|id|name)='[^']*'/gi, '');
+
+            // 7. Collapse whitespace and remove empty block elements.
+            html = html.replace(/\s{2,}/g, ' ');
+            html = html.replace(/<(div|p|span|section|article)\b[^>]*>\s*<\/\1>/gi, '');
+
+            // 8. Hard limit: 1.5 MB is generous for text + img tags.
+            if (html.length > 1572864) {
+                html = html.substring(0, 1572864);
+            }
+
+            return html;
+        },
+
+        /** Picks the widest URL from a srcset descriptor string. */
+        bestSrcsetUrl: function(srcset) {
+            var parts = srcset.split(',');
+            var best = '';
+            var bestW = 0;
+            for (var i = 0; i < parts.length; i++) {
+                var tokens = parts[i].trim().split(/\s+/);
+                if (!tokens[0] || /^data:/i.test(tokens[0])) continue;
+                var w = 1;
+                if (tokens.length > 1) {
+                    var n = parseInt(tokens[1], 10);
+                    if (n > 0) w = n;
+                }
+                if (w > bestW) { bestW = w; best = tokens[0]; }
+            }
+            return best;
         },
 
         /** Which parts of the result the user asked for. */
@@ -117,10 +307,18 @@
 
         startAiImport: function() {
             var sourceUrl = $.trim($('#pagebolt-ai-source-url').val());
+            var pastedHtml = this.getPastedHtml();
 
-            if (!sourceUrl) {
-                this.showToast('Cole o link da oferta que você quer importar.', 'error');
-                $('#pagebolt-ai-source-url').focus();
+            var pasteTabActive = $('.pagebolt-ai-tab[data-tab="paste"]').hasClass('is-active');
+
+            if (!sourceUrl && !pastedHtml) {
+                if (pasteTabActive) {
+                    this.showToast('Cole o conteúdo da página na área acima.', 'error');
+                    $('#pagebolt-ai-paste-area').focus();
+                } else {
+                    this.showToast('Cole o link da oferta que você quer importar.', 'error');
+                    $('#pagebolt-ai-source-url').focus();
+                }
                 return;
             }
 
@@ -139,24 +337,35 @@
             this.aiClientLog = [];
             this.aiJobId = null;
             this.aiRunId = null;
+            this.aiPolling = true;
             this.renderAiLog();
-            this.setAiState('running', 'Lendo a página no seu servidor…');
+            this.setAiFailureNotice(false);
+            this.setAiState('running', pastedHtml ? 'Processando conteúdo colado…' : 'Lendo a página no seu servidor…');
 
             var self = this;
 
-            $.post(pagebolt.ajax_url, {
+            var postData = {
                 action: 'pagebolt_ai_start',
                 nonce: pagebolt.nonce,
                 source_url: sourceUrl,
                 template: self.selectedTemplate,
                 // Always auto: the model detects the source language and the
                 // wizard just reports it back. One less thing to configure.
-                language: 'auto'
-            }, function(response) {
+                language: 'auto',
+                // Compliance niche the operator chose; empty = detect it.
+                niche: $('#pagebolt-niche').val() || ''
+            };
+
+            if (pastedHtml) {
+                postData.pasted_html = pastedHtml;
+            }
+
+            $.post(pagebolt.ajax_url, postData, function(response) {
                 self.absorbAiLog(response.data);
+                if (!self.aiPolling) return;
 
                 if (!response.success) {
-                    self.failAiImport(response.data && response.data.message);
+                    self.failAiImport(response.data && response.data.message, response.data);
                     return;
                 }
 
@@ -202,15 +411,14 @@
 
                 var stalled = self.stalledPhase();
                 if (stalled) {
+                    // One last poll before giving up: the job may have finished
+                    // while we were waiting.  If it did, use the result instead
+                    // of throwing everything away.
                     self.addClientLog('error', 'Fase parada', {
                         phase: stalled.phase,
                         parada_ha_s: Math.round(stalled.idle / 1000)
                     });
-                    self.failAiImport(
-                        'A geração parou em "' + (PHASE_LABELS[stalled.phase] || stalled.phase) +
-                        '" e não avançou por ' + Math.round(stalled.idle / 1000) + 's. ' +
-                        'O servidor interrompeu esse job — tente novamente.'
-                    );
+                    self.salvageOrFail(stalled);
                     return;
                 }
 
@@ -219,6 +427,9 @@
                     nonce: pagebolt.nonce,
                     job_id: self.aiJobId
                 }, function(response) {
+                    // A response that lands after cancel/failure must not
+                    // restart a loop nobody is watching any more.
+                    if (!self.aiPolling) return;
                     self.absorbAiLog(response.data);
 
                     if (!response.success) {
@@ -229,7 +440,7 @@
                             self.pollAiJob();
                             return;
                         }
-                        self.failAiImport(response.data && response.data.message);
+                        self.failAiImport(response.data && response.data.message, response.data);
                         return;
                     }
 
@@ -250,6 +461,7 @@
                     self.setAiState('running', PHASE_LABELS[phase] || PHASE_LABELS.extract);
                     self.pollAiJob();
                 }).fail(function() {
+                    if (!self.aiPolling) return;
                     // A single failed poll is not fatal — the job lives on the
                     // server, so keep polling until a phase stalls or we time out.
                     self.aiPollInterval = Math.min(self.aiPollInterval * 2, POLL_INTERVAL_MAX);
@@ -270,12 +482,65 @@
             return idle > limit ? { phase: phase, idle: idle } : null;
         },
 
+        /**
+         * One last poll before declaring the run dead. If the job finished
+         * in the meantime (or moved to a later phase), use whatever arrived
+         * instead of discarding a generation that already has copy and colors.
+         */
+        salvageOrFail: function(stalled) {
+            var self = this;
+
+            $.post(pagebolt.ajax_url, {
+                action: 'pagebolt_ai_status',
+                nonce: pagebolt.nonce,
+                job_id: self.aiJobId
+            }, function(response) {
+                if (!self.aiPolling) return;
+                self.absorbAiLog(response.data);
+
+                // Job finished while we waited — use the result.
+                if (response.success && response.data && response.data.status === 'done' && response.data.result) {
+                    self.addClientLog('info', 'Job terminou durante a verificação final');
+                    self.updateAiQuota(response.data.quota);
+                    self.applyAiResult(response.data.result);
+                    return;
+                }
+
+                // Phase advanced — reset the stall timer and keep polling.
+                if (response.success && response.data) {
+                    var phase = response.data.phase || response.data.status || '';
+                    if (phase && phase !== stalled.phase) {
+                        self.addClientLog('info', 'Fase avançou para ' + phase);
+                        self.aiPhase = phase;
+                        self.aiPhaseAt = Date.now();
+                        self.setAiState('running', PHASE_LABELS[phase] || PHASE_LABELS.extract);
+                        self.pollAiJob();
+                        return;
+                    }
+                }
+
+                // Truly stalled — give up.
+                self.failAiImport(
+                    'A geração parou em "' + (PHASE_LABELS[stalled.phase] || stalled.phase) +
+                    '" e não avançou por ' + Math.round(stalled.idle / 1000) + 's. ' +
+                    'O servidor interrompeu esse job — tente novamente.'
+                );
+            }).fail(function() {
+                // Network failure on the salvage poll — still give up.
+                self.failAiImport(
+                    'A geração parou em "' + (PHASE_LABELS[stalled.phase] || stalled.phase) +
+                    '" e não avançou por ' + Math.round(stalled.idle / 1000) + 's. ' +
+                    'O servidor interrompeu esse job — tente novamente.'
+                );
+            });
+        },
+
         stopAiPolling: function() {
             if (this.aiPollTimer) {
                 clearTimeout(this.aiPollTimer);
                 this.aiPollTimer = null;
             }
-            this.aiJobId = null;
+            this.aiPolling = false;
         },
 
         /**
@@ -343,12 +608,24 @@
                 this._contentBuilt = '';
             }
 
+            // Phase 6: what the compliance pass changed, for the editor's
+            // "origem → trocado por" list (and saved with the page). The
+            // detected niche fills the field when the operator left it on default.
+            if (parts.copy && result.compliance) {
+                this._complianceChanges = result.compliance;
+                if (result.compliance.niche && !$('#pagebolt-niche').val()) {
+                    $('#pagebolt-niche').val(result.compliance.niche);
+                }
+                $(document).trigger('pagebolt:ai-compliance', [result.compliance]);
+            }
+
             this.logSlotDecisions(result.diagnostics);
 
             this.addClientLog('info', 'Campos preenchidos no wizard', {
                 total_s: Math.round((Date.now() - this.aiStartedAt) / 1000)
             });
 
+            this.setAiFailureNotice(false);
             this.setAiState('done', 'Pronto! Revise o que foi gerado abaixo.');
             this.showToast('Página gerada com IA. Revise antes de publicar.', 'success');
 
@@ -431,13 +708,27 @@
         setUploadField: function(fieldId, url) {
             if (!url) return;
             $('#' + fieldId).val(url);
-            $('#' + fieldId + '-preview').html(
-                '<img src="' + url + '" alt="" style="max-height: 40px; border-radius: 4px;">'
-            );
+            $('#' + fieldId + '-preview').html('<img src="' + url + '" alt="">');
         },
 
         /** Puts the sideloaded URLs where the template schema expects them. */
         mergeAiImages: function(content, images) {
+            // v2: every image field falls back to the main image (step 4), so
+            // only the package cards need their own shots, row by row.
+            if (this.isV2 && this.isV2(this.selectedTemplate)) {
+                var target = pagebolt.v2_pricing_images && pagebolt.v2_pricing_images[this.selectedTemplate];
+                if (target && Array.isArray(images.pricing)) {
+                    var path = target.split('.');
+                    var rows = content[path[0]] && content[path[0]][path[1]];
+                    if (Array.isArray(rows)) {
+                        rows.forEach(function(row, i) {
+                            if (images.pricing[i]) row.image = images.pricing[i];
+                        });
+                    }
+                }
+                return;
+            }
+
             if (images.product_image) {
                 content.product_image = images.product_image;
             }
@@ -464,12 +755,36 @@
             $('#pagebolt-ai-quota').text(used + ' de ' + limit + ' gerações usadas neste mês');
         },
 
-        failAiImport: function(message) {
+        failAiImport: function(message, data) {
             this.stopAiPolling();
+            message = message || 'Não foi possível gerar a página.';
             // 'failed', not 'idle': the timeline stays on screen so the run can
             // be read (or copied to support) instead of vanishing with the toast.
-            this.setAiState('failed', message || 'Não foi possível gerar a página.');
-            this.showToast(message || 'Não foi possível gerar a página.', 'error');
+            this.setAiState('failed', message);
+            this.showToast(message, 'error');
+            this.setAiFailureNotice(true, message, !(data && data.can_retry === false));
+        },
+
+        /**
+         * The warning that follows the operator into the content step.
+         *
+         * A failed import leaves the wizard on the sample copy, and without
+         * this the next screen looked exactly like a generated page — which is
+         * how "the age page is not generated by AI" got reported. The notice
+         * says what the fields are, until a run succeeds or a saved page loads.
+         */
+        setAiFailureNotice: function(show, message, canRetry) {
+            var $notice = $('#pagebolt-ai-failed-notice');
+            if (!$notice.length) return;
+
+            if (!show) {
+                $notice.hide();
+                return;
+            }
+
+            $notice.find('.pagebolt-ai-failed-reason').text(message || '');
+            $notice.find('.pagebolt-ai-failed-retry').toggle(canRetry !== false);
+            $notice.show();
         },
 
         // --- Step log ---------------------------------------------------------
@@ -479,6 +794,10 @@
             if (data && data.log && Array.isArray(data.log.entries)) {
                 this.aiLog = data.log.entries;
                 if (data.log.run_id) this.aiRunId = data.log.run_id;
+                // The server knows the job id from the moment it is created,
+                // including on the response that reports its failure.
+                if (data.log.job_id) this.aiJobId = data.log.job_id;
+                this.showAiJobId();
             }
             this.renderAiLog();
         },

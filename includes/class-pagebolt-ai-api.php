@@ -18,6 +18,11 @@ class PageBolt_AI_API {
     // license calls; the job itself runs in the background on the server side.
     const TIMEOUT_GENERATE = 30;
     const TIMEOUT_JOB      = 15;
+    // Compliance answers synchronously: its batches run in parallel, so the
+    // request costs one batch of a reasoning model — tens of seconds, not
+    // minutes. Waiting on the network does not count against PHP's
+    // max_execution_time on Linux.
+    const TIMEOUT_COMPLIANCE = 120;
 
     public static function generate( $args ) {
         return self::post( 'ai-generate', $args, self::TIMEOUT_GENERATE );
@@ -25,6 +30,10 @@ class PageBolt_AI_API {
 
     public static function job( $args ) {
         return self::post( 'ai-job', $args, self::TIMEOUT_JOB );
+    }
+
+    public static function compliance( $args ) {
+        return self::post( 'ai-compliance', $args, self::TIMEOUT_COMPLIANCE );
     }
 
     /**

@@ -1,0 +1,188 @@
+/* ==========================================================================
+   Design tokens — página "robusta" (página de vendas longa)
+   Para adaptar a outro produto, normalmente basta trocar a seção CORES.
+   ========================================================================== */
+
+:root {
+  /* ---------- CORES ---------- */
+  /* Marca */
+  --color-primary: #201404;         /* faixas escuras, títulos, barra fixa */
+  --color-primary-2: #402807;       /* gradientes escuros, negritos */
+  --color-primary-3: #6a420c;       /* hover dos botões dourados */
+  --color-accent: #ba801f;          /* destaque principal */
+  --color-accent-light: #daa141;    /* topo dos gradientes dourados, estrelas */
+  --color-accent-lite: #e4c696;     /* destaques sobre fundo escuro */
+  --color-tint: #f9f7f3;            /* brilho atrás do produto, selo do hero */
+  --color-on-accent: #ffffff;
+  --color-sticky-text: #0b1a30;     /* texto do botão da barra fixa */
+
+  /* Neutros */
+  --color-page: #eef1f6;            /* fundo da página */
+  --color-surface: #ffffff;         /* cards, área principal */
+  --color-section-alt: #f7f9fc;     /* seções pares */
+  --color-section-tinted: #f2f5f9;  /* seções .tinted */
+  --color-disclaimer: #e9edf3;
+  --color-text: #233043;
+  --color-muted: #5b6675;
+  --color-line: #e2e6ee;
+  --color-strike: #a0a7b4;
+
+  /* Topo e hero (tema claro) */
+  --color-topbar-line: #e7eaef;
+  --color-topbar-link: #5d6773;
+  --color-heading-dark: #131820;    /* logo, texto do hero */
+  --color-hero-title: #101620;
+  --color-hero-text: #4f5966;
+  --color-hero-list: #39424e;
+  --color-hero-meta: #6b7480;
+  --color-hero-line: #e9edf1;
+  --color-hero-chip-line: #e3e8ee;
+
+  /* Texto sobre fundo escuro */
+  --color-on-dark: #ffffff;
+  --color-on-dark-soft: #cdd6e4;
+  --color-on-dark-muted: #aeb9cb;
+  --color-on-dark-text: #d6dfea;    /* parágrafo da faixa de garantia */
+  --color-on-dark-quote: #e8edf5;   /* depoimentos do carrossel */
+  --color-on-dark-strike: #9fb0c6;
+
+  /* Estado */
+  --color-success: #1f7a4d;         /* botões BUY NOW */
+  --color-success-dark: #186340;    /* hover dos BUY NOW */
+  --color-success-bg: #e8f5ec;
+  --color-success-line: #bfe0cc;
+  --color-danger: #b23b3b;
+
+  /* Gradientes */
+  --gradient-gold: linear-gradient(180deg, var(--color-accent-light), var(--color-accent));
+  --gradient-gold-hover: linear-gradient(180deg, var(--color-primary-3), var(--color-primary));
+  --gradient-light-hover: linear-gradient(180deg, #ffffff, #eef1f5);
+  --gradient-dark: linear-gradient(135deg, var(--color-primary), var(--color-primary-2));
+  --gradient-hero: linear-gradient(180deg, #ffffff 0%, #fbfcfd 55%, #f6f8fa 100%);
+  --gradient-progress: linear-gradient(90deg, var(--color-accent), var(--color-accent-light));
+
+  /* Vidro (sobre fundo escuro) */
+  --glass-09: rgb(255 255 255 / 0.09);
+  --glass-12: rgb(255 255 255 / 0.12);
+  --glass-18: rgb(255 255 255 / 0.18);
+  --glass-22: rgb(255 255 255 / 0.22);
+  --glass-25: rgb(255 255 255 / 0.25);
+
+  /* ---------- TIPOGRAFIA ---------- */
+  --font-serif: Georgia, "Times New Roman", serif;   /* corpo e títulos */
+  --font-ui: Arial, Helvetica, sans-serif;           /* rótulos, preços, botões */
+
+  /* Base de texto (peso e espaçamento herdados do tema WordPress da página original) */
+  --fs-body: 18px;
+  --fs-body-mobile: 17px;
+  --fw-body: 300;
+  --ls-body: -0.1px;
+  --fw-heading: 400;
+  --lh-heading-base: 1.125;
+
+  --fs-hero-title: clamp(25px, 3.3vw, 36px);
+  --fs-band-title: clamp(21px, 2.6vw, 28px);
+  --fs-quote-mark: 80px;
+  --fs-stat: 38px;
+  --fs-price: 30px;
+  --fs-h2: 29px;
+  --fs-h2-mobile: 23px;
+  --fs-icon: 26px;
+  --fs-final-price: 26px;
+  --fs-close: 24px;
+  --fs-lead: 20px;
+  --fs-lead-mobile: 18px;
+  --fs-quote: 20px;
+  --fs-qty: 20px;
+  --fs-cta: 19px;
+  --fs-back-to-top: 19px;
+  --fs-logo: 18px;
+  --fs-logo-mobile: 16px;
+  --fs-sticky: 18px;
+  --fs-arrow: 18px;
+  --fs-lg: 17px;
+  --fs-base: 16px;
+  --fs-md: 15px;
+  --fs-sm-plus: 14.5px;
+  --fs-sm: 14px;
+  --fs-nav: 13.5px;
+  --fs-xs: 13px;
+  --fs-caption: 12.5px;
+  --fs-tiny: 12px;
+  --fs-label: 11.5px;
+  --fs-check: 11px;
+  --fs-micro: 10.5px;
+  --fs-bullet: 9px;
+
+  --fw-regular: 400;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+  --fw-extrabold: 800;
+
+  --lh-none: 1;
+  --lh-hero: 1.08;
+  --lh-logo: 1.15;
+  --lh-h2: 1.25;
+  --lh-list: 1.5;
+  --lh-card: 1.55;
+  --lh-relaxed: 1.6;
+  --lh-legal: 1.7;
+  --lh-base: 1.75;
+
+  /* ---------- LAYOUT ---------- */
+  --container: 860px;
+  --container-wide: 1120px;    /* topo, hero, pacotes, barra fixa */
+  --container-band: 820px;     /* faixa de garantia */
+  --container-cta: 560px;
+  --gutter: 20px;
+
+  /* ---------- BORDAS ---------- */
+  --radius-sm: 8px;
+  --radius-btn: 10px;
+  --radius-md: 12px;
+  --radius-lg: 14px;
+  --radius-xl: 16px;
+  --radius-2xl: 18px;
+  --radius-pill: 20px;
+  --radius-chip: 30px;
+  --radius-capsule: 40px;
+
+  /* ---------- SOMBRAS ---------- */
+  --glow-a: rgb(186 128 31 / 0.22);   /* pulso dos botões (mínimo) */
+  --glow-b: rgb(186 128 31 / 0.42);   /* pulso dos botões (máximo) */
+  --shadow-topbar: 0 1px 10px rgb(18 22 28 / 0.05);
+  --shadow-hero-cta: 0 6px 20px rgb(18 22 28 / 0.16);
+  --shadow-chip: 0 3px 12px rgb(18 22 28 / 0.06);
+  --shadow-pack: 0 5px 16px rgb(20 30 50 / 0.07);
+  --shadow-dark-cta: 0 10px 26px rgb(0 0 0 / 0.38);
+  --shadow-cta-hover: 0 12px 28px rgb(0 0 0 / 0.28);
+  --shadow-dark-cta-hover: 0 12px 28px rgb(0 0 0 / 0.35);
+  --shadow-button-hover: 0 6px 16px rgb(0 0 0 / 0.22);
+  --shadow-buy-hover: inset 0 0 0 999px rgb(0 0 0 / 0), 0 8px 20px rgb(0 0 0 / 0.22);
+  --shadow-sticky-hover: inset 0 0 0 999px rgb(0 0 0 / 0.24), 0 10px 24px rgb(0 0 0 / 0.22);
+  --shadow-sticky: 0 -4px 14px rgb(0 0 0 / 0.25);
+  --shadow-product: drop-shadow(0 24px 40px rgb(18 22 28 / 0.22));
+
+  /* ---------- MOVIMENTO ---------- */
+  --ease-reveal: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* ---------- CAMADAS ---------- */
+  --z-topbar: 65;
+  --z-back-to-top: 69;
+  --z-sticky: 70;
+  --z-progress: 100;
+
+  /* ---------- MÍDIA ----------
+     Custom properties não funcionam dentro de @media, então os breakpoints
+     ficam documentados aqui e são usados literalmente em style.css:
+
+       --bp-nav:    900px   esconde os links do topo
+       --bp-hero:   860px   hero em 1 coluna, centralizado
+       --bp-mobile: 600px   tipografia menor, carrossel compacto
+       --bp-small:  520px   botão do topo menor
+  */
+  --bp-nav: 900px;
+  --bp-hero: 860px;
+  --bp-mobile: 600px;
+  --bp-small: 520px;
+}
