@@ -7,15 +7,3 @@ Thumbs.db
 .vscode/
 *.swp
 *.swo
-
-# Claude Code
-.claude/
-
-# Node (if ever added)
-node_modules/
-
-# Logs
-*.log
-
-# Calibration output (tests/calibrate.php) — regenerated on every run.
-tests/fixtures/calibration-report.json
